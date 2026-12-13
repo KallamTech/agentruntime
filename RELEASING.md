@@ -14,7 +14,7 @@ Publishing uses trusted publishing (OIDC); no tokens are stored in the repositor
 
 ## Setting up the repository
 
-- Protect `main`: pull requests, required checks (`python`, `typescript`, `examples`, `dco`), no
+- Protect `main`: pull requests, the required check `ci-ok`, no
   force pushes. Restrict `v*` tags to administrators.
 - Environments `pypi` and `npm`: required reviewers and a deployment policy for `v*` tags.
 - PyPI: a trusted publisher for this repository, workflow `release.yml`, environment `pypi` (a

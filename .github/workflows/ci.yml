@@ -277,3 +277,18 @@ jobs:
             fi
           done
           exit $missing
+
+  # The one check branch protection requires: every job above passed or was not needed.
+  ci-ok:
+    if: always()
+    needs: [changes, python, typescript, sandbox-scripts, examples, dco]
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 2
+    steps:
+      - env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "$RESULTS"
+          for result in $RESULTS; do
+            case "$result" in success|skipped) ;; *) exit 1 ;; esac
+          done
