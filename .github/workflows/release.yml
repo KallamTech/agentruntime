@@ -53,6 +53,8 @@ jobs:
           name: python-dist
           path: dist/
       - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
+        with:
+          skip-existing: true
 
   npm-publish:
     needs: [check, python-build]
@@ -74,4 +76,11 @@ jobs:
       - run: npm run conformance
       # Trusted publishing needs npm >= 11.5.1.
       - run: npm install -g npm@11.21.0
-      - run: npm publish --provenance --access public
+      - name: npm publish, unless this version is already there
+        run: |
+          version=$(node -p 'require("./package.json").version')
+          if npm view "kare-ai@$version" version >/dev/null 2>&1; then
+            echo "kare-ai@$version is already on npm"
+          else
+            npm publish --provenance --access public
+          fi
