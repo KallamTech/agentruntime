@@ -257,7 +257,7 @@ jobs:
 
   # Every commit of a pull request is signed off (Developer Certificate of Origin, CONTRIBUTING.md).
   dco:
-    if: ${{ github.event_name == 'pull_request' && !github.event.pull_request.draft }}
+    if: ${{ github.event_name == 'pull_request' && !github.event.pull_request.draft && github.event.pull_request.user.login != 'dependabot[bot]' }}
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 5
     steps:
