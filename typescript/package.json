@@ -107,7 +107,7 @@
     "./package.json": "./package.json"
   },
   "bin": {
-    "kare-code": "./dist/code/cli.js"
+    "kare-code": "dist/code/cli.js"
   },
   "files": [
     "dist",
