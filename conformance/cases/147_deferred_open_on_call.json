@@ -1,0 +1,391 @@
+{
+  "name": "147_deferred_open_on_call",
+  "description": "A call to a tool of a closed deferred module opens the module instead of running, and asks for the call again; a tool no module has is still unknown. open_tools with no names lists the groups.",
+  "host": {
+    "tools": [
+      {
+        "name": "search",
+        "description": "Search the documents.",
+        "params": {
+          "query": "string"
+        },
+        "result": "Found {query}."
+      },
+      {
+        "name": "build_sheet",
+        "description": "Build a spreadsheet.",
+        "params": {
+          "title": "string"
+        },
+        "result": "Built {title}."
+      },
+      {
+        "name": "read_sheet",
+        "description": "Read a spreadsheet.",
+        "params": {
+          "title": "string"
+        },
+        "result": "Read {title}."
+      },
+      {
+        "name": "graph_find",
+        "description": "Find a node in the case graph.",
+        "params": {
+          "name": "string"
+        },
+        "result": "{name}: a party."
+      }
+    ],
+    "deferred": {
+      "spreadsheets": {
+        "summary": "Build and read spreadsheets.",
+        "tools": [
+          "build_sheet",
+          "read_sheet"
+        ]
+      },
+      "graph": {
+        "summary": "Find people and events in the case graph.",
+        "tools": [
+          "graph_find"
+        ]
+      }
+    },
+    "runs": true
+  },
+  "model": [
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "graph_find",
+          "id": "g1",
+          "args": {
+            "name": "Ada"
+          }
+        },
+        {
+          "name": "missing",
+          "id": "m1",
+          "args": {}
+        },
+        {
+          "name": "open_tools",
+          "id": "o1",
+          "args": {
+            "groups": []
+          }
+        }
+      ]
+    },
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "graph_find",
+          "id": "g2",
+          "args": {
+            "name": "Ada"
+          }
+        }
+      ]
+    },
+    {
+      "content": "Ada is a party."
+    }
+  ],
+  "steps": [
+    {
+      "user": "Who is Ada?"
+    }
+  ],
+  "expect": {
+    "model_calls": [
+      {
+        "tools": [
+          "search",
+          "open_tools"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Who is Ada?"
+          }
+        ]
+      },
+      {
+        "tools": [
+          "search",
+          "graph_find",
+          "open_tools"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Who is Ada?"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "g1",
+                "name": "graph_find",
+                "args": {
+                  "name": "Ada"
+                }
+              },
+              {
+                "id": "m1",
+                "name": "missing",
+                "args": {}
+              },
+              {
+                "id": "o1",
+                "name": "open_tools",
+                "args": {
+                  "groups": []
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "`graph_find` is in the graph group, which wasn't open. It is open now: call `graph_find` again.",
+            "name": "graph_find",
+            "tool_call_id": "g1"
+          },
+          {
+            "role": "tool",
+            "content": "Unknown tool: missing",
+            "name": "missing",
+            "tool_call_id": "m1"
+          },
+          {
+            "role": "tool",
+            "content": "Name a group to open. The groups are: spreadsheets, graph.",
+            "name": "open_tools",
+            "tool_call_id": "o1"
+          }
+        ]
+      },
+      {
+        "tools": [
+          "search",
+          "graph_find",
+          "open_tools"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Who is Ada?"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "g1",
+                "name": "graph_find",
+                "args": {
+                  "name": "Ada"
+                }
+              },
+              {
+                "id": "m1",
+                "name": "missing",
+                "args": {}
+              },
+              {
+                "id": "o1",
+                "name": "open_tools",
+                "args": {
+                  "groups": []
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "`graph_find` is in the graph group, which wasn't open. It is open now: call `graph_find` again.",
+            "name": "graph_find",
+            "tool_call_id": "g1"
+          },
+          {
+            "role": "tool",
+            "content": "Unknown tool: missing",
+            "name": "missing",
+            "tool_call_id": "m1"
+          },
+          {
+            "role": "tool",
+            "content": "Name a group to open. The groups are: spreadsheets, graph.",
+            "name": "open_tools",
+            "tool_call_id": "o1"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "g2",
+                "name": "graph_find",
+                "args": {
+                  "name": "Ada"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Ada: a party.",
+            "name": "graph_find",
+            "tool_call_id": "g2"
+          }
+        ]
+      }
+    ],
+    "messages": [
+      {
+        "role": "user",
+        "content": "Who is Ada?"
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "g1",
+            "name": "graph_find",
+            "args": {
+              "name": "Ada"
+            }
+          },
+          {
+            "id": "m1",
+            "name": "missing",
+            "args": {}
+          },
+          {
+            "id": "o1",
+            "name": "open_tools",
+            "args": {
+              "groups": []
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "content": "`graph_find` is in the graph group, which wasn't open. It is open now: call `graph_find` again.",
+        "name": "graph_find",
+        "tool_call_id": "g1"
+      },
+      {
+        "role": "tool",
+        "content": "Unknown tool: missing",
+        "name": "missing",
+        "tool_call_id": "m1"
+      },
+      {
+        "role": "tool",
+        "content": "Name a group to open. The groups are: spreadsheets, graph.",
+        "name": "open_tools",
+        "tool_call_id": "o1"
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "g2",
+            "name": "graph_find",
+            "args": {
+              "name": "Ada"
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "content": "Ada: a party.",
+        "name": "graph_find",
+        "tool_call_id": "g2"
+      },
+      {
+        "role": "assistant",
+        "content": "Ada is a party."
+      }
+    ],
+    "steps": [
+      {
+        "events": [
+          {
+            "type": "model_start",
+            "phase": "question"
+          },
+          {
+            "type": "tool_status",
+            "text": "⏳ graph_find"
+          },
+          {
+            "type": "tool_status",
+            "text": "⏳ missing"
+          },
+          {
+            "type": "tool_status",
+            "text": "⏳ open_tools"
+          },
+          {
+            "type": "model_start",
+            "phase": "results"
+          },
+          {
+            "type": "tool_status",
+            "text": "⏳ graph_find"
+          },
+          {
+            "type": "model_start",
+            "phase": "results"
+          }
+        ],
+        "pause": null,
+        "run": "done"
+      }
+    ],
+    "tool_steps": [
+      {
+        "step_key": "graph_find",
+        "status": "failed"
+      },
+      {
+        "step_key": "missing",
+        "status": "failed"
+      },
+      {
+        "step_key": "graph_find",
+        "status": "completed"
+      }
+    ],
+    "open_modules": {
+      "graph": [
+        "graph_find"
+      ]
+    }
+  }
+}

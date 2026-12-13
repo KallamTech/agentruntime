@@ -1,0 +1,171 @@
+{
+  "name": "16_mid_turn_message",
+  "description": "A message the user sends while tools run joins the conversation after the batch, before the next model call.",
+  "host": {
+    "tools": [
+      {
+        "name": "search",
+        "params": {
+          "query": "string"
+        },
+        "result": "Found {query}.",
+        "enqueue": "Also check 2022."
+      }
+    ]
+  },
+  "model": [
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "search",
+          "id": "c1",
+          "args": {
+            "query": "lease"
+          }
+        }
+      ]
+    },
+    {
+      "content": "Covered both."
+    }
+  ],
+  "steps": [
+    {
+      "user": "Find the lease."
+    }
+  ],
+  "expect": {
+    "model_calls": [
+      {
+        "tools": [
+          "search"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Find the lease."
+          }
+        ]
+      },
+      {
+        "tools": [
+          "search"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Find the lease."
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "c1",
+                "name": "search",
+                "args": {
+                  "query": "lease"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Found lease.",
+            "name": "search",
+            "tool_call_id": "c1"
+          },
+          {
+            "role": "user",
+            "content": "Also check 2022."
+          }
+        ]
+      }
+    ],
+    "messages": [
+      {
+        "role": "user",
+        "content": "Find the lease."
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "c1",
+            "name": "search",
+            "args": {
+              "query": "lease"
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "content": "Found lease.",
+        "name": "search",
+        "tool_call_id": "c1"
+      },
+      {
+        "role": "user",
+        "content": "Also check 2022."
+      },
+      {
+        "role": "assistant",
+        "content": "Covered both."
+      }
+    ],
+    "steps": [
+      {
+        "events": [
+          {
+            "type": "model_start",
+            "phase": "question"
+          },
+          {
+            "type": "tool_status",
+            "text": "⏳ search"
+          },
+          {
+            "type": "step_start",
+            "stepType": "tool",
+            "stepKey": "search",
+            "index": 0,
+            "label": "search"
+          },
+          {
+            "type": "step_end",
+            "stepType": "tool",
+            "status": "completed"
+          },
+          {
+            "type": "user_message_delivered",
+            "delivered": [
+              {
+                "interruptId": "i1",
+                "chatMessageId": null
+              }
+            ]
+          },
+          {
+            "type": "model_start",
+            "phase": "message"
+          }
+        ],
+        "pause": null,
+        "run": "done"
+      }
+    ]
+  }
+}

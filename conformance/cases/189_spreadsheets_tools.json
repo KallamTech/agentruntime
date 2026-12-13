@@ -1,0 +1,199 @@
+{
+  "name": "189_spreadsheets_tools",
+  "description": "spreadsheet_module offers list_spreadsheet_tables and query_spreadsheets. With list, a run's listed sources are loaded before a call when they aren't yet; one that can't be read is named in the listing. sources limits a run to some sources, else the listed ones (all without list). Results come back tab-separated with a note when cut; refusals and SQL errors come back as text.",
+  "helper": "spreadsheets",
+  "args": {
+    "ops": [
+      {
+        "op": "tools"
+      },
+      {
+        "op": "label",
+        "tool": "list_spreadsheet_tables"
+      },
+      {
+        "op": "label",
+        "tool": "query_spreadsheets",
+        "args": {
+          "sql": "SELECT 1"
+        }
+      },
+      {
+        "op": "call",
+        "tool": "list_spreadsheet_tables"
+      },
+      {
+        "op": "call",
+        "tool": "list_spreadsheet_tables",
+        "configurable": {
+          "listed": [
+            {
+              "id": "ledger",
+              "title": "Ledger 2026.xlsx",
+              "file": "ledger.xlsx"
+            },
+            {
+              "id": "broken",
+              "title": "Broken.xlsx",
+              "file": "corrupt.xlsx"
+            }
+          ]
+        }
+      },
+      {
+        "op": "load",
+        "id": "Q1 ledger",
+        "title": "ledger.csv",
+        "file": "ledger.csv"
+      },
+      {
+        "op": "call",
+        "tool": "list_spreadsheet_tables",
+        "configurable": {
+          "listed": [
+            {
+              "id": "ledger",
+              "file": "ledger.xlsx"
+            }
+          ]
+        }
+      },
+      {
+        "op": "call",
+        "tool": "list_spreadsheet_tables",
+        "configurable": {
+          "sources": [
+            "Q1 ledger"
+          ]
+        }
+      },
+      {
+        "op": "call",
+        "tool": "query_spreadsheets",
+        "args": {
+          "sql": "SELECT \"Region\", \"Revenue\", \"Month\" FROM t_ledger_1",
+          "limit": 3
+        }
+      },
+      {
+        "op": "call",
+        "tool": "query_spreadsheets",
+        "args": {
+          "sql": "SELECT \"Memo\" FROM t_q1_ledger_1 WHERE \"Memo\" IS NULL"
+        }
+      },
+      {
+        "op": "call",
+        "tool": "query_spreadsheets",
+        "args": {
+          "sql": "SELECT * FROM t_ledger_1"
+        },
+        "configurable": {
+          "sources": [
+            "Q1 ledger"
+          ]
+        }
+      },
+      {
+        "op": "call",
+        "tool": "query_spreadsheets",
+        "args": {
+          "sql": "DROP TABLE t_ledger_1"
+        }
+      },
+      {
+        "op": "call",
+        "tool": "query_spreadsheets",
+        "args": {
+          "sql": "SELECT 'a\tb\nc' AS \"x\ty\""
+        }
+      },
+      {
+        "op": "call",
+        "tool": "query_spreadsheets",
+        "args": {
+          "sql": "SELECT 9007199254740993 AS big, 9.5e15 AS r, 1e16 AS e16, 1.0 / 3 AS third, -0.0 AS z, x'00ff' AS b, NULL AS n, 'x' AS t"
+        }
+      }
+    ]
+  },
+  "expect": {
+    "other_model_calls": {},
+    "output": [
+      [
+        "list_spreadsheet_tables",
+        "query_spreadsheets",
+        "read_spreadsheet"
+      ],
+      "Listing spreadsheet tables",
+      "Querying spreadsheets",
+      "No spreadsheets are available.",
+      "t_ledger_1: sheet \"Sales\" of \"Ledger 2026.xlsx\", 5 rows\n- \"Region\" text: North | South | East\n- \"Month\" date: 2026-01-31 | 2026-02-28 | 2026-02-28 09:30\n- \"Units\" number, formula =SUM(C2:C5) in some rows: 10 | 4 | 7\n- \"Price\" number: 2.5 | 12.25 | 1000\n- \"Revenue\" number, formula =C2*D2: 25 | 49 | 17.5\n- \"Paid\" boolean: 1 | 0\n\nt_ledger_2: sheet \"Notes\" of \"Ledger 2026.xlsx\", 2 rows\n- \"Name\" text: a | d\n- \"name (2)\" text: b | e\n- \"Say \"\"hi\"\"\" mixed: c | 3\n\n\"Broken.xlsx\" could not be read: unreadable xlsx: not a zip file",
+      [
+        {
+          "alias": "t_q1_ledger_1",
+          "source": "Q1 ledger",
+          "title": "ledger.csv",
+          "sheet": "data",
+          "preamble": [],
+          "columns": [
+            {
+              "name": "Account",
+              "type": "text",
+              "role": null,
+              "formula": null,
+              "samples": [
+                "Rent",
+                "Fees",
+                "Tax"
+              ]
+            },
+            {
+              "name": "Amount",
+              "type": "number",
+              "role": null,
+              "formula": null,
+              "samples": [
+                "1200.5",
+                "12",
+                "-3.5"
+              ]
+            },
+            {
+              "name": "Booked",
+              "type": "mixed",
+              "role": null,
+              "formula": null,
+              "samples": [
+                "2026-01-31",
+                "2026-02-01 14:30",
+                "soon"
+              ]
+            },
+            {
+              "name": "Memo",
+              "type": "text",
+              "role": null,
+              "formula": null,
+              "samples": [
+                "monthly",
+                "say \"hi\"",
+                "n/a"
+              ]
+            }
+          ],
+          "rows": 4,
+          "truncated": false
+        }
+      ],
+      "t_ledger_1: sheet \"Sales\" of \"Ledger 2026.xlsx\", 5 rows\n- \"Region\" text: North | South | East\n- \"Month\" date: 2026-01-31 | 2026-02-28 | 2026-02-28 09:30\n- \"Units\" number, formula =SUM(C2:C5) in some rows: 10 | 4 | 7\n- \"Price\" number: 2.5 | 12.25 | 1000\n- \"Revenue\" number, formula =C2*D2: 25 | 49 | 17.5\n- \"Paid\" boolean: 1 | 0\n\nt_ledger_2: sheet \"Notes\" of \"Ledger 2026.xlsx\", 2 rows\n- \"Name\" text: a | d\n- \"name (2)\" text: b | e\n- \"Say \"\"hi\"\"\" mixed: c | 3",
+      "t_q1_ledger_1: sheet \"data\" of \"ledger.csv\", 4 rows\n- \"Account\" text: Rent | Fees | Tax\n- \"Amount\" number: 1200.5 | 12 | -3.5\n- \"Booked\" mixed: 2026-01-31 | 2026-02-01 14:30 | soon\n- \"Memo\" text: monthly | say \"hi\" | n/a",
+      "Region\tRevenue\tMonth\nNorth\t25\t2026-01-31\nSouth\t49\t2026-01-31\nNorth\t17.5\t2026-02-28\n(only the first 3 rows are shown; aggregate or narrow the query to see the rest)",
+      "Memo\n",
+      "The query failed: The table t_ledger_1 isn't available. Tables: t_q1_ledger_1.",
+      "The query failed: Only SELECT or WITH queries can be run.",
+      "x y\na b c",
+      "big\tr\te16\tthird\tz\tb\tn\tt\n9007199254740993\t9500000000000000\t1e+16\t0.3333333333333333\t0\t<2 bytes>\t\tx"
+    ]
+  }
+}

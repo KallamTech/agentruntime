@@ -1,0 +1,438 @@
+{
+  "name": "142_memory_read_only_and_off",
+  "description": "A store that isn't writable offers only recall_memory. A run's scope comes from configurable.memory_scope: another scope has other memories, and a null scope leaves the memory module out.",
+  "host": {
+    "memories": {
+      "writable": false,
+      "entries": [
+        {
+          "type": "fact",
+          "content": "The deed is on page 2."
+        }
+      ]
+    }
+  },
+  "model": [
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "recall_memory",
+          "id": "r1",
+          "args": {
+            "query": "deed"
+          }
+        }
+      ]
+    },
+    {
+      "content": "Page 2."
+    },
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "recall_memory",
+          "id": "r2",
+          "args": {
+            "query": "deed"
+          }
+        }
+      ]
+    },
+    {
+      "content": "Nothing kept."
+    },
+    {
+      "content": "No memory here."
+    }
+  ],
+  "steps": [
+    {
+      "user": "Where is the deed?"
+    },
+    {
+      "user": "And in the other case?",
+      "configurable": {
+        "memory_scope": "s2"
+      }
+    },
+    {
+      "user": "And here?",
+      "configurable": {
+        "memory_scope": null
+      }
+    }
+  ],
+  "expect": {
+    "model_calls": [
+      {
+        "tools": [
+          "recall_memory"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Where is the deed?"
+          }
+        ]
+      },
+      {
+        "tools": [
+          "recall_memory"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Where is the deed?"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "r1",
+                "name": "recall_memory",
+                "args": {
+                  "query": "deed"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "[fact]\nThe deed is on page 2.",
+            "name": "recall_memory",
+            "tool_call_id": "r1"
+          }
+        ]
+      },
+      {
+        "tools": [
+          "recall_memory"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Where is the deed?"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "r1",
+                "name": "recall_memory",
+                "args": {
+                  "query": "deed"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "[fact]\nThe deed is on page 2.",
+            "name": "recall_memory",
+            "tool_call_id": "r1"
+          },
+          {
+            "role": "assistant",
+            "content": "Page 2."
+          },
+          {
+            "role": "user",
+            "content": "And in the other case?"
+          }
+        ]
+      },
+      {
+        "tools": [
+          "recall_memory"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Where is the deed?"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "r1",
+                "name": "recall_memory",
+                "args": {
+                  "query": "deed"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "[fact]\nThe deed is on page 2.",
+            "name": "recall_memory",
+            "tool_call_id": "r1"
+          },
+          {
+            "role": "assistant",
+            "content": "Page 2."
+          },
+          {
+            "role": "user",
+            "content": "And in the other case?"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "r2",
+                "name": "recall_memory",
+                "args": {
+                  "query": "deed"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "No relevant memories found.",
+            "name": "recall_memory",
+            "tool_call_id": "r2"
+          }
+        ]
+      },
+      {
+        "tools": [],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Where is the deed?"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "r1",
+                "name": "recall_memory",
+                "args": {
+                  "query": "deed"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "[fact]\nThe deed is on page 2.",
+            "name": "recall_memory",
+            "tool_call_id": "r1"
+          },
+          {
+            "role": "assistant",
+            "content": "Page 2."
+          },
+          {
+            "role": "user",
+            "content": "And in the other case?"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "r2",
+                "name": "recall_memory",
+                "args": {
+                  "query": "deed"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "No relevant memories found.",
+            "name": "recall_memory",
+            "tool_call_id": "r2"
+          },
+          {
+            "role": "assistant",
+            "content": "Nothing kept."
+          },
+          {
+            "role": "user",
+            "content": "And here?"
+          }
+        ]
+      }
+    ],
+    "messages": [
+      {
+        "role": "user",
+        "content": "Where is the deed?"
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "r1",
+            "name": "recall_memory",
+            "args": {
+              "query": "deed"
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "content": "[fact]\nThe deed is on page 2.",
+        "name": "recall_memory",
+        "tool_call_id": "r1"
+      },
+      {
+        "role": "assistant",
+        "content": "Page 2."
+      },
+      {
+        "role": "user",
+        "content": "And in the other case?"
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "r2",
+            "name": "recall_memory",
+            "args": {
+              "query": "deed"
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "content": "No relevant memories found.",
+        "name": "recall_memory",
+        "tool_call_id": "r2"
+      },
+      {
+        "role": "assistant",
+        "content": "Nothing kept."
+      },
+      {
+        "role": "user",
+        "content": "And here?"
+      },
+      {
+        "role": "assistant",
+        "content": "No memory here."
+      }
+    ],
+    "steps": [
+      {
+        "events": [
+          {
+            "type": "model_start",
+            "phase": "question"
+          },
+          {
+            "type": "tool_status",
+            "text": "⏳ recall_memory"
+          },
+          {
+            "type": "step_start",
+            "stepType": "tool",
+            "stepKey": "recall_memory",
+            "index": 0,
+            "label": "recall_memory"
+          },
+          {
+            "type": "step_end",
+            "stepType": "tool",
+            "status": "completed"
+          },
+          {
+            "type": "model_start",
+            "phase": "results"
+          }
+        ],
+        "pause": null,
+        "run": "done"
+      },
+      {
+        "events": [
+          {
+            "type": "model_start",
+            "phase": "question"
+          },
+          {
+            "type": "tool_status",
+            "text": "⏳ recall_memory"
+          },
+          {
+            "type": "step_start",
+            "stepType": "tool",
+            "stepKey": "recall_memory",
+            "index": 0,
+            "label": "recall_memory"
+          },
+          {
+            "type": "step_end",
+            "stepType": "tool",
+            "status": "completed"
+          },
+          {
+            "type": "model_start",
+            "phase": "results"
+          }
+        ],
+        "pause": null,
+        "run": "done"
+      },
+      {
+        "events": [
+          {
+            "type": "model_start",
+            "phase": "question"
+          }
+        ],
+        "pause": null,
+        "run": "done"
+      }
+    ],
+    "memory_store": [
+      {
+        "key": "83570c5b7123ad8b763373402f8fcb8c7678eeac1d8f6c4ad99f264a1bc28da8",
+        "type": "fact",
+        "content": "The deed is on page 2."
+      }
+    ]
+  }
+}

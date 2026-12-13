@@ -1,0 +1,171 @@
+{
+  "name": "114_compaction_within_context_window",
+  "description": "With a context window from the model provider, compaction starts at 60% of it and keeps about two fifths, even when the limits allow more.",
+  "host": {
+    "summarizer": true,
+    "context_window": 600
+  },
+  "model": [
+    {
+      "content": "First answer. lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease"
+    },
+    {
+      "content": "Second answer. rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent"
+    },
+    {
+      "content": "Third answer."
+    }
+  ],
+  "steps": [
+    {
+      "user": "First question. clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause"
+    },
+    {
+      "user": "Second question. notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice"
+    },
+    {
+      "user": "Third question."
+    }
+  ],
+  "expect": {
+    "model_calls": [
+      {
+        "tools": [],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "First question. clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause"
+          }
+        ]
+      },
+      {
+        "tools": [],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "First question. clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause clause"
+          },
+          {
+            "role": "assistant",
+            "content": "First answer. lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease lease"
+          },
+          {
+            "role": "user",
+            "content": "Second question. notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice"
+          }
+        ]
+      },
+      {
+        "tools": [],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Second question. notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice"
+          },
+          {
+            "role": "assistant",
+            "content": "Second answer. rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent"
+          },
+          {
+            "role": "user",
+            "content": "Third question."
+          },
+          {
+            "role": "system",
+            "content": "## Earlier in this conversation\n1 messages folded; 1 messages folded"
+          }
+        ]
+      }
+    ],
+    "messages": [
+      {
+        "role": "user",
+        "content": "Second question. notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice notice"
+      },
+      {
+        "role": "assistant",
+        "content": "Second answer. rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent rent"
+      },
+      {
+        "role": "user",
+        "content": "Third question."
+      },
+      {
+        "role": "assistant",
+        "content": "Third answer."
+      }
+    ],
+    "steps": [
+      {
+        "events": [
+          {
+            "type": "model_start",
+            "phase": "question"
+          }
+        ],
+        "pause": null,
+        "run": "done"
+      },
+      {
+        "events": [
+          {
+            "type": "model_start",
+            "phase": "question"
+          }
+        ],
+        "pause": null,
+        "run": "done"
+      },
+      {
+        "events": [
+          {
+            "type": "live_progress",
+            "current": 0,
+            "total": 2,
+            "text": "Compacting earlier turns (2 messages)…",
+            "canCancel": false
+          },
+          {
+            "type": "live_progress",
+            "current": 0,
+            "total": 2,
+            "text": "Compacting earlier turns (part 1 of 2)…",
+            "canCancel": false
+          },
+          {
+            "type": "live_progress",
+            "current": 1,
+            "total": 2,
+            "text": "Compacting earlier turns (part 2 of 2)…",
+            "canCancel": false
+          },
+          {
+            "type": "live_progress_done"
+          },
+          {
+            "type": "model_start",
+            "phase": "question"
+          }
+        ],
+        "pause": null,
+        "run": "done"
+      }
+    ],
+    "summary": "1 messages folded; 1 messages folded"
+  }
+}

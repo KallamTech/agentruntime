@@ -1,0 +1,308 @@
+{
+  "name": "162_voice_relay_prompt",
+  "description": "A voice relay (§29.2) starts a run from send_prompt, says it started (silent), each top-level tool step (silent) and the answer (spoken). get_status and get_chat_history read the run record and the thread; history_context is the silent seed. With no live run, interject and cancel_run say so; with no pause, answer_question says so; a blank prompt fails; a tool that isn't the relay's fails. A run that fails is announced with the error its stream raised.",
+  "host": {
+    "tools": [
+      {
+        "name": "lookup",
+        "params": {
+          "item": "string"
+        },
+        "result": "{item}: 12 bags."
+      }
+    ]
+  },
+  "model": [
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "lookup",
+          "id": "c1",
+          "args": {
+            "item": "flour"
+          }
+        }
+      ]
+    },
+    {
+      "content": "There are   12 bags\nof flour."
+    },
+    {
+      "error": "the model is down"
+    }
+  ],
+  "voice": [
+    {
+      "history_context": true
+    },
+    {
+      "call": "get_status"
+    },
+    {
+      "call": "send_prompt",
+      "args": {
+        "text": "  "
+      }
+    },
+    {
+      "call": "send_prompt",
+      "args": {
+        "text": " How much flour is left? "
+      }
+    },
+    {
+      "call": "get_status"
+    },
+    {
+      "call": "get_chat_history",
+      "args": {
+        "turns": 1
+      }
+    },
+    {
+      "call": "get_chat_history"
+    },
+    {
+      "history_context": true
+    },
+    {
+      "call": "interject",
+      "args": {
+        "text": "Only flour."
+      }
+    },
+    {
+      "call": "cancel_run"
+    },
+    {
+      "call": "answer_question",
+      "args": {
+        "answer": "Yes."
+      }
+    },
+    {
+      "call": "bookmark_answer"
+    },
+    {
+      "call": "send_prompt",
+      "args": {
+        "text": "And sugar?"
+      }
+    }
+  ],
+  "expect": {
+    "model_calls": [
+      {
+        "tools": [
+          "lookup"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "How much flour is left?"
+          }
+        ]
+      },
+      {
+        "tools": [
+          "lookup"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "How much flour is left?"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "c1",
+                "name": "lookup",
+                "args": {
+                  "item": "flour"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "flour: 12 bags.",
+            "name": "lookup",
+            "tool_call_id": "c1"
+          }
+        ]
+      },
+      {
+        "tools": [
+          "lookup"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "How much flour is left?"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "c1",
+                "name": "lookup",
+                "args": {
+                  "item": "flour"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "flour: 12 bags.",
+            "name": "lookup",
+            "tool_call_id": "c1"
+          },
+          {
+            "role": "assistant",
+            "content": "There are   12 bags\nof flour."
+          },
+          {
+            "role": "user",
+            "content": "And sugar?"
+          }
+        ]
+      }
+    ],
+    "messages": [
+      {
+        "role": "user",
+        "content": "How much flour is left?"
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "c1",
+            "name": "lookup",
+            "args": {
+              "item": "flour"
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "content": "flour: 12 bags.",
+        "name": "lookup",
+        "tool_call_id": "c1"
+      },
+      {
+        "role": "assistant",
+        "content": "There are   12 bags\nof flour."
+      },
+      {
+        "role": "user",
+        "content": "And sugar?"
+      }
+    ],
+    "voice": [
+      null,
+      {
+        "active": false,
+        "message": "No run yet in this chat."
+      },
+      {
+        "status": "failed",
+        "error": "text is required"
+      },
+      {
+        "status": "sent",
+        "note": "The run started; results arrive as [event] messages."
+      },
+      {
+        "active": false,
+        "status": "done",
+        "current_step": null,
+        "waiting_on_question": null,
+        "error": null
+      },
+      {
+        "messages": [
+          {
+            "role": "agent",
+            "text": "There are 12 bags of flour."
+          }
+        ]
+      },
+      {
+        "messages": [
+          {
+            "role": "user",
+            "text": "How much flour is left?"
+          },
+          {
+            "role": "agent",
+            "text": "There are 12 bags of flour."
+          }
+        ]
+      },
+      "[event] silent: chat so far:\n<chat_history>\nuser: How much flour is left?\nagent: There are 12 bags of flour.\n</chat_history>",
+      {
+        "status": "no_active_run",
+        "hint": "Use send_prompt."
+      },
+      {
+        "status": "no_active_run"
+      },
+      {
+        "status": "no_pending_question"
+      },
+      {
+        "status": "failed",
+        "error": "Unknown tool bookmark_answer"
+      },
+      {
+        "status": "sent",
+        "note": "The run started; results arrive as [event] messages."
+      }
+    ],
+    "said": [
+      {
+        "text": "[event] silent: a run started: How much flour is left?",
+        "speak": false
+      },
+      {
+        "text": "[event] silent: the agent is working on: lookup",
+        "speak": false
+      },
+      {
+        "text": "[event] The agent finished. Its answer: There are 12 bags of flour. Tell the user the outcome in one or two sentences; the full answer is on screen.",
+        "speak": true
+      },
+      {
+        "text": "[event] silent: a run started: And sugar?",
+        "speak": false
+      },
+      {
+        "text": "[event] the run failed: the model is down. Tell the user briefly.",
+        "speak": true
+      }
+    ]
+  }
+}

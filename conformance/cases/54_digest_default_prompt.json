@@ -1,0 +1,256 @@
+{
+  "name": "54_digest_default_prompt",
+  "description": "ModelDigester sends its default prompt and the stored result to its model; the digest it writes appears in the result's reference on a cold turn.",
+  "host": {
+    "tools": [
+      {
+        "name": "search",
+        "params": {
+          "query": "string"
+        },
+        "result": "Found {query}: the lease runs three years from 1 May 2024, at 4,250 a month. [Document 1, Page 1]"
+      }
+    ],
+    "results": true,
+    "digester": {
+      "model": "digest"
+    },
+    "limits": {
+      "store_results_from_chars": 10
+    }
+  },
+  "model": [
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "search",
+          "id": "c1",
+          "args": {
+            "query": "lease"
+          }
+        }
+      ]
+    },
+    {
+      "content": "Three years."
+    },
+    {
+      "content": "4,250 a month."
+    }
+  ],
+  "models": {
+    "digest": [
+      {
+        "content": "  The lease runs three years from 1 May 2024 at 4,250 a month [Document 1, Page 1].  "
+      }
+    ]
+  },
+  "steps": [
+    {
+      "user": "How long is the lease?"
+    },
+    {
+      "user": "And the rent?",
+      "after_idle": 7200
+    }
+  ],
+  "expect": {
+    "model_calls": [
+      {
+        "tools": [
+          "search",
+          "recall_result"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "How long is the lease?"
+          }
+        ]
+      },
+      {
+        "tools": [
+          "search",
+          "recall_result"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "How long is the lease?"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "c1",
+                "name": "search",
+                "args": {
+                  "query": "lease"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Found lease: the lease runs three years from 1 May 2024, at 4,250 a month. [Document 1, Page 1]",
+            "name": "search",
+            "tool_call_id": "c1"
+          }
+        ]
+      },
+      {
+        "tools": [
+          "search",
+          "recall_result"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "How long is the lease?"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "c1",
+                "name": "search",
+                "args": {
+                  "query": "lease"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "[Stored result ref='c1': search, 95 characters, from an earlier turn]\nDigest: The lease runs three years from 1 May 2024 at 4,250 a month [Document 1, Page 1].\nExact text: recall_result(ref=\"c1\"), pages=[…] for parts; faster than searching again.",
+            "name": "search",
+            "tool_call_id": "c1"
+          },
+          {
+            "role": "assistant",
+            "content": "Three years."
+          },
+          {
+            "role": "user",
+            "content": "And the rent?"
+          }
+        ]
+      }
+    ],
+    "other_model_calls": {
+      "digest": [
+        {
+          "tools": [],
+          "tool_choice": null,
+          "messages": [
+            {
+              "role": "system",
+              "content": "You write the note that replaces a tool result once it leaves an assistant's context. In at most three sentences, state the facts in the result that bear on the user's question: names, dates, amounts, conclusions. Keep every citation tag exactly as written. If nothing in it bears on the question, say what it covers. No preamble."
+            },
+            {
+              "role": "user",
+              "content": "Question: How long is the lease?\n\nTool: search({\"query\": \"lease\"})\n\nResult:\nFound lease: the lease runs three years from 1 May 2024, at 4,250 a month. [Document 1, Page 1]"
+            }
+          ]
+        }
+      ]
+    },
+    "messages": [
+      {
+        "role": "user",
+        "content": "How long is the lease?"
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "c1",
+            "name": "search",
+            "args": {
+              "query": "lease"
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "content": "[Stored result ref='c1': search, 95 characters, from an earlier turn]\nDigest: The lease runs three years from 1 May 2024 at 4,250 a month [Document 1, Page 1].\nExact text: recall_result(ref=\"c1\"), pages=[…] for parts; faster than searching again.",
+        "name": "search",
+        "tool_call_id": "c1"
+      },
+      {
+        "role": "assistant",
+        "content": "Three years."
+      },
+      {
+        "role": "user",
+        "content": "And the rent?"
+      },
+      {
+        "role": "assistant",
+        "content": "4,250 a month."
+      }
+    ],
+    "steps": [
+      {
+        "events": [
+          {
+            "type": "model_start",
+            "phase": "question"
+          },
+          {
+            "type": "tool_status",
+            "text": "⏳ search"
+          },
+          {
+            "type": "step_start",
+            "stepType": "tool",
+            "stepKey": "search",
+            "index": 0,
+            "label": "search"
+          },
+          {
+            "type": "step_end",
+            "stepType": "tool",
+            "status": "completed"
+          },
+          {
+            "type": "model_start",
+            "phase": "results"
+          }
+        ],
+        "pause": null,
+        "run": "done"
+      },
+      {
+        "events": [
+          {
+            "type": "model_start",
+            "phase": "question"
+          }
+        ],
+        "pause": null,
+        "run": "done"
+      }
+    ]
+  }
+}

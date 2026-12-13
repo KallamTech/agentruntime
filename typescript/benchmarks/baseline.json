@@ -1,0 +1,117 @@
+{
+  "machine": {
+    "node": "v26.4.0",
+    "platform": "darwin",
+    "arch": "arm64",
+    "cpu": "Apple M5 Pro"
+  },
+  "settings": {
+    "repeat": 15,
+    "model_latency_ms": 0,
+    "threads": "memory"
+  },
+  "results": {
+    "turn.answer_only": {
+      "group": "turn",
+      "n": 15,
+      "median_ms": 0.64,
+      "p95_ms": 0.89,
+      "min_ms": 0.46,
+      "profile_median_ms": {
+        "model_ms": 0.15,
+        "tool_ms": 0,
+        "host_ms": 0.01,
+        "engine_ms": 0.03,
+        "checkpoint_ms": 0,
+        "unattributed_ms": 0.46
+      },
+      "engine_ms_per_model_call": 0.49,
+      "checkpoint_ms_per_model_call": 0
+    },
+    "turn.10_tool_rounds": {
+      "group": "turn",
+      "n": 15,
+      "median_ms": 5.13,
+      "p95_ms": 5.57,
+      "min_ms": 4.89,
+      "profile_median_ms": {
+        "model_ms": 0.48,
+        "tool_ms": 2.2,
+        "host_ms": 0.09,
+        "engine_ms": 0.59,
+        "checkpoint_ms": 0,
+        "unattributed_ms": 1.77
+      },
+      "engine_ms_per_model_call": 0.215,
+      "checkpoint_ms_per_model_call": 0
+    },
+    "turn.40_tool_rounds": {
+      "group": "turn",
+      "n": 15,
+      "median_ms": 13.17,
+      "p95_ms": 13.69,
+      "min_ms": 12.43,
+      "profile_median_ms": {
+        "model_ms": 1.46,
+        "tool_ms": 3.19,
+        "host_ms": 0.18,
+        "engine_ms": 2.58,
+        "checkpoint_ms": 0,
+        "unattributed_ms": 5.85
+      },
+      "engine_ms_per_model_call": 0.206,
+      "checkpoint_ms_per_model_call": 0
+    },
+    "turn.5_rounds_x_8_parallel": {
+      "group": "turn",
+      "n": 15,
+      "median_ms": 6.34,
+      "p95_ms": 6.49,
+      "min_ms": 6.24,
+      "profile_median_ms": {
+        "model_ms": 0.27,
+        "tool_ms": 3.27,
+        "host_ms": 0.04,
+        "engine_ms": 0.62,
+        "checkpoint_ms": 0,
+        "unattributed_ms": 2.15
+      },
+      "engine_ms_per_model_call": 0.462,
+      "checkpoint_ms_per_model_call": 0
+    },
+    "turn.5_rounds_long_history": {
+      "group": "turn",
+      "n": 15,
+      "median_ms": 15,
+      "p95_ms": 15.27,
+      "min_ms": 14.58,
+      "profile_median_ms": {
+        "model_ms": 0.44,
+        "tool_ms": 1.57,
+        "host_ms": 0.06,
+        "engine_ms": 5.47,
+        "checkpoint_ms": 0,
+        "unattributed_ms": 7.5
+      },
+      "engine_ms_per_model_call": 2.162,
+      "checkpoint_ms_per_model_call": 0
+    },
+    "turn.5_rounds_big_results": {
+      "group": "turn",
+      "n": 15,
+      "median_ms": 13.78,
+      "p95_ms": 13.93,
+      "min_ms": 13.5,
+      "profile_median_ms": {
+        "model_ms": 0.27,
+        "tool_ms": 9.48,
+        "host_ms": 0.05,
+        "engine_ms": 2.27,
+        "checkpoint_ms": 0,
+        "unattributed_ms": 1.69
+      },
+      "engine_ms_per_model_call": 0.66,
+      "checkpoint_ms_per_model_call": 0
+    }
+  }
+}

@@ -1,0 +1,130 @@
+{
+  "name": "204_memory_extract_update_replaces",
+  "description": "A reply item with \"replaces\": <n> takes the key of the n-th known memory, so saving it replaces that memory in the store. A number outside the list, or one that isn't a whole number, is ignored and the item is a new memory under its content key.",
+  "host": {
+    "memories": {
+      "entries": [
+        {
+          "type": "fact",
+          "content": "The oven repair is booked with Ovenfix for Thursday at 10:00; reference OF-2291."
+        }
+      ]
+    },
+    "memory_extract": {
+      "model": "memory",
+      "store": true
+    }
+  },
+  "model": [
+    {
+      "content": "Noted: the oven repair is now on Friday at 9:00."
+    }
+  ],
+  "models": {
+    "memory": [
+      {
+        "content": "[{\"type\": \"fact\", \"content\": \"The oven repair is booked with Ovenfix for Friday at 9:00; reference OF-2291.\", \"replaces\": 1}, {\"type\": \"decision\", \"content\": \"We keep baking with the small oven until then.\", \"replaces\": 4}, {\"type\": \"preference\", \"content\": \"Ovenfix should call before they come.\", \"replaces\": true}]"
+      }
+    ]
+  },
+  "steps": [
+    {
+      "user": "Ovenfix moved the oven repair to Friday at 9:00. We keep baking with the small oven until then; they should call before they come."
+    }
+  ],
+  "expect": {
+    "model_calls": [
+      {
+        "tools": [
+          "recall_memory",
+          "store_memory"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Ovenfix moved the oven repair to Friday at 9:00. We keep baking with the small oven until then; they should call before they come."
+          }
+        ]
+      }
+    ],
+    "other_model_calls": {
+      "memory": [
+        {
+          "tools": [],
+          "tool_choice": null,
+          "messages": [
+            {
+              "role": "system",
+              "content": "You review a conversation exchange and extract the information worth remembering in later conversations.\n\nKinds of memory:\n- fact: key facts about the subject at hand (dates, names, amounts)\n- decision: decisions or conclusions reached\n- finding: important findings from documents or tool results\n- preference: preferences the user expressed\n\nOnly extract genuinely important information. Skip greetings, small talk, questions without answers, and repetition of already-known information. Write each memory in one or two sentences.\n\nReply with a JSON array only, one object per memory: [{\"type\": \"<kind>\", \"content\": \"<the memory>\"}]. Reply [] when nothing is worth remembering."
+            },
+            {
+              "role": "user",
+              "content": "Review this exchange and extract what is worth remembering.\n\nUser: Ovenfix moved the oven repair to Friday at 9:00. We keep baking with the small oven until then; they should call before they come.\nAssistant: Noted: the oven repair is now on Friday at 9:00.\n\nAlready remembered:\n1. [fact] The oven repair is booked with Ovenfix for Thursday at 10:00; reference OF-2291.\n\nReturn only what is not already remembered, however it is worded. When the exchange changes one of these, write it as it now stands and add \"replaces\": <its number>."
+            }
+          ]
+        }
+      ]
+    },
+    "messages": [
+      {
+        "role": "user",
+        "content": "Ovenfix moved the oven repair to Friday at 9:00. We keep baking with the small oven until then; they should call before they come."
+      },
+      {
+        "role": "assistant",
+        "content": "Noted: the oven repair is now on Friday at 9:00."
+      }
+    ],
+    "steps": [
+      {
+        "events": [
+          {
+            "type": "model_start",
+            "phase": "question"
+          }
+        ],
+        "pause": null,
+        "run": "done"
+      }
+    ],
+    "memories": [
+      {
+        "key": "79b0aed855541724b9790cf76ad2aaad6f809165ed093d45b64b1bd8ac145a4f",
+        "type": "fact",
+        "content": "The oven repair is booked with Ovenfix for Friday at 9:00; reference OF-2291."
+      },
+      {
+        "key": "66e8be503eb4b2c878940021a0f9e834bc5a743e23d39049223959aeccc22ed6",
+        "type": "decision",
+        "content": "We keep baking with the small oven until then."
+      },
+      {
+        "key": "f2f44fba0bcea937b323c9729251f36d950dd4189b7780737a98a7d45ccfe3af",
+        "type": "preference",
+        "content": "Ovenfix should call before they come."
+      }
+    ],
+    "memory_store": [
+      {
+        "key": "f2f44fba0bcea937b323c9729251f36d950dd4189b7780737a98a7d45ccfe3af",
+        "type": "preference",
+        "content": "Ovenfix should call before they come."
+      },
+      {
+        "key": "66e8be503eb4b2c878940021a0f9e834bc5a743e23d39049223959aeccc22ed6",
+        "type": "decision",
+        "content": "We keep baking with the small oven until then."
+      },
+      {
+        "key": "79b0aed855541724b9790cf76ad2aaad6f809165ed093d45b64b1bd8ac145a4f",
+        "type": "fact",
+        "content": "The oven repair is booked with Ovenfix for Friday at 9:00; reference OF-2291."
+      }
+    ]
+  }
+}

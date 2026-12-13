@@ -1,0 +1,337 @@
+{
+  "name": "166_make_tool_approved",
+  "description": "make_tool tries the program on its example, then pauses for the owner with the exact program and what the trial printed. Once approved (the call runs again, trial included) the tool is kept and offered from the next model call; a call to it runs the program with its input as input.json, written as compact JSON.",
+  "host": {
+    "tools": [],
+    "toolmaker": {
+      "results": [
+        {
+          "status": "exited",
+          "exit_code": 0,
+          "stdout": "5\n"
+        },
+        {
+          "status": "exited",
+          "exit_code": 0,
+          "stdout": "5\n"
+        },
+        {
+          "status": "exited",
+          "exit_code": 0,
+          "stdout": "42\n"
+        }
+      ]
+    }
+  },
+  "model": [
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "make_tool",
+          "id": "m1",
+          "args": {
+            "name": "add_up",
+            "description": "Adds a and b.",
+            "language": "javascript",
+            "code": "const { a, b } = JSON.parse(input.text('input.json')); console.log(a + b);",
+            "example": "{\"a\": 2, \"b\": 3.0}"
+          }
+        }
+      ]
+    },
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "add_up",
+          "id": "u1",
+          "args": {
+            "input": {
+              "a": 40,
+              "b": 2
+            }
+          }
+        }
+      ]
+    },
+    {
+      "content": "It says 42."
+    }
+  ],
+  "steps": [
+    {
+      "user": "Make me an adder and add 40 and 2."
+    },
+    {
+      "resume": {
+        "accepted": true
+      }
+    }
+  ],
+  "expect": {
+    "model_calls": [
+      {
+        "tools": [
+          "make_tool"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Make me an adder and add 40 and 2."
+          }
+        ]
+      },
+      {
+        "tools": [
+          "make_tool",
+          "add_up"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Make me an adder and add 40 and 2."
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "m1",
+                "name": "make_tool",
+                "args": {
+                  "name": "add_up",
+                  "description": "Adds a and b.",
+                  "language": "javascript",
+                  "code": "const { a, b } = JSON.parse(input.text('input.json')); console.log(a + b);",
+                  "example": "{\"a\": 2, \"b\": 3.0}"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Made the tool add_up; it is ready to use now. Its trial printed:\n5",
+            "name": "make_tool",
+            "tool_call_id": "m1"
+          }
+        ]
+      },
+      {
+        "tools": [
+          "make_tool",
+          "add_up"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Make me an adder and add 40 and 2."
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "m1",
+                "name": "make_tool",
+                "args": {
+                  "name": "add_up",
+                  "description": "Adds a and b.",
+                  "language": "javascript",
+                  "code": "const { a, b } = JSON.parse(input.text('input.json')); console.log(a + b);",
+                  "example": "{\"a\": 2, \"b\": 3.0}"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Made the tool add_up; it is ready to use now. Its trial printed:\n5",
+            "name": "make_tool",
+            "tool_call_id": "m1"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "u1",
+                "name": "add_up",
+                "args": {
+                  "input": {
+                    "a": 40,
+                    "b": 2
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "42",
+            "name": "add_up",
+            "tool_call_id": "u1"
+          }
+        ]
+      }
+    ],
+    "messages": [
+      {
+        "role": "user",
+        "content": "Make me an adder and add 40 and 2."
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "m1",
+            "name": "make_tool",
+            "args": {
+              "name": "add_up",
+              "description": "Adds a and b.",
+              "language": "javascript",
+              "code": "const { a, b } = JSON.parse(input.text('input.json')); console.log(a + b);",
+              "example": "{\"a\": 2, \"b\": 3.0}"
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "content": "Made the tool add_up; it is ready to use now. Its trial printed:\n5",
+        "name": "make_tool",
+        "tool_call_id": "m1"
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "u1",
+            "name": "add_up",
+            "args": {
+              "input": {
+                "a": 40,
+                "b": 2
+              }
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "content": "42",
+        "name": "add_up",
+        "tool_call_id": "u1"
+      },
+      {
+        "role": "assistant",
+        "content": "It says 42."
+      }
+    ],
+    "steps": [
+      {
+        "events": [
+          {
+            "type": "model_start",
+            "phase": "question"
+          },
+          {
+            "type": "tool_status",
+            "text": "⏳ Making a tool: add_up"
+          }
+        ],
+        "pause": {
+          "type": "tool_approval",
+          "prompt": "Keep the tool \"add_up\"?",
+          "tool": {
+            "name": "add_up",
+            "description": "Adds a and b.",
+            "language": "javascript",
+            "code": "const { a, b } = JSON.parse(input.text('input.json')); console.log(a + b);"
+          },
+          "example": "{\"a\":2,\"b\":3}",
+          "output": "5"
+        },
+        "run": "paused"
+      },
+      {
+        "events": [
+          {
+            "type": "tool_status",
+            "text": "⏳ Making a tool: add_up"
+          },
+          {
+            "type": "model_start",
+            "phase": "user_answer"
+          },
+          {
+            "type": "tool_status",
+            "text": "⏳ add_up"
+          },
+          {
+            "type": "step_start",
+            "stepType": "tool",
+            "stepKey": "add_up",
+            "index": 0,
+            "label": "add_up"
+          },
+          {
+            "type": "step_end",
+            "stepType": "tool",
+            "status": "completed"
+          },
+          {
+            "type": "model_start",
+            "phase": "results"
+          }
+        ],
+        "pause": null,
+        "run": "done"
+      }
+    ],
+    "toolmaker_runs": [
+      {
+        "language": "javascript",
+        "code": "const { a, b } = JSON.parse(input.text('input.json')); console.log(a + b);",
+        "input": "{\"a\":2,\"b\":3}"
+      },
+      {
+        "language": "javascript",
+        "code": "const { a, b } = JSON.parse(input.text('input.json')); console.log(a + b);",
+        "input": "{\"a\":2,\"b\":3}"
+      },
+      {
+        "language": "javascript",
+        "code": "const { a, b } = JSON.parse(input.text('input.json')); console.log(a + b);",
+        "input": "{\"a\":40,\"b\":2}"
+      }
+    ],
+    "made": {
+      "tools": [
+        {
+          "name": "add_up",
+          "description": "Adds a and b.",
+          "language": "javascript",
+          "code": "const { a, b } = JSON.parse(input.text('input.json')); console.log(a + b);"
+        }
+      ]
+    }
+  }
+}

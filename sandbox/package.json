@@ -1,0 +1,14 @@
+{
+  "name": "kare-sandbox-scripts",
+  "private": true,
+  "type": "module",
+  "description": "Builds the scripts KARE's code sandbox runs inside QuickJS.",
+  "scripts": {
+    "build": "node build.mjs",
+    "check": "node build.mjs --check"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.12",
+    "sucrase": "3.35.1"
+  }
+}

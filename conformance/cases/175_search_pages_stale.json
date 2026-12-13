@@ -1,0 +1,192 @@
+{
+  "name": "175_search_pages_stale",
+  "description": "PageIndex (§31): switching the embedder's model leaves every page stale and only word-ranked until reembed; a put whose embedding fails keeps the pages without vectors; a query whose embedding fails is ranked by words alone.",
+  "helper": "search",
+  "args": {
+    "ops": [
+      {
+        "op": "put",
+        "doc": "a",
+        "title": "Alpha",
+        "pages": [
+          "red apples",
+          "green pears",
+          "yellow lemons"
+        ]
+      },
+      {
+        "op": "stale"
+      },
+      {
+        "op": "model",
+        "name": "letters-2"
+      },
+      {
+        "op": "stale"
+      },
+      {
+        "op": "embedded"
+      },
+      {
+        "op": "search",
+        "query": "pears"
+      },
+      {
+        "op": "reembed",
+        "batch": 2
+      },
+      {
+        "op": "embedded"
+      },
+      {
+        "op": "stale"
+      },
+      {
+        "op": "search",
+        "query": "pears"
+      },
+      {
+        "op": "failing",
+        "value": true
+      },
+      {
+        "op": "put",
+        "doc": "b",
+        "title": "Beta",
+        "pages": [
+          "pears in syrup",
+          "more pears"
+        ]
+      },
+      {
+        "op": "stale"
+      },
+      {
+        "op": "search",
+        "query": "pears"
+      },
+      {
+        "op": "failing",
+        "value": false
+      },
+      {
+        "op": "embedded"
+      },
+      {
+        "op": "reembed"
+      },
+      {
+        "op": "embedded"
+      },
+      {
+        "op": "stale"
+      },
+      {
+        "op": "reembed"
+      }
+    ]
+  },
+  "expect": {
+    "other_model_calls": {},
+    "output": [
+      null,
+      0,
+      null,
+      3,
+      [
+        [
+          "red apples",
+          "green pears",
+          "yellow lemons"
+        ]
+      ],
+      [
+        {
+          "doc": "a",
+          "title": "Alpha",
+          "page": 2,
+          "text": "green pears"
+        }
+      ],
+      3,
+      [
+        [
+          "pears"
+        ],
+        [
+          "red apples",
+          "green pears"
+        ],
+        [
+          "yellow lemons"
+        ]
+      ],
+      0,
+      [
+        {
+          "doc": "a",
+          "title": "Alpha",
+          "page": 2,
+          "text": "green pears"
+        },
+        {
+          "doc": "a",
+          "title": "Alpha",
+          "page": 1,
+          "text": "red apples"
+        },
+        {
+          "doc": "a",
+          "title": "Alpha",
+          "page": 3,
+          "text": "yellow lemons"
+        }
+      ],
+      null,
+      null,
+      2,
+      [
+        {
+          "doc": "a",
+          "title": "Alpha",
+          "page": 2,
+          "text": "green pears"
+        },
+        {
+          "doc": "b",
+          "title": "Beta",
+          "page": 2,
+          "text": "more pears"
+        },
+        {
+          "doc": "b",
+          "title": "Beta",
+          "page": 1,
+          "text": "pears in syrup"
+        }
+      ],
+      null,
+      [
+        [
+          "pears"
+        ],
+        [
+          "pears in syrup",
+          "more pears"
+        ],
+        [
+          "pears"
+        ]
+      ],
+      2,
+      [
+        [
+          "pears in syrup",
+          "more pears"
+        ]
+      ],
+      0,
+      0
+    ]
+  }
+}

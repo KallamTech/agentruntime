@@ -1,0 +1,155 @@
+{
+  "machine": {
+    "python": "3.11.15",
+    "implementation": "CPython",
+    "platform": "macOS-27.0.1-arm64-arm-64bit",
+    "machine": "arm64",
+    "cpus": 15,
+    "git": "025ca4e",
+    "at": "2026-10-24T12:56:23+00:00"
+  },
+  "settings": {
+    "repeat": 15,
+    "model_latency_ms": 0.0,
+    "threads": "postgres"
+  },
+  "results": {
+    "turn.answer_only": {
+      "group": "turn",
+      "n": 15,
+      "median_ms": 2.59,
+      "p95_ms": 2.85,
+      "min_ms": 2.22,
+      "profile_median_ms": {
+        "model_ms": 0.74,
+        "tool_ms": 0,
+        "host_ms": 0.01,
+        "engine_ms": 0.03,
+        "checkpoint_ms": 0.55,
+        "unattributed_ms": 1.46,
+        "engine.context_window_ms": 0.021,
+        "engine.number_verify_ms": 0.001,
+        "engine.sanitize_ms": 0.001,
+        "engine.tokens_ms": 0.006,
+        "engine.trim_ms": 0.002
+      },
+      "engine_ms_per_model_call": 1.49,
+      "checkpoint_ms_per_model_call": 0.55
+    },
+    "turn.10_tool_rounds": {
+      "group": "turn",
+      "n": 15,
+      "median_ms": 20.22,
+      "p95_ms": 20.62,
+      "min_ms": 19.72,
+      "profile_median_ms": {
+        "model_ms": 4.74,
+        "tool_ms": 3.09,
+        "host_ms": 0.63,
+        "engine_ms": 1.77,
+        "checkpoint_ms": 9.52,
+        "unattributed_ms": 3.82,
+        "engine.citations_ms": 0.05,
+        "engine.context_window_ms": 0.498,
+        "engine.number_verify_ms": 0.504,
+        "engine.sanitize_ms": 0.049,
+        "engine.tokens_ms": 0.149,
+        "engine.trim_ms": 0.513
+      },
+      "engine_ms_per_model_call": 0.508,
+      "checkpoint_ms_per_model_call": 0.865
+    },
+    "turn.40_tool_rounds": {
+      "group": "turn",
+      "n": 15,
+      "median_ms": 83.33,
+      "p95_ms": 83.71,
+      "min_ms": 82.58,
+      "profile_median_ms": {
+        "model_ms": 18.0,
+        "tool_ms": 4.73,
+        "host_ms": 1.0,
+        "engine_ms": 9.22,
+        "checkpoint_ms": 40.38,
+        "unattributed_ms": 15.06,
+        "engine.citations_ms": 0.076,
+        "engine.context_window_ms": 5.148,
+        "engine.number_verify_ms": 0.822,
+        "engine.sanitize_ms": 0.462,
+        "engine.tokens_ms": 1.423,
+        "engine.trim_ms": 1.267
+      },
+      "engine_ms_per_model_call": 0.592,
+      "checkpoint_ms_per_model_call": 0.985
+    },
+    "turn.5_rounds_x_8_parallel": {
+      "group": "turn",
+      "n": 15,
+      "median_ms": 21.95,
+      "p95_ms": 22.35,
+      "min_ms": 21.15,
+      "profile_median_ms": {
+        "model_ms": 2.94,
+        "tool_ms": 4.63,
+        "host_ms": 0.86,
+        "engine_ms": 1.97,
+        "checkpoint_ms": 13.06,
+        "unattributed_ms": 3.73,
+        "engine.citations_ms": 0.075,
+        "engine.context_window_ms": 0.69,
+        "engine.number_verify_ms": 0.861,
+        "engine.sanitize_ms": 0.036,
+        "engine.tokens_ms": 0.201,
+        "engine.trim_ms": 0.105
+      },
+      "engine_ms_per_model_call": 0.95,
+      "checkpoint_ms_per_model_call": 2.177
+    },
+    "turn.5_rounds_long_history": {
+      "group": "turn",
+      "n": 15,
+      "median_ms": 135.03,
+      "p95_ms": 141.72,
+      "min_ms": 134.45,
+      "profile_median_ms": {
+        "model_ms": 4.56,
+        "tool_ms": 2.44,
+        "host_ms": 0.38,
+        "engine_ms": 24.99,
+        "checkpoint_ms": 99.68,
+        "unattributed_ms": 8.33,
+        "engine.citations_ms": 0.037,
+        "engine.context_window_ms": 4.479,
+        "engine.number_verify_ms": 8.755,
+        "engine.sanitize_ms": 0.374,
+        "engine.tokens_ms": 1.534,
+        "engine.trim_ms": 9.846
+      },
+      "engine_ms_per_model_call": 5.553,
+      "checkpoint_ms_per_model_call": 16.613
+    },
+    "turn.5_rounds_big_results": {
+      "group": "turn",
+      "n": 15,
+      "median_ms": 34.93,
+      "p95_ms": 35.41,
+      "min_ms": 34.53,
+      "profile_median_ms": {
+        "model_ms": 2.86,
+        "tool_ms": 5.7,
+        "host_ms": 0.33,
+        "engine_ms": 8.44,
+        "checkpoint_ms": 19.62,
+        "unattributed_ms": 3.91,
+        "engine.citations_ms": 0.131,
+        "engine.context_window_ms": 1.143,
+        "engine.number_verify_ms": 2.653,
+        "engine.sanitize_ms": 0.021,
+        "engine.tokens_ms": 0.497,
+        "engine.trim_ms": 3.996
+      },
+      "engine_ms_per_model_call": 2.058,
+      "checkpoint_ms_per_model_call": 3.27
+    }
+  }
+}

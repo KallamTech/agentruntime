@@ -1,0 +1,132 @@
+{
+  "name": "124_files_pdf",
+  "description": "PDF text is read page by page (compared loosely: which phrases appear once whitespace is collapsed); an owner-only password opens like in a viewer, an open password is locked, more pages than pdf_pages is too large, no text layer is image-only, a broken file is unreadable; scanned pages render to PNG up to max_pages.",
+  "helper": "files",
+  "args": {
+    "checks": [
+      {
+        "op": "parse",
+        "file": "text.pdf",
+        "kind": "pdf",
+        "phrases": [
+          "Lease agreement between Alice and Bob",
+          "Signed in Berlin",
+          "Rent is 1,200 EUR per month",
+          "Not in the file"
+        ]
+      },
+      {
+        "op": "parse",
+        "file": "owner_only.pdf",
+        "kind": "pdf",
+        "phrases": [
+          "Owner password only"
+        ]
+      },
+      {
+        "op": "parse",
+        "file": "locked.pdf",
+        "kind": "pdf"
+      },
+      {
+        "op": "parse",
+        "file": "four_pages.pdf",
+        "kind": "pdf",
+        "limits": {
+          "pdf_pages": 3,
+          "rows": 20,
+          "text_chars": 60,
+          "hint": "upload it as a document"
+        }
+      },
+      {
+        "op": "parse",
+        "file": "four_pages.pdf",
+        "kind": "pdf",
+        "phrases": [
+          "Page 1 of four",
+          "Page 4 of four"
+        ]
+      },
+      {
+        "op": "parse",
+        "file": "scanned.pdf",
+        "kind": "pdf"
+      },
+      {
+        "op": "parse",
+        "file": "corrupt.pdf",
+        "kind": "pdf"
+      },
+      {
+        "op": "render",
+        "file": "scanned.pdf",
+        "max_pages": 2
+      },
+      {
+        "op": "render",
+        "file": "corrupt.pdf"
+      }
+    ]
+  },
+  "expect": {
+    "other_model_calls": {},
+    "output": [
+      {
+        "kind": "pdf",
+        "truncated": false,
+        "pages": 2,
+        "failed_pages": 0,
+        "found": [
+          true,
+          true,
+          true,
+          false
+        ]
+      },
+      {
+        "kind": "pdf",
+        "truncated": false,
+        "pages": 1,
+        "failed_pages": 0,
+        "found": [
+          true
+        ]
+      },
+      {
+        "error": "locked",
+        "message": "This PDF is password-protected. Remove the password and attach it again."
+      },
+      {
+        "error": "too_large",
+        "message": "This PDF has 4 pages; the limit is 3."
+      },
+      {
+        "kind": "pdf",
+        "truncated": false,
+        "pages": 4,
+        "failed_pages": 0,
+        "found": [
+          true,
+          true
+        ]
+      },
+      {
+        "error": "image_only"
+      },
+      {
+        "error": "unreadable"
+      },
+      {
+        "total": 3,
+        "pages": [
+          true,
+          true
+        ]
+      },
+      {
+        "error": "unreadable"
+      }
+    ]
+  }
+}

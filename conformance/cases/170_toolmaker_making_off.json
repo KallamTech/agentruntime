@@ -1,0 +1,310 @@
+{
+  "name": "170_toolmaker_making_off",
+  "description": "making: false serves the made tools and capabilities without make_tool or make_capability.",
+  "host": {
+    "tools": [],
+    "toolmaker": {
+      "making": false,
+      "results": [
+        {
+          "status": "exited",
+          "exit_code": 0,
+          "stdout": "7\n"
+        }
+      ],
+      "tools": [
+        {
+          "name": "add_up",
+          "description": "Adds a and b.",
+          "language": "javascript",
+          "code": "const { a, b } = JSON.parse(input.text('input.json')); console.log(a + b);"
+        }
+      ],
+      "capabilities": [
+        {
+          "name": "check_supplier_price",
+          "description": "When the owner asks whether a supplier's price is fair.",
+          "instructions": "1. Search the web for the product's market price.\n2. Add up the supplier's lines with add_up.\n3. Compare the two.",
+          "tools": [
+            "web_search",
+            "add_up"
+          ]
+        }
+      ],
+      "reserved": [
+        "web_search"
+      ]
+    }
+  },
+  "model": [
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "load_guidance",
+          "id": "g1",
+          "args": {
+            "name": "check_supplier_price"
+          }
+        }
+      ]
+    },
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "add_up",
+          "id": "u1",
+          "args": {
+            "input": {
+              "a": 3,
+              "b": 4
+            }
+          }
+        }
+      ]
+    },
+    {
+      "content": "The lines come to 7."
+    }
+  ],
+  "steps": [
+    {
+      "user": "Is 7 a fair total?"
+    }
+  ],
+  "expect": {
+    "model_calls": [
+      {
+        "tools": [
+          "add_up",
+          "load_guidance"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Is 7 a fair total?"
+          }
+        ]
+      },
+      {
+        "tools": [
+          "add_up",
+          "load_guidance"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Is 7 a fair total?"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "g1",
+                "name": "load_guidance",
+                "args": {
+                  "name": "check_supplier_price"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "1. Search the web for the product's market price.\n2. Add up the supplier's lines with add_up.\n3. Compare the two.\n\nTools this uses: web_search, add_up.",
+            "name": "load_guidance",
+            "tool_call_id": "g1"
+          }
+        ]
+      },
+      {
+        "tools": [
+          "add_up",
+          "load_guidance"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Is 7 a fair total?"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "g1",
+                "name": "load_guidance",
+                "args": {
+                  "name": "check_supplier_price"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "1. Search the web for the product's market price.\n2. Add up the supplier's lines with add_up.\n3. Compare the two.\n\nTools this uses: web_search, add_up.",
+            "name": "load_guidance",
+            "tool_call_id": "g1"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "u1",
+                "name": "add_up",
+                "args": {
+                  "input": {
+                    "a": 3,
+                    "b": 4
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "7",
+            "name": "add_up",
+            "tool_call_id": "u1"
+          }
+        ]
+      }
+    ],
+    "messages": [
+      {
+        "role": "user",
+        "content": "Is 7 a fair total?"
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "g1",
+            "name": "load_guidance",
+            "args": {
+              "name": "check_supplier_price"
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "content": "1. Search the web for the product's market price.\n2. Add up the supplier's lines with add_up.\n3. Compare the two.\n\nTools this uses: web_search, add_up.",
+        "name": "load_guidance",
+        "tool_call_id": "g1"
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "u1",
+            "name": "add_up",
+            "args": {
+              "input": {
+                "a": 3,
+                "b": 4
+              }
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "content": "7",
+        "name": "add_up",
+        "tool_call_id": "u1"
+      },
+      {
+        "role": "assistant",
+        "content": "The lines come to 7."
+      }
+    ],
+    "steps": [
+      {
+        "events": [
+          {
+            "type": "model_start",
+            "phase": "question"
+          },
+          {
+            "type": "tool_status",
+            "text": "⏳ Following check_supplier_price"
+          },
+          {
+            "type": "model_start",
+            "phase": "results"
+          },
+          {
+            "type": "tool_status",
+            "text": "⏳ add_up"
+          },
+          {
+            "type": "step_start",
+            "stepType": "tool",
+            "stepKey": "add_up",
+            "index": 0,
+            "label": "add_up"
+          },
+          {
+            "type": "step_end",
+            "stepType": "tool",
+            "status": "completed"
+          },
+          {
+            "type": "model_start",
+            "phase": "results"
+          }
+        ],
+        "pause": null,
+        "run": "done"
+      }
+    ],
+    "toolmaker_runs": [
+      {
+        "language": "javascript",
+        "code": "const { a, b } = JSON.parse(input.text('input.json')); console.log(a + b);",
+        "input": "{\"a\":3,\"b\":4}"
+      }
+    ],
+    "made": {
+      "tools": [
+        {
+          "name": "add_up",
+          "description": "Adds a and b.",
+          "language": "javascript",
+          "code": "const { a, b } = JSON.parse(input.text('input.json')); console.log(a + b);"
+        }
+      ],
+      "capabilities": [
+        {
+          "name": "check_supplier_price",
+          "description": "When the owner asks whether a supplier's price is fair.",
+          "instructions": "1. Search the web for the product's market price.\n2. Add up the supplier's lines with add_up.\n3. Compare the two.",
+          "tools": [
+            "web_search",
+            "add_up"
+          ]
+        }
+      ]
+    }
+  }
+}

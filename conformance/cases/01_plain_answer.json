@@ -1,0 +1,54 @@
+{
+  "name": "01_plain_answer",
+  "description": "A reply without tool calls ends the turn.",
+  "model": [
+    {
+      "content": "Hello."
+    }
+  ],
+  "steps": [
+    {
+      "user": "Hi"
+    }
+  ],
+  "expect": {
+    "model_calls": [
+      {
+        "tools": [],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Hi"
+          }
+        ]
+      }
+    ],
+    "messages": [
+      {
+        "role": "user",
+        "content": "Hi"
+      },
+      {
+        "role": "assistant",
+        "content": "Hello."
+      }
+    ],
+    "steps": [
+      {
+        "events": [
+          {
+            "type": "model_start",
+            "phase": "question"
+          }
+        ],
+        "pause": null,
+        "run": "done"
+      }
+    ]
+  }
+}

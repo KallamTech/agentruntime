@@ -1,0 +1,164 @@
+{
+  "name": "137_run_code_files_refused",
+  "description": "Input files over the module's limits fail the call before the sandbox is reached: too many bytes in all here. The model is told, and can go on without them.",
+  "host": {
+    "tools": [],
+    "code": {
+      "limits": {
+        "input_bytes": 16
+      },
+      "files": {
+        "big.csv": "month,amount\n2026-01,1200.50\n"
+      },
+      "results": [
+        {
+          "status": "exited",
+          "exit_code": 0,
+          "stdout": "2\n"
+        }
+      ]
+    }
+  },
+  "model": [
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "run_code",
+          "id": "c1",
+          "args": {
+            "language": "python",
+            "code": "print(open('/input/big.csv').read())"
+          }
+        }
+      ]
+    },
+    {
+      "content": "The file is too large to read here."
+    }
+  ],
+  "steps": [
+    {
+      "user": "Read the file."
+    }
+  ],
+  "expect": {
+    "model_calls": [
+      {
+        "tools": [
+          "run_code"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Read the file."
+          }
+        ]
+      },
+      {
+        "tools": [
+          "run_code"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Read the file."
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "c1",
+                "name": "run_code",
+                "args": {
+                  "language": "python",
+                  "code": "print(open('/input/big.csv').read())"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Error executing run_code: The input files are 29 bytes in all; the limit is 16.",
+            "name": "run_code",
+            "tool_call_id": "c1"
+          }
+        ]
+      }
+    ],
+    "messages": [
+      {
+        "role": "user",
+        "content": "Read the file."
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "c1",
+            "name": "run_code",
+            "args": {
+              "language": "python",
+              "code": "print(open('/input/big.csv').read())"
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "content": "Error executing run_code: The input files are 29 bytes in all; the limit is 16.",
+        "name": "run_code",
+        "tool_call_id": "c1"
+      },
+      {
+        "role": "assistant",
+        "content": "The file is too large to read here."
+      }
+    ],
+    "steps": [
+      {
+        "events": [
+          {
+            "type": "model_start",
+            "phase": "question"
+          },
+          {
+            "type": "tool_status",
+            "text": "⏳ Running Python code"
+          },
+          {
+            "type": "step_start",
+            "stepType": "tool",
+            "stepKey": "run_code",
+            "index": 0,
+            "label": "Running Python code"
+          },
+          {
+            "type": "step_end",
+            "stepType": "tool",
+            "status": "failed"
+          },
+          {
+            "type": "model_start",
+            "phase": "results"
+          }
+        ],
+        "pause": null,
+        "run": "done"
+      }
+    ],
+    "code_runs": []
+  }
+}

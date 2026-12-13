@@ -1,0 +1,80 @@
+{
+  "name": "87_guard_ask_peer",
+  "description": "ExposureGuard gates ask_peer on a tainted turn always, whatever sites the user allowed and whether the call is external, showing the peer and the request; a clean turn sends it.",
+  "helper": "guard",
+  "args": {
+    "config": {
+      "content_free": [
+        "calc"
+      ],
+      "outbound": [
+        "web_lookup"
+      ],
+      "bulk": {},
+      "memory_tools": [
+        "store_memory"
+      ]
+    },
+    "checks": [
+      {
+        "gate": {
+          "tool": "ask_peer",
+          "args": {
+            "peer": "ana",
+            "request": "When is the meeting?"
+          },
+          "tainted": false
+        }
+      },
+      {
+        "gate": {
+          "tool": "ask_peer",
+          "args": {
+            "peer": "Ana's laptop in the Rotterdam office, second floor, desk by the window near the stairs",
+            "request": "When is the meeting?"
+          },
+          "allowed_hosts": [
+            "example.com"
+          ]
+        }
+      },
+      {
+        "gate": {
+          "tool": "ask_peer",
+          "args": {
+            "peer": "ana",
+            "request": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+          },
+          "outbound": true
+        }
+      },
+      {
+        "gate": {
+          "tool": "ask_peer",
+          "args": {}
+        }
+      }
+    ]
+  },
+  "expect": {
+    "other_model_calls": {},
+    "output": [
+      null,
+      [
+        "Send this to a colleague's device?",
+        "This chat read documents or other outside content, which can try to steer the assistant. Send this request to Ana's laptop in the Rotterdam office, second floor, desk by the ?\n\n“When is the meeting?”",
+        "Not sent: the user declined this request to a colleague's device."
+      ],
+      [
+        "Send this to a colleague's device?",
+        "This chat read documents or other outside content, which can try to steer the assistant. Send this request to ana?\n\n“xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx”",
+        "Not sent: the user declined this request to a colleague's device."
+      ],
+      [
+        "Send this to a colleague's device?",
+        "This chat read documents or other outside content, which can try to steer the assistant. Send this request to ?\n\n“”",
+        "Not sent: the user declined this request to a colleague's device."
+      ]
+    ]
+  }
+}

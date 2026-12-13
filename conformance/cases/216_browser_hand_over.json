@@ -1,0 +1,777 @@
+{
+  "name": "216_browser_hand_over",
+  "description": "browser_hand_over shows the browser to the owner and pauses with a browser_handover request. Accepted, the browser is hidden again and the agent gets the page as the owner left it, another site included; refused, the agent is told to carry on. Without a page open there is nothing to hand over.",
+  "host": {
+    "browser": {
+      "owner": "https://id.example/account",
+      "pages": {
+        "https://shop.example/login": {
+          "title": "Sign in",
+          "text": "- textbox \"Password\" [ref=e1]",
+          "refs": {
+            "e1": {
+              "secret": true
+            }
+          }
+        },
+        "https://id.example/account": {
+          "title": "Your account",
+          "text": "- paragraph [ref=e1]: Signed in as Ana.\n- link \"Orders\" [ref=e2]",
+          "refs": {
+            "e2": {
+              "to": "https://id.example/orders"
+            }
+          }
+        },
+        "https://id.example/orders": {
+          "title": "Orders",
+          "text": "- paragraph [ref=e1]: 1 order: 25 kg T55."
+        }
+      }
+    }
+  },
+  "model": [
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "browser_hand_over",
+          "id": "b1",
+          "args": {
+            "reason": "Please sign in."
+          }
+        }
+      ]
+    },
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "browser_open",
+          "id": "b2",
+          "args": {
+            "url": "https://shop.example/login"
+          }
+        }
+      ]
+    },
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "browser_hand_over",
+          "id": "b3",
+          "args": {
+            "reason": "  Please sign in\n to the shop.  "
+          }
+        }
+      ]
+    },
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "browser_click",
+          "id": "b4",
+          "args": {
+            "ref": "e2"
+          }
+        }
+      ]
+    },
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "browser_hand_over",
+          "id": "b5",
+          "args": {
+            "reason": "Please confirm the order."
+          }
+        }
+      ]
+    },
+    {
+      "content": "You have one order: 25 kg of T55."
+    }
+  ],
+  "steps": [
+    {
+      "user": "What have I ordered?"
+    },
+    {
+      "resume": true
+    },
+    {
+      "resume": "no"
+    }
+  ],
+  "expect": {
+    "model_calls": [
+      {
+        "tools": [
+          "browser_open",
+          "browser_read",
+          "browser_click",
+          "browser_type",
+          "browser_select",
+          "browser_press",
+          "browser_back",
+          "browser_hand_over"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "What have I ordered?"
+          }
+        ]
+      },
+      {
+        "tools": [
+          "browser_open",
+          "browser_read",
+          "browser_click",
+          "browser_type",
+          "browser_select",
+          "browser_press",
+          "browser_back",
+          "browser_hand_over"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "What have I ordered?"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "b1",
+                "name": "browser_hand_over",
+                "args": {
+                  "reason": "Please sign in."
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "There is no open page. Open one with browser_open first.",
+            "name": "browser_hand_over",
+            "tool_call_id": "b1"
+          }
+        ]
+      },
+      {
+        "tools": [
+          "browser_open",
+          "browser_read",
+          "browser_click",
+          "browser_type",
+          "browser_select",
+          "browser_press",
+          "browser_back",
+          "browser_hand_over"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "What have I ordered?"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "b1",
+                "name": "browser_hand_over",
+                "args": {
+                  "reason": "Please sign in."
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "There is no open page. Open one with browser_open first.",
+            "name": "browser_hand_over",
+            "tool_call_id": "b1"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "b2",
+                "name": "browser_open",
+                "args": {
+                  "url": "https://shop.example/login"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Title: Sign in\nAddress: https://shop.example/login\n\n- textbox \"Password\" [ref=e1]",
+            "name": "browser_open",
+            "tool_call_id": "b2"
+          }
+        ]
+      },
+      {
+        "tools": [
+          "browser_open",
+          "browser_read",
+          "browser_click",
+          "browser_type",
+          "browser_select",
+          "browser_press",
+          "browser_back",
+          "browser_hand_over"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "What have I ordered?"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "b1",
+                "name": "browser_hand_over",
+                "args": {
+                  "reason": "Please sign in."
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "There is no open page. Open one with browser_open first.",
+            "name": "browser_hand_over",
+            "tool_call_id": "b1"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "b2",
+                "name": "browser_open",
+                "args": {
+                  "url": "https://shop.example/login"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Title: Sign in\nAddress: https://shop.example/login\n\n- textbox \"Password\" [ref=e1]",
+            "name": "browser_open",
+            "tool_call_id": "b2"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "b3",
+                "name": "browser_hand_over",
+                "args": {
+                  "reason": "  Please sign in\n to the shop.  "
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "The owner has handed the browser back.\n\nTitle: Your account\nAddress: https://id.example/account\n\n- paragraph [ref=e1]: Signed in as Ana.\n- link \"Orders\" [ref=e2]",
+            "name": "browser_hand_over",
+            "tool_call_id": "b3"
+          }
+        ]
+      },
+      {
+        "tools": [
+          "browser_open",
+          "browser_read",
+          "browser_click",
+          "browser_type",
+          "browser_select",
+          "browser_press",
+          "browser_back",
+          "browser_hand_over"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "What have I ordered?"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "b1",
+                "name": "browser_hand_over",
+                "args": {
+                  "reason": "Please sign in."
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "There is no open page. Open one with browser_open first.",
+            "name": "browser_hand_over",
+            "tool_call_id": "b1"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "b2",
+                "name": "browser_open",
+                "args": {
+                  "url": "https://shop.example/login"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Title: Sign in\nAddress: https://shop.example/login\n\n- textbox \"Password\" [ref=e1]",
+            "name": "browser_open",
+            "tool_call_id": "b2"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "b3",
+                "name": "browser_hand_over",
+                "args": {
+                  "reason": "  Please sign in\n to the shop.  "
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "The owner has handed the browser back.\n\nTitle: Your account\nAddress: https://id.example/account\n\n- paragraph [ref=e1]: Signed in as Ana.\n- link \"Orders\" [ref=e2]",
+            "name": "browser_hand_over",
+            "tool_call_id": "b3"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "b4",
+                "name": "browser_click",
+                "args": {
+                  "ref": "e2"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Title: Orders\nAddress: https://id.example/orders\n\n- paragraph [ref=e1]: 1 order: 25 kg T55.",
+            "name": "browser_click",
+            "tool_call_id": "b4"
+          }
+        ]
+      },
+      {
+        "tools": [
+          "browser_open",
+          "browser_read",
+          "browser_click",
+          "browser_type",
+          "browser_select",
+          "browser_press",
+          "browser_back",
+          "browser_hand_over"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "What have I ordered?"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "b1",
+                "name": "browser_hand_over",
+                "args": {
+                  "reason": "Please sign in."
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "There is no open page. Open one with browser_open first.",
+            "name": "browser_hand_over",
+            "tool_call_id": "b1"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "b2",
+                "name": "browser_open",
+                "args": {
+                  "url": "https://shop.example/login"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Title: Sign in\nAddress: https://shop.example/login\n\n- textbox \"Password\" [ref=e1]",
+            "name": "browser_open",
+            "tool_call_id": "b2"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "b3",
+                "name": "browser_hand_over",
+                "args": {
+                  "reason": "  Please sign in\n to the shop.  "
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "The owner has handed the browser back.\n\nTitle: Your account\nAddress: https://id.example/account\n\n- paragraph [ref=e1]: Signed in as Ana.\n- link \"Orders\" [ref=e2]",
+            "name": "browser_hand_over",
+            "tool_call_id": "b3"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "b4",
+                "name": "browser_click",
+                "args": {
+                  "ref": "e2"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Title: Orders\nAddress: https://id.example/orders\n\n- paragraph [ref=e1]: 1 order: 25 kg T55.",
+            "name": "browser_click",
+            "tool_call_id": "b4"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "b5",
+                "name": "browser_hand_over",
+                "args": {
+                  "reason": "Please confirm the order."
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "The owner did not take over the browser. Carry on without it.",
+            "name": "browser_hand_over",
+            "tool_call_id": "b5"
+          }
+        ]
+      }
+    ],
+    "messages": [
+      {
+        "role": "user",
+        "content": "What have I ordered?"
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "b1",
+            "name": "browser_hand_over",
+            "args": {
+              "reason": "Please sign in."
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "content": "There is no open page. Open one with browser_open first.",
+        "name": "browser_hand_over",
+        "tool_call_id": "b1"
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "b2",
+            "name": "browser_open",
+            "args": {
+              "url": "https://shop.example/login"
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "content": "Title: Sign in\nAddress: https://shop.example/login\n\n- textbox \"Password\" [ref=e1]",
+        "name": "browser_open",
+        "tool_call_id": "b2"
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "b3",
+            "name": "browser_hand_over",
+            "args": {
+              "reason": "  Please sign in\n to the shop.  "
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "content": "The owner has handed the browser back.\n\nTitle: Your account\nAddress: https://id.example/account\n\n- paragraph [ref=e1]: Signed in as Ana.\n- link \"Orders\" [ref=e2]",
+        "name": "browser_hand_over",
+        "tool_call_id": "b3"
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "b4",
+            "name": "browser_click",
+            "args": {
+              "ref": "e2"
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "content": "Title: Orders\nAddress: https://id.example/orders\n\n- paragraph [ref=e1]: 1 order: 25 kg T55.",
+        "name": "browser_click",
+        "tool_call_id": "b4"
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "b5",
+            "name": "browser_hand_over",
+            "args": {
+              "reason": "Please confirm the order."
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "content": "The owner did not take over the browser. Carry on without it.",
+        "name": "browser_hand_over",
+        "tool_call_id": "b5"
+      },
+      {
+        "role": "assistant",
+        "content": "You have one order: 25 kg of T55."
+      }
+    ],
+    "steps": [
+      {
+        "events": [
+          {
+            "type": "model_start",
+            "phase": "question"
+          },
+          {
+            "type": "tool_status",
+            "text": "⏳ Asking the owner to take over the browser"
+          },
+          {
+            "type": "model_start",
+            "phase": "results"
+          },
+          {
+            "type": "tool_status",
+            "text": "⏳ Opening shop.example"
+          },
+          {
+            "type": "step_start",
+            "stepType": "tool",
+            "stepKey": "browser_open",
+            "index": 0,
+            "label": "Opening shop.example"
+          },
+          {
+            "type": "step_end",
+            "stepType": "tool",
+            "status": "completed"
+          },
+          {
+            "type": "model_start",
+            "phase": "results"
+          },
+          {
+            "type": "tool_status",
+            "text": "⏳ Asking the owner to take over the browser"
+          }
+        ],
+        "pause": {
+          "type": "browser_handover",
+          "prompt": "The agent asks you to take over its browser on shop.example: Please sign in to the shop.",
+          "site": "shop.example",
+          "url": "https://shop.example/login",
+          "reason": "Please sign in to the shop."
+        },
+        "run": "paused"
+      },
+      {
+        "events": [
+          {
+            "type": "tool_status",
+            "text": "⏳ Asking the owner to take over the browser"
+          },
+          {
+            "type": "model_start",
+            "phase": "user_answer"
+          },
+          {
+            "type": "tool_status",
+            "text": "⏳ Clicking on the page"
+          },
+          {
+            "type": "step_start",
+            "stepType": "tool",
+            "stepKey": "browser_click",
+            "index": 0,
+            "label": "Clicking on the page"
+          },
+          {
+            "type": "step_end",
+            "stepType": "tool",
+            "status": "completed"
+          },
+          {
+            "type": "model_start",
+            "phase": "results"
+          },
+          {
+            "type": "tool_status",
+            "text": "⏳ Asking the owner to take over the browser"
+          }
+        ],
+        "pause": {
+          "type": "browser_handover",
+          "prompt": "The agent asks you to take over its browser on id.example: Please confirm the order.",
+          "site": "id.example",
+          "url": "https://id.example/orders",
+          "reason": "Please confirm the order."
+        },
+        "run": "paused"
+      },
+      {
+        "events": [
+          {
+            "type": "tool_status",
+            "text": "⏳ Asking the owner to take over the browser"
+          },
+          {
+            "type": "model_start",
+            "phase": "user_answer"
+          }
+        ],
+        "pause": null,
+        "run": "done"
+      }
+    ],
+    "browser_actions": [
+      [
+        "open",
+        "https://shop.example/login"
+      ],
+      [
+        "show"
+      ],
+      [
+        "show"
+      ],
+      [
+        "hide"
+      ],
+      [
+        "click",
+        "e2"
+      ],
+      [
+        "show"
+      ],
+      [
+        "show"
+      ],
+      [
+        "hide"
+      ]
+    ]
+  }
+}

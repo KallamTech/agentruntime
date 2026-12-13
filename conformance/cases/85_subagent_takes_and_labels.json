@@ -1,0 +1,381 @@
+{
+  "name": "85_subagent_takes_and_labels",
+  "description": "A sub-agent that takes a tool removes it from the caller's tools while it keeps it for itself; a module's label builder writes the call's status line.",
+  "host": {
+    "tools": [
+      {
+        "name": "search",
+        "params": {
+          "query": "string"
+        },
+        "result": "Found {query}."
+      },
+      {
+        "name": "read",
+        "params": {
+          "doc": "string"
+        },
+        "result": "Text of {doc}."
+      }
+    ],
+    "subagents": [
+      {
+        "name": "reader",
+        "description": "Reads documents.",
+        "instructions": "Read, then answer in one line.",
+        "tools": [
+          "read"
+        ],
+        "model": "cheap",
+        "takes": [
+          "read"
+        ]
+      }
+    ],
+    "labels": {
+      "search": "Searching for {query}"
+    }
+  },
+  "model": [
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "search",
+          "id": "s1",
+          "args": {
+            "query": "rent"
+          }
+        }
+      ]
+    },
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "reader",
+          "id": "r1",
+          "args": {
+            "request": "Read the lease."
+          }
+        }
+      ]
+    },
+    {
+      "content": "Rent is 4,250."
+    }
+  ],
+  "models": {
+    "cheap": [
+      {
+        "content": "",
+        "tool_calls": [
+          {
+            "name": "read",
+            "id": "x1",
+            "args": {
+              "doc": "lease"
+            }
+          }
+        ]
+      },
+      {
+        "content": "Rent: 4,250."
+      }
+    ]
+  },
+  "steps": [
+    {
+      "user": "What is the rent?"
+    }
+  ],
+  "expect": {
+    "model_calls": [
+      {
+        "tools": [
+          "search",
+          "reader"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "What is the rent?"
+          }
+        ]
+      },
+      {
+        "tools": [
+          "search",
+          "reader"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "What is the rent?"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "s1",
+                "name": "search",
+                "args": {
+                  "query": "rent"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Found rent.",
+            "name": "search",
+            "tool_call_id": "s1"
+          }
+        ]
+      },
+      {
+        "tools": [
+          "search",
+          "reader"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "What is the rent?"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "s1",
+                "name": "search",
+                "args": {
+                  "query": "rent"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Found rent.",
+            "name": "search",
+            "tool_call_id": "s1"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "r1",
+                "name": "reader",
+                "args": {
+                  "request": "Read the lease."
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Rent: 4,250.",
+            "name": "reader",
+            "tool_call_id": "r1"
+          }
+        ]
+      }
+    ],
+    "other_model_calls": {
+      "cheap": [
+        {
+          "tools": [
+            "read"
+          ],
+          "tool_choice": null,
+          "messages": [
+            {
+              "role": "system",
+              "content": "Read, then answer in one line."
+            },
+            {
+              "role": "user",
+              "content": "Read the lease."
+            }
+          ]
+        },
+        {
+          "tools": [
+            "read"
+          ],
+          "tool_choice": null,
+          "messages": [
+            {
+              "role": "system",
+              "content": "Read, then answer in one line."
+            },
+            {
+              "role": "user",
+              "content": "Read the lease."
+            },
+            {
+              "role": "assistant",
+              "content": "",
+              "tool_calls": [
+                {
+                  "id": "x1",
+                  "name": "read",
+                  "args": {
+                    "doc": "lease"
+                  }
+                }
+              ]
+            },
+            {
+              "role": "tool",
+              "content": "Text of lease.",
+              "name": "read",
+              "tool_call_id": "x1"
+            }
+          ]
+        }
+      ]
+    },
+    "messages": [
+      {
+        "role": "user",
+        "content": "What is the rent?"
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "s1",
+            "name": "search",
+            "args": {
+              "query": "rent"
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "content": "Found rent.",
+        "name": "search",
+        "tool_call_id": "s1"
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "r1",
+            "name": "reader",
+            "args": {
+              "request": "Read the lease."
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "content": "Rent: 4,250.",
+        "name": "reader",
+        "tool_call_id": "r1"
+      },
+      {
+        "role": "assistant",
+        "content": "Rent is 4,250."
+      }
+    ],
+    "steps": [
+      {
+        "events": [
+          {
+            "type": "model_start",
+            "phase": "question"
+          },
+          {
+            "type": "tool_status",
+            "text": "⏳ Searching for rent"
+          },
+          {
+            "type": "step_start",
+            "stepType": "tool",
+            "stepKey": "search",
+            "index": 0,
+            "label": "Searching for rent"
+          },
+          {
+            "type": "step_end",
+            "stepType": "tool",
+            "status": "completed"
+          },
+          {
+            "type": "model_start",
+            "phase": "results"
+          },
+          {
+            "type": "tool_status",
+            "text": "⏳ reader"
+          },
+          {
+            "type": "step_start",
+            "stepType": "tool",
+            "stepKey": "reader",
+            "index": 0,
+            "label": "reader"
+          },
+          {
+            "model": "cheap",
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cached_tokens": 0,
+            "reasoning_tokens": 0,
+            "type": "usage",
+            "task": "reader"
+          },
+          {
+            "type": "tool_status",
+            "text": "⏳ reader: read"
+          },
+          {
+            "model": "cheap",
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cached_tokens": 0,
+            "reasoning_tokens": 0,
+            "type": "usage",
+            "task": "reader"
+          },
+          {
+            "type": "step_end",
+            "stepType": "tool",
+            "status": "completed"
+          },
+          {
+            "type": "model_start",
+            "phase": "results"
+          }
+        ],
+        "pause": null,
+        "run": "done"
+      }
+    ]
+  }
+}

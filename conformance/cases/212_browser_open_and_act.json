@@ -1,0 +1,1646 @@
+{
+  "name": "212_browser_open_and_act",
+  "description": "The browser module opens a page and gives it as an outline with refs; click, type (with submit), select, press and back each answer with the page afterwards, and browser_read reads a long page in parts.",
+  "host": {
+    "browser": {
+      "pages": {
+        "https://shop.example/": {
+          "title": "Mill shop",
+          "text": "- heading \"Mill shop\" [ref=e1]\n- link \"Flour\" [ref=e2]\n- textbox \"Find\" [ref=e3]\n- combobox \"Year\" [ref=e4]",
+          "refs": {
+            "e2": {
+              "to": "https://shop.example/flour"
+            },
+            "e3": {
+              "to": "https://shop.example/found"
+            },
+            "e4": {
+              "options": [
+                "2024",
+                "2025"
+              ]
+            }
+          },
+          "keys": {
+            "End": "https://shop.example/more"
+          }
+        },
+        "https://shop.example/flour": {
+          "title": "Flour",
+          "text": "- paragraph [ref=e1]: T55 costs EUR 0.84 per kg."
+        },
+        "https://shop.example/found": {
+          "title": "Found",
+          "text": "- paragraph [ref=e1]: 2 results for rye"
+        },
+        "https://shop.example/more": {
+          "title": "Mill shop",
+          "text": "- paragraph [ref=e1]: Spelt: EUR 1.20 per kg."
+        }
+      },
+      "page_chars": 60
+    }
+  },
+  "model": [
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "browser_open",
+          "id": "b1",
+          "args": {
+            "url": " https://shop.example/ "
+          }
+        }
+      ]
+    },
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "browser_read",
+          "id": "b2",
+          "args": {
+            "start": 60
+          }
+        }
+      ]
+    },
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "browser_click",
+          "id": "b3",
+          "args": {
+            "ref": "e2"
+          }
+        }
+      ]
+    },
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "browser_back",
+          "id": "b4",
+          "args": {}
+        }
+      ]
+    },
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "browser_type",
+          "id": "b5",
+          "args": {
+            "ref": "e3",
+            "text": "rye",
+            "submit": true
+          }
+        }
+      ]
+    },
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "browser_back",
+          "id": "b6",
+          "args": {}
+        }
+      ]
+    },
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "browser_select",
+          "id": "b7",
+          "args": {
+            "ref": "e4",
+            "option": "2025"
+          }
+        }
+      ]
+    },
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "browser_press",
+          "id": "b8",
+          "args": {
+            "key": "End"
+          }
+        }
+      ]
+    },
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "browser_read",
+          "id": "b9",
+          "args": {
+            "start": 500
+          }
+        }
+      ]
+    },
+    {
+      "content": "T55 is EUR 0.84 and spelt EUR 1.20 per kg."
+    }
+  ],
+  "steps": [
+    {
+      "user": "What do T55 and spelt cost?"
+    }
+  ],
+  "expect": {
+    "model_calls": [
+      {
+        "tools": [
+          "browser_open",
+          "browser_read",
+          "browser_click",
+          "browser_type",
+          "browser_select",
+          "browser_press",
+          "browser_back",
+          "browser_hand_over"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "What do T55 and spelt cost?"
+          }
+        ]
+      },
+      {
+        "tools": [
+          "browser_open",
+          "browser_read",
+          "browser_click",
+          "browser_type",
+          "browser_select",
+          "browser_press",
+          "browser_back",
+          "browser_hand_over"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "What do T55 and spelt cost?"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "b1",
+                "name": "browser_open",
+                "args": {
+                  "url": " https://shop.example/ "
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Title: Mill shop\nAddress: https://shop.example/\n\n- heading \"Mill shop\" [ref=e1]\n- link \"Flour\" [ref=e2]\n- tex\n\n[The page goes on: call browser_read with start=60 to read more.]",
+            "name": "browser_open",
+            "tool_call_id": "b1"
+          }
+        ]
+      },
+      {
+        "tools": [
+          "browser_open",
+          "browser_read",
+          "browser_click",
+          "browser_type",
+          "browser_select",
+          "browser_press",
+          "browser_back",
+          "browser_hand_over"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "What do T55 and spelt cost?"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "b1",
+                "name": "browser_open",
+                "args": {
+                  "url": " https://shop.example/ "
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Title: Mill shop\nAddress: https://shop.example/\n\n- heading \"Mill shop\" [ref=e1]\n- link \"Flour\" [ref=e2]\n- tex\n\n[The page goes on: call browser_read with start=60 to read more.]",
+            "name": "browser_open",
+            "tool_call_id": "b1"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "b2",
+                "name": "browser_read",
+                "args": {
+                  "start": 60
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Title: Mill shop\nAddress: https://shop.example/\nFrom character 60 of 107.\n\ntbox \"Find\" [ref=e3]\n- combobox \"Year\" [ref=e4]",
+            "name": "browser_read",
+            "tool_call_id": "b2"
+          }
+        ]
+      },
+      {
+        "tools": [
+          "browser_open",
+          "browser_read",
+          "browser_click",
+          "browser_type",
+          "browser_select",
+          "browser_press",
+          "browser_back",
+          "browser_hand_over"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "What do T55 and spelt cost?"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "b1",
+                "name": "browser_open",
+                "args": {
+                  "url": " https://shop.example/ "
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Title: Mill shop\nAddress: https://shop.example/\n\n- heading \"Mill shop\" [ref=e1]\n- link \"Flour\" [ref=e2]\n- tex\n\n[The page goes on: call browser_read with start=60 to read more.]",
+            "name": "browser_open",
+            "tool_call_id": "b1"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "b2",
+                "name": "browser_read",
+                "args": {
+                  "start": 60
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Title: Mill shop\nAddress: https://shop.example/\nFrom character 60 of 107.\n\ntbox \"Find\" [ref=e3]\n- combobox \"Year\" [ref=e4]",
+            "name": "browser_read",
+            "tool_call_id": "b2"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "b3",
+                "name": "browser_click",
+                "args": {
+                  "ref": "e2"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Title: Flour\nAddress: https://shop.example/flour\n\n- paragraph [ref=e1]: T55 costs EUR 0.84 per kg.",
+            "name": "browser_click",
+            "tool_call_id": "b3"
+          }
+        ]
+      },
+      {
+        "tools": [
+          "browser_open",
+          "browser_read",
+          "browser_click",
+          "browser_type",
+          "browser_select",
+          "browser_press",
+          "browser_back",
+          "browser_hand_over"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "What do T55 and spelt cost?"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "b1",
+                "name": "browser_open",
+                "args": {
+                  "url": " https://shop.example/ "
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Title: Mill shop\nAddress: https://shop.example/\n\n- heading \"Mill shop\" [ref=e1]\n- link \"Flour\" [ref=e2]\n- tex\n\n[The page goes on: call browser_read with start=60 to read more.]",
+            "name": "browser_open",
+            "tool_call_id": "b1"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "b2",
+                "name": "browser_read",
+                "args": {
+                  "start": 60
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Title: Mill shop\nAddress: https://shop.example/\nFrom character 60 of 107.\n\ntbox \"Find\" [ref=e3]\n- combobox \"Year\" [ref=e4]",
+            "name": "browser_read",
+            "tool_call_id": "b2"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "b3",
+                "name": "browser_click",
+                "args": {
+                  "ref": "e2"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Title: Flour\nAddress: https://shop.example/flour\n\n- paragraph [ref=e1]: T55 costs EUR 0.84 per kg.",
+            "name": "browser_click",
+            "tool_call_id": "b3"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "b4",
+                "name": "browser_back",
+                "args": {}
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Title: Mill shop\nAddress: https://shop.example/\n\n- heading \"Mill shop\" [ref=e1]\n- link \"Flour\" [ref=e2]\n- tex\n\n[The page goes on: call browser_read with start=60 to read more.]",
+            "name": "browser_back",
+            "tool_call_id": "b4"
+          }
+        ]
+      },
+      {
+        "tools": [
+          "browser_open",
+          "browser_read",
+          "browser_click",
+          "browser_type",
+          "browser_select",
+          "browser_press",
+          "browser_back",
+          "browser_hand_over"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "What do T55 and spelt cost?"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "b1",
+                "name": "browser_open",
+                "args": {
+                  "url": " https://shop.example/ "
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Title: Mill shop\nAddress: https://shop.example/\n\n- heading \"Mill shop\" [ref=e1]\n- link \"Flour\" [ref=e2]\n- tex\n\n[The page goes on: call browser_read with start=60 to read more.]",
+            "name": "browser_open",
+            "tool_call_id": "b1"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "b2",
+                "name": "browser_read",
+                "args": {
+                  "start": 60
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Title: Mill shop\nAddress: https://shop.example/\nFrom character 60 of 107.\n\ntbox \"Find\" [ref=e3]\n- combobox \"Year\" [ref=e4]",
+            "name": "browser_read",
+            "tool_call_id": "b2"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "b3",
+                "name": "browser_click",
+                "args": {
+                  "ref": "e2"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Title: Flour\nAddress: https://shop.example/flour\n\n- paragraph [ref=e1]: T55 costs EUR 0.84 per kg.",
+            "name": "browser_click",
+            "tool_call_id": "b3"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "b4",
+                "name": "browser_back",
+                "args": {}
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Title: Mill shop\nAddress: https://shop.example/\n\n- heading \"Mill shop\" [ref=e1]\n- link \"Flour\" [ref=e2]\n- tex\n\n[The page goes on: call browser_read with start=60 to read more.]",
+            "name": "browser_back",
+            "tool_call_id": "b4"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "b5",
+                "name": "browser_type",
+                "args": {
+                  "ref": "e3",
+                  "text": "rye",
+                  "submit": true
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Title: Found\nAddress: https://shop.example/found\n\n- paragraph [ref=e1]: 2 results for rye",
+            "name": "browser_type",
+            "tool_call_id": "b5"
+          }
+        ]
+      },
+      {
+        "tools": [
+          "browser_open",
+          "browser_read",
+          "browser_click",
+          "browser_type",
+          "browser_select",
+          "browser_press",
+          "browser_back",
+          "browser_hand_over"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "What do T55 and spelt cost?"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "b1",
+                "name": "browser_open",
+                "args": {
+                  "url": " https://shop.example/ "
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Title: Mill shop\nAddress: https://shop.example/\n\n- heading \"Mill shop\" [ref=e1]\n- link \"Flour\" [ref=e2]\n- tex\n\n[The page goes on: call browser_read with start=60 to read more.]",
+            "name": "browser_open",
+            "tool_call_id": "b1"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "b2",
+                "name": "browser_read",
+                "args": {
+                  "start": 60
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Title: Mill shop\nAddress: https://shop.example/\nFrom character 60 of 107.\n\ntbox \"Find\" [ref=e3]\n- combobox \"Year\" [ref=e4]",
+            "name": "browser_read",
+            "tool_call_id": "b2"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "b3",
+                "name": "browser_click",
+                "args": {
+                  "ref": "e2"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Title: Flour\nAddress: https://shop.example/flour\n\n- paragraph [ref=e1]: T55 costs EUR 0.84 per kg.",
+            "name": "browser_click",
+            "tool_call_id": "b3"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "b4",
+                "name": "browser_back",
+                "args": {}
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Title: Mill shop\nAddress: https://shop.example/\n\n- heading \"Mill shop\" [ref=e1]\n- link \"Flour\" [ref=e2]\n- tex\n\n[The page goes on: call browser_read with start=60 to read more.]",
+            "name": "browser_back",
+            "tool_call_id": "b4"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "b5",
+                "name": "browser_type",
+                "args": {
+                  "ref": "e3",
+                  "text": "rye",
+                  "submit": true
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Title: Found\nAddress: https://shop.example/found\n\n- paragraph [ref=e1]: 2 results for rye",
+            "name": "browser_type",
+            "tool_call_id": "b5"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "b6",
+                "name": "browser_back",
+                "args": {}
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Title: Mill shop\nAddress: https://shop.example/\n\n- heading \"Mill shop\" [ref=e1]\n- link \"Flour\" [ref=e2]\n- tex\n\n[The page goes on: call browser_read with start=60 to read more.]",
+            "name": "browser_back",
+            "tool_call_id": "b6"
+          }
+        ]
+      },
+      {
+        "tools": [
+          "browser_open",
+          "browser_read",
+          "browser_click",
+          "browser_type",
+          "browser_select",
+          "browser_press",
+          "browser_back",
+          "browser_hand_over"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "What do T55 and spelt cost?"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "b1",
+                "name": "browser_open",
+                "args": {
+                  "url": " https://shop.example/ "
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Title: Mill shop\nAddress: https://shop.example/\n\n- heading \"Mill shop\" [ref=e1]\n- link \"Flour\" [ref=e2]\n- tex\n\n[The page goes on: call browser_read with start=60 to read more.]",
+            "name": "browser_open",
+            "tool_call_id": "b1"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "b2",
+                "name": "browser_read",
+                "args": {
+                  "start": 60
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Title: Mill shop\nAddress: https://shop.example/\nFrom character 60 of 107.\n\ntbox \"Find\" [ref=e3]\n- combobox \"Year\" [ref=e4]",
+            "name": "browser_read",
+            "tool_call_id": "b2"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "b3",
+                "name": "browser_click",
+                "args": {
+                  "ref": "e2"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Title: Flour\nAddress: https://shop.example/flour\n\n- paragraph [ref=e1]: T55 costs EUR 0.84 per kg.",
+            "name": "browser_click",
+            "tool_call_id": "b3"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "b4",
+                "name": "browser_back",
+                "args": {}
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Title: Mill shop\nAddress: https://shop.example/\n\n- heading \"Mill shop\" [ref=e1]\n- link \"Flour\" [ref=e2]\n- tex\n\n[The page goes on: call browser_read with start=60 to read more.]",
+            "name": "browser_back",
+            "tool_call_id": "b4"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "b5",
+                "name": "browser_type",
+                "args": {
+                  "ref": "e3",
+                  "text": "rye",
+                  "submit": true
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Title: Found\nAddress: https://shop.example/found\n\n- paragraph [ref=e1]: 2 results for rye",
+            "name": "browser_type",
+            "tool_call_id": "b5"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "b6",
+                "name": "browser_back",
+                "args": {}
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Title: Mill shop\nAddress: https://shop.example/\n\n- heading \"Mill shop\" [ref=e1]\n- link \"Flour\" [ref=e2]\n- tex\n\n[The page goes on: call browser_read with start=60 to read more.]",
+            "name": "browser_back",
+            "tool_call_id": "b6"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "b7",
+                "name": "browser_select",
+                "args": {
+                  "ref": "e4",
+                  "option": "2025"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Title: Mill shop\nAddress: https://shop.example/\n\n- heading \"Mill shop\" [ref=e1]\n- link \"Flour\" [ref=e2]\n- tex\n\n[The page goes on: call browser_read with start=60 to read more.]",
+            "name": "browser_select",
+            "tool_call_id": "b7"
+          }
+        ]
+      },
+      {
+        "tools": [
+          "browser_open",
+          "browser_read",
+          "browser_click",
+          "browser_type",
+          "browser_select",
+          "browser_press",
+          "browser_back",
+          "browser_hand_over"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "What do T55 and spelt cost?"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "b1",
+                "name": "browser_open",
+                "args": {
+                  "url": " https://shop.example/ "
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Title: Mill shop\nAddress: https://shop.example/\n\n- heading \"Mill shop\" [ref=e1]\n- link \"Flour\" [ref=e2]\n- tex\n\n[The page goes on: call browser_read with start=60 to read more.]",
+            "name": "browser_open",
+            "tool_call_id": "b1"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "b2",
+                "name": "browser_read",
+                "args": {
+                  "start": 60
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Title: Mill shop\nAddress: https://shop.example/\nFrom character 60 of 107.\n\ntbox \"Find\" [ref=e3]\n- combobox \"Year\" [ref=e4]",
+            "name": "browser_read",
+            "tool_call_id": "b2"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "b3",
+                "name": "browser_click",
+                "args": {
+                  "ref": "e2"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Title: Flour\nAddress: https://shop.example/flour\n\n- paragraph [ref=e1]: T55 costs EUR 0.84 per kg.",
+            "name": "browser_click",
+            "tool_call_id": "b3"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "b4",
+                "name": "browser_back",
+                "args": {}
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Title: Mill shop\nAddress: https://shop.example/\n\n- heading \"Mill shop\" [ref=e1]\n- link \"Flour\" [ref=e2]\n- tex\n\n[The page goes on: call browser_read with start=60 to read more.]",
+            "name": "browser_back",
+            "tool_call_id": "b4"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "b5",
+                "name": "browser_type",
+                "args": {
+                  "ref": "e3",
+                  "text": "rye",
+                  "submit": true
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Title: Found\nAddress: https://shop.example/found\n\n- paragraph [ref=e1]: 2 results for rye",
+            "name": "browser_type",
+            "tool_call_id": "b5"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "b6",
+                "name": "browser_back",
+                "args": {}
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Title: Mill shop\nAddress: https://shop.example/\n\n- heading \"Mill shop\" [ref=e1]\n- link \"Flour\" [ref=e2]\n- tex\n\n[The page goes on: call browser_read with start=60 to read more.]",
+            "name": "browser_back",
+            "tool_call_id": "b6"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "b7",
+                "name": "browser_select",
+                "args": {
+                  "ref": "e4",
+                  "option": "2025"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Title: Mill shop\nAddress: https://shop.example/\n\n- heading \"Mill shop\" [ref=e1]\n- link \"Flour\" [ref=e2]\n- tex\n\n[The page goes on: call browser_read with start=60 to read more.]",
+            "name": "browser_select",
+            "tool_call_id": "b7"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "b8",
+                "name": "browser_press",
+                "args": {
+                  "key": "End"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Title: Mill shop\nAddress: https://shop.example/more\n\n- paragraph [ref=e1]: Spelt: EUR 1.20 per kg.",
+            "name": "browser_press",
+            "tool_call_id": "b8"
+          }
+        ]
+      },
+      {
+        "tools": [
+          "browser_open",
+          "browser_read",
+          "browser_click",
+          "browser_type",
+          "browser_select",
+          "browser_press",
+          "browser_back",
+          "browser_hand_over"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "What do T55 and spelt cost?"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "b1",
+                "name": "browser_open",
+                "args": {
+                  "url": " https://shop.example/ "
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Title: Mill shop\nAddress: https://shop.example/\n\n- heading \"Mill shop\" [ref=e1]\n- link \"Flour\" [ref=e2]\n- tex\n\n[The page goes on: call browser_read with start=60 to read more.]",
+            "name": "browser_open",
+            "tool_call_id": "b1"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "b2",
+                "name": "browser_read",
+                "args": {
+                  "start": 60
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Title: Mill shop\nAddress: https://shop.example/\nFrom character 60 of 107.\n\ntbox \"Find\" [ref=e3]\n- combobox \"Year\" [ref=e4]",
+            "name": "browser_read",
+            "tool_call_id": "b2"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "b3",
+                "name": "browser_click",
+                "args": {
+                  "ref": "e2"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Title: Flour\nAddress: https://shop.example/flour\n\n- paragraph [ref=e1]: T55 costs EUR 0.84 per kg.",
+            "name": "browser_click",
+            "tool_call_id": "b3"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "b4",
+                "name": "browser_back",
+                "args": {}
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Title: Mill shop\nAddress: https://shop.example/\n\n- heading \"Mill shop\" [ref=e1]\n- link \"Flour\" [ref=e2]\n- tex\n\n[The page goes on: call browser_read with start=60 to read more.]",
+            "name": "browser_back",
+            "tool_call_id": "b4"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "b5",
+                "name": "browser_type",
+                "args": {
+                  "ref": "e3",
+                  "text": "rye",
+                  "submit": true
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Title: Found\nAddress: https://shop.example/found\n\n- paragraph [ref=e1]: 2 results for rye",
+            "name": "browser_type",
+            "tool_call_id": "b5"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "b6",
+                "name": "browser_back",
+                "args": {}
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Title: Mill shop\nAddress: https://shop.example/\n\n- heading \"Mill shop\" [ref=e1]\n- link \"Flour\" [ref=e2]\n- tex\n\n[The page goes on: call browser_read with start=60 to read more.]",
+            "name": "browser_back",
+            "tool_call_id": "b6"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "b7",
+                "name": "browser_select",
+                "args": {
+                  "ref": "e4",
+                  "option": "2025"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Title: Mill shop\nAddress: https://shop.example/\n\n- heading \"Mill shop\" [ref=e1]\n- link \"Flour\" [ref=e2]\n- tex\n\n[The page goes on: call browser_read with start=60 to read more.]",
+            "name": "browser_select",
+            "tool_call_id": "b7"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "b8",
+                "name": "browser_press",
+                "args": {
+                  "key": "End"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Title: Mill shop\nAddress: https://shop.example/more\n\n- paragraph [ref=e1]: Spelt: EUR 1.20 per kg.",
+            "name": "browser_press",
+            "tool_call_id": "b8"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "b9",
+                "name": "browser_read",
+                "args": {
+                  "start": 500
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "There is no more of this page.",
+            "name": "browser_read",
+            "tool_call_id": "b9"
+          }
+        ]
+      }
+    ],
+    "messages": [
+      {
+        "role": "user",
+        "content": "What do T55 and spelt cost?"
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "b1",
+            "name": "browser_open",
+            "args": {
+              "url": " https://shop.example/ "
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "content": "Title: Mill shop\nAddress: https://shop.example/\n\n- heading \"Mill shop\" [ref=e1]\n- link \"Flour\" [ref=e2]\n- tex\n\n[The page goes on: call browser_read with start=60 to read more.]",
+        "name": "browser_open",
+        "tool_call_id": "b1"
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "b2",
+            "name": "browser_read",
+            "args": {
+              "start": 60
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "content": "Title: Mill shop\nAddress: https://shop.example/\nFrom character 60 of 107.\n\ntbox \"Find\" [ref=e3]\n- combobox \"Year\" [ref=e4]",
+        "name": "browser_read",
+        "tool_call_id": "b2"
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "b3",
+            "name": "browser_click",
+            "args": {
+              "ref": "e2"
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "content": "Title: Flour\nAddress: https://shop.example/flour\n\n- paragraph [ref=e1]: T55 costs EUR 0.84 per kg.",
+        "name": "browser_click",
+        "tool_call_id": "b3"
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "b4",
+            "name": "browser_back",
+            "args": {}
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "content": "Title: Mill shop\nAddress: https://shop.example/\n\n- heading \"Mill shop\" [ref=e1]\n- link \"Flour\" [ref=e2]\n- tex\n\n[The page goes on: call browser_read with start=60 to read more.]",
+        "name": "browser_back",
+        "tool_call_id": "b4"
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "b5",
+            "name": "browser_type",
+            "args": {
+              "ref": "e3",
+              "text": "rye",
+              "submit": true
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "content": "Title: Found\nAddress: https://shop.example/found\n\n- paragraph [ref=e1]: 2 results for rye",
+        "name": "browser_type",
+        "tool_call_id": "b5"
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "b6",
+            "name": "browser_back",
+            "args": {}
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "content": "Title: Mill shop\nAddress: https://shop.example/\n\n- heading \"Mill shop\" [ref=e1]\n- link \"Flour\" [ref=e2]\n- tex\n\n[The page goes on: call browser_read with start=60 to read more.]",
+        "name": "browser_back",
+        "tool_call_id": "b6"
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "b7",
+            "name": "browser_select",
+            "args": {
+              "ref": "e4",
+              "option": "2025"
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "content": "Title: Mill shop\nAddress: https://shop.example/\n\n- heading \"Mill shop\" [ref=e1]\n- link \"Flour\" [ref=e2]\n- tex\n\n[The page goes on: call browser_read with start=60 to read more.]",
+        "name": "browser_select",
+        "tool_call_id": "b7"
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "b8",
+            "name": "browser_press",
+            "args": {
+              "key": "End"
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "content": "Title: Mill shop\nAddress: https://shop.example/more\n\n- paragraph [ref=e1]: Spelt: EUR 1.20 per kg.",
+        "name": "browser_press",
+        "tool_call_id": "b8"
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "b9",
+            "name": "browser_read",
+            "args": {
+              "start": 500
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "content": "There is no more of this page.",
+        "name": "browser_read",
+        "tool_call_id": "b9"
+      },
+      {
+        "role": "assistant",
+        "content": "T55 is EUR 0.84 and spelt EUR 1.20 per kg."
+      }
+    ],
+    "steps": [
+      {
+        "events": [
+          {
+            "type": "model_start",
+            "phase": "question"
+          },
+          {
+            "type": "tool_status",
+            "text": "⏳ Opening a page"
+          },
+          {
+            "type": "step_start",
+            "stepType": "tool",
+            "stepKey": "browser_open",
+            "index": 0,
+            "label": "Opening a page"
+          },
+          {
+            "type": "step_end",
+            "stepType": "tool",
+            "status": "completed"
+          },
+          {
+            "type": "model_start",
+            "phase": "results"
+          },
+          {
+            "type": "tool_status",
+            "text": "⏳ Reading the page"
+          },
+          {
+            "type": "step_start",
+            "stepType": "tool",
+            "stepKey": "browser_read",
+            "index": 0,
+            "label": "Reading the page"
+          },
+          {
+            "type": "step_end",
+            "stepType": "tool",
+            "status": "completed"
+          },
+          {
+            "type": "model_start",
+            "phase": "results"
+          },
+          {
+            "type": "tool_status",
+            "text": "⏳ Clicking on the page"
+          },
+          {
+            "type": "step_start",
+            "stepType": "tool",
+            "stepKey": "browser_click",
+            "index": 0,
+            "label": "Clicking on the page"
+          },
+          {
+            "type": "step_end",
+            "stepType": "tool",
+            "status": "completed"
+          },
+          {
+            "type": "model_start",
+            "phase": "results"
+          },
+          {
+            "type": "tool_status",
+            "text": "⏳ Going back"
+          },
+          {
+            "type": "step_start",
+            "stepType": "tool",
+            "stepKey": "browser_back",
+            "index": 0,
+            "label": "Going back"
+          },
+          {
+            "type": "step_end",
+            "stepType": "tool",
+            "status": "completed"
+          },
+          {
+            "type": "model_start",
+            "phase": "results"
+          },
+          {
+            "type": "tool_status",
+            "text": "⏳ Typing on the page"
+          },
+          {
+            "type": "step_start",
+            "stepType": "tool",
+            "stepKey": "browser_type",
+            "index": 0,
+            "label": "Typing on the page"
+          },
+          {
+            "type": "step_end",
+            "stepType": "tool",
+            "status": "completed"
+          },
+          {
+            "type": "model_start",
+            "phase": "results"
+          },
+          {
+            "type": "tool_status",
+            "text": "⏳ Going back"
+          },
+          {
+            "type": "step_start",
+            "stepType": "tool",
+            "stepKey": "browser_back",
+            "index": 0,
+            "label": "Going back"
+          },
+          {
+            "type": "step_end",
+            "stepType": "tool",
+            "status": "completed"
+          },
+          {
+            "type": "model_start",
+            "phase": "results"
+          },
+          {
+            "type": "tool_status",
+            "text": "⏳ Choosing on the page"
+          },
+          {
+            "type": "step_start",
+            "stepType": "tool",
+            "stepKey": "browser_select",
+            "index": 0,
+            "label": "Choosing on the page"
+          },
+          {
+            "type": "step_end",
+            "stepType": "tool",
+            "status": "completed"
+          },
+          {
+            "type": "model_start",
+            "phase": "results"
+          },
+          {
+            "type": "tool_status",
+            "text": "⏳ Pressing a key"
+          },
+          {
+            "type": "step_start",
+            "stepType": "tool",
+            "stepKey": "browser_press",
+            "index": 0,
+            "label": "Pressing a key"
+          },
+          {
+            "type": "step_end",
+            "stepType": "tool",
+            "status": "completed"
+          },
+          {
+            "type": "model_start",
+            "phase": "results"
+          },
+          {
+            "type": "tool_status",
+            "text": "⏳ Reading the page"
+          },
+          {
+            "type": "step_start",
+            "stepType": "tool",
+            "stepKey": "browser_read",
+            "index": 0,
+            "label": "Reading the page"
+          },
+          {
+            "type": "step_end",
+            "stepType": "tool",
+            "status": "completed"
+          },
+          {
+            "type": "model_start",
+            "phase": "results"
+          }
+        ],
+        "pause": null,
+        "run": "done"
+      }
+    ],
+    "browser_actions": [
+      [
+        "open",
+        "https://shop.example/"
+      ],
+      [
+        "click",
+        "e2"
+      ],
+      [
+        "back"
+      ],
+      [
+        "fill",
+        "e3",
+        "rye",
+        true
+      ],
+      [
+        "back"
+      ],
+      [
+        "select",
+        "e4",
+        "2025"
+      ],
+      [
+        "press",
+        "End"
+      ]
+    ]
+  }
+}

@@ -1,0 +1,131 @@
+{
+  "name": "201_search_passages",
+  "description": "page_passages cuts a page by its structure into verbatim passages: paragraphs at blank lines, a paragraph too long split into its lines, a line too long cut at its last whitespace that fits (or hard when there is none), neighbours joined while they fit; characters are code points. search with passages sends every passage of the pooled pages (top_n = their number), orders the pages by their best passage and gives each hit that passage; pages without a scored passage follow without one.",
+  "helper": "search",
+  "args": {
+    "embedder": false,
+    "reranker": "words",
+    "ops": [
+      {
+        "op": "passages",
+        "text": "  First part.\n\nSecond part.\n \t\nThird part, a little longer.\n",
+        "max_chars": 30
+      },
+      {
+        "op": "passages",
+        "text": "One line of the paragraph\nand a second line here\nthird",
+        "max_chars": 30
+      },
+      {
+        "op": "passages",
+        "text": "aaaaaaaaaaaaaaaaaaaaaaaaa bbbbbbbbbb cccccccccccccccccccccccccccccc",
+        "max_chars": 20
+      },
+      {
+        "op": "passages",
+        "text": "𝔘𝔫𝔦𝔠𝔬𝔡𝔢 café\n\n𝔘𝔫𝔦 ☕ x",
+        "max_chars": 12
+      },
+      {
+        "op": "passages",
+        "text": "short page"
+      },
+      {
+        "op": "passages",
+        "text": "   \n\n  "
+      },
+      {
+        "op": "put",
+        "doc": "1",
+        "title": "Lease",
+        "pages": [
+          "The landlord keeps the keys.\n\nThe deposit is two months of rent, paid before moving in.\n\nPets need consent.",
+          "Rent is due monthly. Rent rises each year with the index."
+        ]
+      },
+      {
+        "op": "search",
+        "query": "deposit rent",
+        "limit": 2,
+        "rerank": true,
+        "passages": true,
+        "passage_chars": 70
+      },
+      {
+        "op": "reranked"
+      }
+    ]
+  },
+  "expect": {
+    "other_model_calls": {},
+    "output": [
+      [
+        "First part.\n\nSecond part.",
+        "Third part, a little longer."
+      ],
+      [
+        "One line of the paragraph",
+        "and a second line here\nthird"
+      ],
+      [
+        "aaaaaaaaaaaaaaaaaaaa",
+        "aaaaa bbbbbbbbbb",
+        "cccccccccccccccccccc",
+        "cccccccccc"
+      ],
+      [
+        "𝔘𝔫𝔦𝔠𝔬𝔡𝔢 café",
+        "𝔘𝔫𝔦 ☕ x"
+      ],
+      [
+        "short page"
+      ],
+      [],
+      null,
+      [
+        {
+          "doc": "1",
+          "title": "Lease",
+          "page": 1,
+          "text": "The landlord keeps the keys.\n\nThe deposit is two months of rent, paid before moving in.\n\nPets need consent.",
+          "passage": "The deposit is two months of rent, paid before moving in."
+        },
+        {
+          "doc": "1",
+          "title": "Lease",
+          "page": 2,
+          "text": "Rent is due monthly. Rent rises each year with the index.",
+          "passage": "Rent is due monthly. Rent rises each year with the index."
+        }
+      ],
+      [
+        {
+          "query": "deposit rent",
+          "candidates": [
+            {
+              "doc": "1",
+              "page": 1,
+              "text": "The landlord keeps the keys."
+            },
+            {
+              "doc": "1",
+              "page": 1,
+              "text": "The deposit is two months of rent, paid before moving in."
+            },
+            {
+              "doc": "1",
+              "page": 1,
+              "text": "Pets need consent."
+            },
+            {
+              "doc": "1",
+              "page": 2,
+              "text": "Rent is due monthly. Rent rises each year with the index."
+            }
+          ],
+          "top_n": 4
+        }
+      ]
+    ]
+  }
+}

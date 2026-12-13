@@ -1,0 +1,118 @@
+{
+  "name": "77_sources_finalized",
+  "description": "finalize_answer drops source rows with no document or URL and a pageless row of a document that has a paged one, registers inline URLs, keeps only known documents and numbers the citations.",
+  "helper": "finalize_answer",
+  "args": {
+    "label": "Exhibit",
+    "known_documents": [
+      3,
+      5
+    ],
+    "text": "The lease runs three years [Exhibit 3, Page 2]. Rent is 4,250 [Exhibit 5, Page 1] [Exhibit 9, Page 4]. See [URL: https://example.com/rent-guide].",
+    "sources": [
+      {
+        "document_id": null,
+        "pages": [],
+        "url": null,
+        "title": null,
+        "snippet": null,
+        "position": 0
+      },
+      {
+        "document_id": 3,
+        "pages": [],
+        "url": null,
+        "title": "Lease",
+        "snippet": null,
+        "position": 0
+      },
+      {
+        "document_id": 3,
+        "pages": [
+          2
+        ],
+        "url": null,
+        "title": "Lease",
+        "snippet": null,
+        "position": 0
+      },
+      {
+        "document_id": 5,
+        "pages": [
+          1
+        ],
+        "url": null,
+        "title": "Rent schedule",
+        "snippet": null,
+        "position": 0
+      },
+      {
+        "document_id": 9,
+        "pages": [
+          4
+        ],
+        "url": null,
+        "title": "Other case",
+        "snippet": null,
+        "position": 0
+      }
+    ]
+  },
+  "expect": {
+    "other_model_calls": {},
+    "output": {
+      "text": "The lease runs three years [1]. Rent is 4,250 [2] [Exhibit 9, Page 4]. See [3].",
+      "sources": [
+        {
+          "document_id": 3,
+          "pages": [
+            2
+          ],
+          "url": null,
+          "title": "Lease",
+          "snippet": null,
+          "position": 0
+        },
+        {
+          "document_id": 5,
+          "pages": [
+            1
+          ],
+          "url": null,
+          "title": "Rent schedule",
+          "snippet": null,
+          "position": 1
+        },
+        {
+          "document_id": null,
+          "pages": [],
+          "url": "https://example.com/rent-guide",
+          "title": null,
+          "snippet": null,
+          "position": 2
+        }
+      ],
+      "inline": [
+        {
+          "source_position": 0,
+          "page": 2,
+          "pages": [
+            2
+          ]
+        },
+        {
+          "source_position": 1,
+          "page": 1,
+          "pages": [
+            1
+          ]
+        },
+        {
+          "source_position": 2,
+          "page": null,
+          "pages": []
+        }
+      ]
+    }
+  }
+}

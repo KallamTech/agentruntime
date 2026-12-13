@@ -1,0 +1,165 @@
+{
+  "name": "21_guard_declined",
+  "description": "A declined confirmation answers the call with the declined text and the user's reply; the tool does not run.",
+  "host": {
+    "tools": [
+      {
+        "name": "send",
+        "params": {
+          "to": "string"
+        },
+        "result": "Sent to {to}."
+      }
+    ],
+    "guard": {
+      "gated": [
+        "send"
+      ],
+      "prompt": "Send an email to {to}?",
+      "declined": "The user declined sending."
+    }
+  },
+  "model": [
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "send",
+          "id": "s1",
+          "args": {
+            "to": "counsel"
+          }
+        }
+      ]
+    },
+    {
+      "content": "Not sent."
+    }
+  ],
+  "steps": [
+    {
+      "user": "Email counsel."
+    },
+    {
+      "resume": {
+        "approved": false,
+        "response": "not yet"
+      }
+    }
+  ],
+  "expect": {
+    "model_calls": [
+      {
+        "tools": [
+          "send"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Email counsel."
+          }
+        ]
+      },
+      {
+        "tools": [
+          "send"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Email counsel."
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "s1",
+                "name": "send",
+                "args": {
+                  "to": "counsel"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "The user declined sending. Their answer: not yet",
+            "name": "send",
+            "tool_call_id": "s1"
+          }
+        ]
+      }
+    ],
+    "messages": [
+      {
+        "role": "user",
+        "content": "Email counsel."
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "s1",
+            "name": "send",
+            "args": {
+              "to": "counsel"
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "content": "The user declined sending. Their answer: not yet",
+        "name": "send",
+        "tool_call_id": "s1"
+      },
+      {
+        "role": "assistant",
+        "content": "Not sent."
+      }
+    ],
+    "steps": [
+      {
+        "events": [
+          {
+            "type": "model_start",
+            "phase": "question"
+          }
+        ],
+        "pause": {
+          "type": "input_request",
+          "title": "Allow this action?",
+          "prompt": "Send an email to counsel?",
+          "tool_call_id": "s1"
+        },
+        "run": "paused"
+      },
+      {
+        "events": [
+          {
+            "type": "tool_status",
+            "text": "⏳ send"
+          },
+          {
+            "type": "model_start",
+            "phase": "user_answer"
+          }
+        ],
+        "pause": null,
+        "run": "done"
+      }
+    ]
+  }
+}

@@ -1,0 +1,168 @@
+{
+  "name": "12_tool_selection",
+  "description": "A run's selection narrows the tools offered and refuses the others.",
+  "host": {
+    "tools": [
+      {
+        "name": "search",
+        "description": "Search the documents.",
+        "params": {
+          "query": "string"
+        },
+        "result": "Found {query}."
+      },
+      {
+        "name": "fetch",
+        "params": {
+          "url": "string"
+        },
+        "result": "Page {url}."
+      }
+    ]
+  },
+  "configurable": {
+    "tool_selection": {
+      "without": [
+        "fetch"
+      ]
+    }
+  },
+  "model": [
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "fetch",
+          "id": "c1",
+          "args": {
+            "url": "x"
+          }
+        }
+      ]
+    },
+    {
+      "content": "ok"
+    }
+  ],
+  "steps": [
+    {
+      "user": "Q"
+    }
+  ],
+  "expect": {
+    "model_calls": [
+      {
+        "tools": [
+          "search"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Q"
+          }
+        ]
+      },
+      {
+        "tools": [
+          "search"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Q"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "c1",
+                "name": "fetch",
+                "args": {
+                  "url": "x"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Unknown tool: fetch",
+            "name": "fetch",
+            "tool_call_id": "c1"
+          }
+        ]
+      }
+    ],
+    "messages": [
+      {
+        "role": "user",
+        "content": "Q"
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "c1",
+            "name": "fetch",
+            "args": {
+              "url": "x"
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "content": "Unknown tool: fetch",
+        "name": "fetch",
+        "tool_call_id": "c1"
+      },
+      {
+        "role": "assistant",
+        "content": "ok"
+      }
+    ],
+    "steps": [
+      {
+        "events": [
+          {
+            "type": "model_start",
+            "phase": "question"
+          },
+          {
+            "type": "tool_status",
+            "text": "⏳ fetch"
+          },
+          {
+            "type": "step_start",
+            "stepType": "tool",
+            "stepKey": "fetch",
+            "index": 0,
+            "label": "fetch"
+          },
+          {
+            "type": "step_end",
+            "stepType": "tool",
+            "status": "failed"
+          },
+          {
+            "type": "model_start",
+            "phase": "results"
+          }
+        ],
+        "pause": null,
+        "run": "done"
+      }
+    ]
+  }
+}

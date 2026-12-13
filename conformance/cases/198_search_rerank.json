@@ -1,0 +1,145 @@
+{
+  "name": "198_search_rerank",
+  "description": "PageIndex.search with a reranker: the first `pool` fused pages (at least `limit`) go to it whole, with the query stripped and top_n = limit; its results are ordered by score, not as returned, and the pages it left out follow in the fused order. With a smaller pool, a page fused below it is not reranked. A query that finds nothing doesn't call it.",
+  "helper": "search",
+  "args": {
+    "embedder": false,
+    "reranker": "words",
+    "ops": [
+      {
+        "op": "put",
+        "doc": "1",
+        "title": "Lease",
+        "pages": [
+          "Rent rent rent rent.",
+          "Deposit deposit deposit.",
+          "The deposit and the rent are paid by the tenant before the keys are handed over on the first day."
+        ]
+      },
+      {
+        "op": "search",
+        "query": "rent deposit",
+        "limit": 3
+      },
+      {
+        "op": "search",
+        "query": "  rent deposit ",
+        "limit": 2,
+        "rerank": true
+      },
+      {
+        "op": "reranked"
+      },
+      {
+        "op": "search",
+        "query": "rent deposit",
+        "limit": 1,
+        "rerank": true,
+        "pool": 2
+      },
+      {
+        "op": "reranked"
+      },
+      {
+        "op": "search",
+        "query": "nothing here",
+        "limit": 3,
+        "rerank": true
+      },
+      {
+        "op": "reranked"
+      }
+    ]
+  },
+  "expect": {
+    "other_model_calls": {},
+    "output": [
+      null,
+      [
+        {
+          "doc": "1",
+          "title": "Lease",
+          "page": 1,
+          "text": "Rent rent rent rent."
+        },
+        {
+          "doc": "1",
+          "title": "Lease",
+          "page": 2,
+          "text": "Deposit deposit deposit."
+        },
+        {
+          "doc": "1",
+          "title": "Lease",
+          "page": 3,
+          "text": "The deposit and the rent are paid by the tenant before the keys are handed over on the first day."
+        }
+      ],
+      [
+        {
+          "doc": "1",
+          "title": "Lease",
+          "page": 3,
+          "text": "The deposit and the rent are paid by the tenant before the keys are handed over on the first day."
+        },
+        {
+          "doc": "1",
+          "title": "Lease",
+          "page": 1,
+          "text": "Rent rent rent rent."
+        }
+      ],
+      [
+        {
+          "query": "rent deposit",
+          "candidates": [
+            {
+              "doc": "1",
+              "page": 1,
+              "text": "Rent rent rent rent."
+            },
+            {
+              "doc": "1",
+              "page": 2,
+              "text": "Deposit deposit deposit."
+            },
+            {
+              "doc": "1",
+              "page": 3,
+              "text": "The deposit and the rent are paid by the tenant before the keys are handed over on the first day."
+            }
+          ],
+          "top_n": 2
+        }
+      ],
+      [
+        {
+          "doc": "1",
+          "title": "Lease",
+          "page": 1,
+          "text": "Rent rent rent rent."
+        }
+      ],
+      [
+        {
+          "query": "rent deposit",
+          "candidates": [
+            {
+              "doc": "1",
+              "page": 1,
+              "text": "Rent rent rent rent."
+            },
+            {
+              "doc": "1",
+              "page": 2,
+              "text": "Deposit deposit deposit."
+            }
+          ],
+          "top_n": 1
+        }
+      ],
+      [],
+      []
+    ]
+  }
+}

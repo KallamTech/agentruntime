@@ -1,0 +1,18 @@
+{
+  "name": "143_memory_tools_description",
+  "description": "The memory tools' descriptions list the host's kinds.",
+  "helper": "memory_tools",
+  "args": {
+    "kinds": {
+      "fact": "A fact about the matter.",
+      "deadline": "A date something is due."
+    }
+  },
+  "expect": {
+    "other_model_calls": {},
+    "output": {
+      "recall": "Search the memories kept from earlier conversations. Search them when the user refers to earlier work or to something they told you before, and before asking the user for something they may already have said. memory_types narrows the search to some of these types:\n- fact: A fact about the matter.\n- deadline: A date something is due.",
+      "store": "Keep a memory for later conversations: one thing worth keeping, written so that it makes sense on its own. Keep what took work to establish or what the user told you, not what a document already says plainly. Types:\n- fact: A fact about the matter.\n- deadline: A date something is due."
+    }
+  }
+}

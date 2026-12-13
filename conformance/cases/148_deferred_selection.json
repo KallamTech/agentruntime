@@ -1,0 +1,273 @@
+{
+  "name": "148_deferred_selection",
+  "description": "A selection with `only` builds the deferred modules it allows like any other, and offers no open_tools. A selection's `without` drops a deferred module from open_tools' groups.",
+  "host": {
+    "tools": [
+      {
+        "name": "search",
+        "description": "Search the documents.",
+        "params": {
+          "query": "string"
+        },
+        "result": "Found {query}."
+      },
+      {
+        "name": "build_sheet",
+        "description": "Build a spreadsheet.",
+        "params": {
+          "title": "string"
+        },
+        "result": "Built {title}."
+      },
+      {
+        "name": "read_sheet",
+        "description": "Read a spreadsheet.",
+        "params": {
+          "title": "string"
+        },
+        "result": "Read {title}."
+      },
+      {
+        "name": "graph_find",
+        "description": "Find a node in the case graph.",
+        "params": {
+          "name": "string"
+        },
+        "result": "{name}: a party."
+      }
+    ],
+    "deferred": {
+      "spreadsheets": {
+        "summary": "Build and read spreadsheets.",
+        "tools": [
+          "build_sheet",
+          "read_sheet"
+        ]
+      },
+      "graph": {
+        "summary": "Find people and events in the case graph.",
+        "tools": [
+          "graph_find"
+        ]
+      }
+    }
+  },
+  "model": [
+    {
+      "content": "Two tools."
+    },
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "open_tools",
+          "id": "o1",
+          "args": {
+            "groups": [
+              "spreadsheets",
+              "graph"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "content": "Opened the graph."
+    }
+  ],
+  "steps": [
+    {
+      "user": "Sheets only.",
+      "configurable": {
+        "tool_selection": {
+          "only": [
+            "spreadsheets",
+            "search"
+          ],
+          "without": [
+            "read_sheet"
+          ]
+        }
+      }
+    },
+    {
+      "user": "No sheets.",
+      "configurable": {
+        "tool_selection": {
+          "without": [
+            "spreadsheets"
+          ]
+        }
+      }
+    }
+  ],
+  "expect": {
+    "model_calls": [
+      {
+        "tools": [
+          "search",
+          "build_sheet"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Sheets only."
+          }
+        ]
+      },
+      {
+        "tools": [
+          "search",
+          "open_tools"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Sheets only."
+          },
+          {
+            "role": "assistant",
+            "content": "Two tools."
+          },
+          {
+            "role": "user",
+            "content": "No sheets."
+          }
+        ]
+      },
+      {
+        "tools": [
+          "search",
+          "graph_find",
+          "open_tools"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Sheets only."
+          },
+          {
+            "role": "assistant",
+            "content": "Two tools."
+          },
+          {
+            "role": "user",
+            "content": "No sheets."
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "o1",
+                "name": "open_tools",
+                "args": {
+                  "groups": [
+                    "spreadsheets",
+                    "graph"
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "No group named \"spreadsheets\".\nOpened graph: graph_find.\nThe groups are: graph.",
+            "name": "open_tools",
+            "tool_call_id": "o1"
+          }
+        ]
+      }
+    ],
+    "messages": [
+      {
+        "role": "user",
+        "content": "Sheets only."
+      },
+      {
+        "role": "assistant",
+        "content": "Two tools."
+      },
+      {
+        "role": "user",
+        "content": "No sheets."
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "o1",
+            "name": "open_tools",
+            "args": {
+              "groups": [
+                "spreadsheets",
+                "graph"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "content": "No group named \"spreadsheets\".\nOpened graph: graph_find.\nThe groups are: graph.",
+        "name": "open_tools",
+        "tool_call_id": "o1"
+      },
+      {
+        "role": "assistant",
+        "content": "Opened the graph."
+      }
+    ],
+    "steps": [
+      {
+        "events": [
+          {
+            "type": "model_start",
+            "phase": "question"
+          }
+        ],
+        "pause": null,
+        "run": "done"
+      },
+      {
+        "events": [
+          {
+            "type": "model_start",
+            "phase": "question"
+          },
+          {
+            "type": "tool_status",
+            "text": "⏳ open_tools"
+          },
+          {
+            "type": "model_start",
+            "phase": "results"
+          }
+        ],
+        "pause": null,
+        "run": "done"
+      }
+    ],
+    "open_modules": {
+      "graph": [
+        "graph_find"
+      ]
+    }
+  }
+}

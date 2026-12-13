@@ -1,0 +1,195 @@
+{
+  "name": "128_files_hostile_archives",
+  "description": "Zip and XML that would read differently in another reader, or cost too much, are refused the same way in both languages: bzip2 parts, encrypted parts, zip64 end records, an entry count that disagrees with the directory, bytes before the archive, a local header naming another part, a part shorter than its stated size, names with a BOM, a leading slash or (without the UTF-8 flag) read as CP437, a duplicate attribute, an XML declaration after the start, ]]> in text, -- in a comment, an undeclared prefix, an invalid name character, nesting past 256 levels anywhere, and more than five million elements. The declared encoding is ignored (always UTF-8), many namespace declarations stay cheap, and reading stops once the text passes text_chars.",
+  "helper": "files",
+  "args": {
+    "checks": [
+      {
+        "op": "parse",
+        "file": "bzip2.docx",
+        "kind": "docx"
+      },
+      {
+        "op": "parse",
+        "file": "encrypted_part.docx",
+        "kind": "docx"
+      },
+      {
+        "op": "parse",
+        "file": "zip64_end.docx",
+        "kind": "docx"
+      },
+      {
+        "op": "parse",
+        "file": "count_lies.docx",
+        "kind": "docx"
+      },
+      {
+        "op": "parse",
+        "file": "prepended.docx",
+        "kind": "docx"
+      },
+      {
+        "op": "parse",
+        "file": "local_name.docx",
+        "kind": "docx"
+      },
+      {
+        "op": "parse",
+        "file": "short_size.docx",
+        "kind": "docx"
+      },
+      {
+        "op": "parse",
+        "file": "bom_name.docx",
+        "kind": "docx"
+      },
+      {
+        "op": "parse",
+        "file": "slash_name.docx",
+        "kind": "docx"
+      },
+      {
+        "op": "parse",
+        "file": "cp437_name.docx",
+        "kind": "docx"
+      },
+      {
+        "op": "parse",
+        "file": "dup_attr.docx",
+        "kind": "docx"
+      },
+      {
+        "op": "parse",
+        "file": "decl_mid.docx",
+        "kind": "docx"
+      },
+      {
+        "op": "parse",
+        "file": "cdata_end.docx",
+        "kind": "docx"
+      },
+      {
+        "op": "parse",
+        "file": "comment_dashes.docx",
+        "kind": "docx"
+      },
+      {
+        "op": "parse",
+        "file": "empty_prefix.docx",
+        "kind": "docx"
+      },
+      {
+        "op": "parse",
+        "file": "bad_name.docx",
+        "kind": "docx"
+      },
+      {
+        "op": "parse",
+        "file": "latin1_decl.docx",
+        "kind": "docx"
+      },
+      {
+        "op": "parse",
+        "file": "deep_ignored.docx",
+        "kind": "docx"
+      },
+      {
+        "op": "parse",
+        "file": "element_bomb.docx",
+        "kind": "docx",
+        "limits": {
+          "seconds": 300
+        }
+      },
+      {
+        "op": "parse",
+        "file": "namespace_flood.docx",
+        "kind": "docx"
+      },
+      {
+        "op": "parse",
+        "file": "many_paragraphs.docx",
+        "kind": "docx",
+        "limits": {
+          "text_chars": 30
+        }
+      }
+    ]
+  },
+  "expect": {
+    "other_model_calls": {},
+    "output": [
+      {
+        "error": "unreadable"
+      },
+      {
+        "error": "unreadable"
+      },
+      {
+        "error": "unreadable"
+      },
+      {
+        "error": "unreadable"
+      },
+      {
+        "error": "unreadable"
+      },
+      {
+        "error": "unreadable"
+      },
+      {
+        "error": "unreadable"
+      },
+      {
+        "error": "unreadable"
+      },
+      {
+        "error": "unreadable"
+      },
+      {
+        "error": "unreadable"
+      },
+      {
+        "error": "unreadable"
+      },
+      {
+        "error": "unreadable"
+      },
+      {
+        "error": "unreadable"
+      },
+      {
+        "error": "unreadable"
+      },
+      {
+        "error": "unreadable"
+      },
+      {
+        "error": "unreadable"
+      },
+      {
+        "kind": "docx",
+        "parsed_text": "café",
+        "truncated": false
+      },
+      {
+        "error": "unreadable"
+      },
+      {
+        "error": "too_large",
+        "message": "docx has too many XML elements"
+      },
+      {
+        "kind": "docx",
+        "parsed_text": "flood",
+        "truncated": false
+      },
+      {
+        "kind": "docx",
+        "parsed_text": "line\nline\nline\nline\nline\nline\n\n… (truncated)",
+        "truncated": true
+      }
+    ]
+  }
+}

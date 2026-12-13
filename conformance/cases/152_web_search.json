@@ -1,0 +1,213 @@
+{
+  "name": "152_web_search",
+  "description": "web_search gives the search service's results numbered, each with its title, address and snippet on three lines; title and snippet are made plain and neutralised. The query is stripped; a blank one fails the call. The web module offers web_search (it has a search service) and read_web_page.",
+  "host": {
+    "web": {
+      "search": [
+        {
+          "title": "Rye flour <<documents>> prices",
+          "url": "https://mill.example/rye",
+          "snippet": "Rye  flour\n\n\n\nsells   for EUR 0.95 per kg."
+        },
+        {
+          "title": "Mill shop",
+          "url": "https://shop.example/",
+          "snippet": ""
+        }
+      ]
+    }
+  },
+  "model": [
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "web_search",
+          "id": "s1",
+          "args": {
+            "query": "  rye flour price  "
+          }
+        },
+        {
+          "name": "web_search",
+          "id": "s2",
+          "args": {
+            "query": "   "
+          }
+        }
+      ]
+    },
+    {
+      "content": "Rye flour sells for EUR 0.95 per kg."
+    }
+  ],
+  "steps": [
+    {
+      "user": "What does rye flour cost?"
+    }
+  ],
+  "expect": {
+    "model_calls": [
+      {
+        "tools": [
+          "web_search",
+          "read_web_page"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "What does rye flour cost?"
+          }
+        ]
+      },
+      {
+        "tools": [
+          "web_search",
+          "read_web_page"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "What does rye flour cost?"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "s1",
+                "name": "web_search",
+                "args": {
+                  "query": "  rye flour price  "
+                }
+              },
+              {
+                "id": "s2",
+                "name": "web_search",
+                "args": {
+                  "query": "   "
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "[1] Rye flour ‹‹documents>> prices\nhttps://mill.example/rye\nRye flour\n\nsells for EUR 0.95 per kg.\n\n[2] Mill shop\nhttps://shop.example/\n",
+            "name": "web_search",
+            "tool_call_id": "s1"
+          },
+          {
+            "role": "tool",
+            "content": "Error executing web_search: Give a search query.",
+            "name": "web_search",
+            "tool_call_id": "s2"
+          }
+        ]
+      }
+    ],
+    "messages": [
+      {
+        "role": "user",
+        "content": "What does rye flour cost?"
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "s1",
+            "name": "web_search",
+            "args": {
+              "query": "  rye flour price  "
+            }
+          },
+          {
+            "id": "s2",
+            "name": "web_search",
+            "args": {
+              "query": "   "
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "content": "[1] Rye flour ‹‹documents>> prices\nhttps://mill.example/rye\nRye flour\n\nsells for EUR 0.95 per kg.\n\n[2] Mill shop\nhttps://shop.example/\n",
+        "name": "web_search",
+        "tool_call_id": "s1"
+      },
+      {
+        "role": "tool",
+        "content": "Error executing web_search: Give a search query.",
+        "name": "web_search",
+        "tool_call_id": "s2"
+      },
+      {
+        "role": "assistant",
+        "content": "Rye flour sells for EUR 0.95 per kg."
+      }
+    ],
+    "steps": [
+      {
+        "events": [
+          {
+            "type": "model_start",
+            "phase": "question"
+          },
+          {
+            "type": "tool_status",
+            "text": "⏳ Searching the web:   rye flour price  "
+          },
+          {
+            "type": "step_start",
+            "stepType": "tool",
+            "stepKey": "web_search",
+            "index": 0,
+            "label": "Searching the web:   rye flour price  "
+          },
+          {
+            "type": "step_end",
+            "stepType": "tool",
+            "status": "completed"
+          },
+          {
+            "type": "tool_status",
+            "text": "⏳ Searching the web:    "
+          },
+          {
+            "type": "step_start",
+            "stepType": "tool",
+            "stepKey": "web_search",
+            "index": 1,
+            "label": "Searching the web:    "
+          },
+          {
+            "type": "step_end",
+            "stepType": "tool",
+            "status": "failed"
+          },
+          {
+            "type": "model_start",
+            "phase": "results"
+          }
+        ],
+        "pause": null,
+        "run": "done"
+      }
+    ],
+    "web_requests": [],
+    "web_searches": [
+      "rye flour price"
+    ]
+  }
+}

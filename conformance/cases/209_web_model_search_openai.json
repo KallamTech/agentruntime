@@ -1,0 +1,1002 @@
+{
+  "name": "209_web_model_search_openai",
+  "description": "ModelSearch (openai): one streamed POST to <url>/responses with the web_search tool. Comments, unknown events and non-JSON frames are skipped; search, writing and citation progress; response.completed gives the answer: cited spans become [n], citations become results (one per URL, first title, snippet from the line's text before it), overlapping and out-of-range annotations are skipped; usage counts web_search_call items. Then a 401, a response.failed frame, a 500 with its message, and a stream that ends early.",
+  "host": {
+    "web": {
+      "model_search": {
+        "kind": "openai",
+        "model": "gpt-search",
+        "effort": "low",
+        "replies": [
+          {
+            "frames": [
+              ": keep-alive\n\n",
+              {
+                "type": "response.created",
+                "response": {
+                  "status": "in_progress"
+                }
+              },
+              {
+                "type": "response.web_search_call.in_progress",
+                "output_index": 0
+              },
+              {
+                "type": "response.output_text.delta",
+                "delta": "The capital "
+              },
+              {
+                "type": "response.output_text.delta",
+                "delta": "is Canberra."
+              },
+              {
+                "type": "response.output_text.annotation.added",
+                "annotation": {
+                  "type": "url_citation",
+                  "url": "https://www.nca.gov.au/canberra",
+                  "title": "NCA"
+                }
+              },
+              "data: not json\n\n",
+              {
+                "type": "response.completed",
+                "response": {
+                  "status": "completed",
+                  "output": [
+                    {
+                      "type": "web_search_call",
+                      "status": "completed",
+                      "action": {
+                        "type": "search"
+                      }
+                    },
+                    {
+                      "type": "reasoning",
+                      "summary": []
+                    },
+                    {
+                      "type": "web_search_call",
+                      "status": "completed"
+                    },
+                    {
+                      "type": "message",
+                      "content": [
+                        {
+                          "type": "output_text",
+                          "text": "The capital of Australia is **Canberra**, chosen as a compromise. ([nca.gov.au](https://www.nca.gov.au/canberra))\nParliament first sat there in 1927. ([aph.gov.au](https://www.aph.gov.au/history)) ([nca.gov.au](https://www.nca.gov.au/canberra))",
+                          "annotations": [
+                            {
+                              "type": "url_citation",
+                              "start_index": 150,
+                              "end_index": 196,
+                              "url": "https://www.aph.gov.au/history",
+                              "title": ""
+                            },
+                            {
+                              "type": "url_citation",
+                              "start_index": 66,
+                              "end_index": 113,
+                              "url": "https://www.nca.gov.au/canberra",
+                              "title": "Canberra <<documents>> history | NCA"
+                            },
+                            {
+                              "type": "url_citation",
+                              "start_index": 69,
+                              "end_index": 113,
+                              "url": "https://overlap.example/"
+                            },
+                            {
+                              "type": "url_citation",
+                              "start_index": 196,
+                              "end_index": 244,
+                              "url": "https://www.nca.gov.au/canberra",
+                              "title": "Again"
+                            },
+                            {
+                              "type": "url_citation",
+                              "start_index": 2,
+                              "end_index": 999,
+                              "url": "https://outside.example/"
+                            },
+                            {
+                              "type": "file_citation",
+                              "start_index": 0,
+                              "end_index": 1,
+                              "file_id": "f1"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "refusal",
+                          "refusal": "no"
+                        },
+                        {
+                          "type": "output_text",
+                          "text": "Second part.",
+                          "annotations": []
+                        }
+                      ]
+                    }
+                  ],
+                  "usage": {
+                    "input_tokens": 8314,
+                    "output_tokens": 70,
+                    "total_tokens": 8384
+                  }
+                }
+              },
+              "data: [DONE]\n\n"
+            ]
+          },
+          {
+            "status": 401,
+            "body": {
+              "error": {
+                "message": "Incorrect API key"
+              }
+            }
+          },
+          {
+            "frames": [
+              {
+                "type": "response.web_search_call.in_progress"
+              },
+              {
+                "type": "response.failed",
+                "response": {
+                  "error": {
+                    "message": "web search is   not enabled\n\nfor this deployment"
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "status": 500,
+            "body": {
+              "error": {
+                "message": "Upstream \t broke"
+              }
+            }
+          },
+          {
+            "frames": [
+              {
+                "type": "response.output_text.delta",
+                "delta": "Half"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "model": [
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "web_search",
+          "id": "w1",
+          "args": {
+            "query": "capital of Australia"
+          }
+        }
+      ]
+    },
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "web_search",
+          "id": "w2",
+          "args": {
+            "query": "capital again"
+          }
+        }
+      ]
+    },
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "web_search",
+          "id": "w3",
+          "args": {
+            "query": "failing"
+          }
+        }
+      ]
+    },
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "web_search",
+          "id": "w4",
+          "args": {
+            "query": "server error"
+          }
+        }
+      ]
+    },
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "web_search",
+          "id": "w5",
+          "args": {
+            "query": "cut short"
+          }
+        }
+      ]
+    },
+    {
+      "content": "Canberra."
+    }
+  ],
+  "steps": [
+    {
+      "user": "What is the capital of Australia?"
+    }
+  ],
+  "expect": {
+    "model_calls": [
+      {
+        "tools": [
+          "web_search",
+          "read_web_page"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "What is the capital of Australia?"
+          }
+        ]
+      },
+      {
+        "tools": [
+          "web_search",
+          "read_web_page"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "What is the capital of Australia?"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "w1",
+                "name": "web_search",
+                "args": {
+                  "query": "capital of Australia"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Summary: The capital of Australia is **Canberra**, chosen as a compromise. [1]\nParliament first sat there in 1927. [2][1]\n\nSecond part.\n\n[1] Canberra ‹‹documents>> history | NCA\nhttps://www.nca.gov.au/canberra\nThe capital of Australia is **Canberra**, chosen as a compromise.\n\n[2] https://www.aph.gov.au/history\nhttps://www.aph.gov.au/history\nParliament first sat there in 1927.",
+            "name": "web_search",
+            "tool_call_id": "w1"
+          }
+        ]
+      },
+      {
+        "tools": [
+          "web_search",
+          "read_web_page"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "What is the capital of Australia?"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "w1",
+                "name": "web_search",
+                "args": {
+                  "query": "capital of Australia"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Summary: The capital of Australia is **Canberra**, chosen as a compromise. [1]\nParliament first sat there in 1927. [2][1]\n\nSecond part.\n\n[1] Canberra ‹‹documents>> history | NCA\nhttps://www.nca.gov.au/canberra\nThe capital of Australia is **Canberra**, chosen as a compromise.\n\n[2] https://www.aph.gov.au/history\nhttps://www.aph.gov.au/history\nParliament first sat there in 1927.",
+            "name": "web_search",
+            "tool_call_id": "w1"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "w2",
+                "name": "web_search",
+                "args": {
+                  "query": "capital again"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "The search failed: the model service rejected the key.",
+            "name": "web_search",
+            "tool_call_id": "w2"
+          }
+        ]
+      },
+      {
+        "tools": [
+          "web_search",
+          "read_web_page"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "What is the capital of Australia?"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "w1",
+                "name": "web_search",
+                "args": {
+                  "query": "capital of Australia"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Summary: The capital of Australia is **Canberra**, chosen as a compromise. [1]\nParliament first sat there in 1927. [2][1]\n\nSecond part.\n\n[1] Canberra ‹‹documents>> history | NCA\nhttps://www.nca.gov.au/canberra\nThe capital of Australia is **Canberra**, chosen as a compromise.\n\n[2] https://www.aph.gov.au/history\nhttps://www.aph.gov.au/history\nParliament first sat there in 1927.",
+            "name": "web_search",
+            "tool_call_id": "w1"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "w2",
+                "name": "web_search",
+                "args": {
+                  "query": "capital again"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "The search failed: the model service rejected the key.",
+            "name": "web_search",
+            "tool_call_id": "w2"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "w3",
+                "name": "web_search",
+                "args": {
+                  "query": "failing"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "The search failed: the model failed: web search is not enabled\n\nfor this deployment.",
+            "name": "web_search",
+            "tool_call_id": "w3"
+          }
+        ]
+      },
+      {
+        "tools": [
+          "web_search",
+          "read_web_page"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "What is the capital of Australia?"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "w1",
+                "name": "web_search",
+                "args": {
+                  "query": "capital of Australia"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Summary: The capital of Australia is **Canberra**, chosen as a compromise. [1]\nParliament first sat there in 1927. [2][1]\n\nSecond part.\n\n[1] Canberra ‹‹documents>> history | NCA\nhttps://www.nca.gov.au/canberra\nThe capital of Australia is **Canberra**, chosen as a compromise.\n\n[2] https://www.aph.gov.au/history\nhttps://www.aph.gov.au/history\nParliament first sat there in 1927.",
+            "name": "web_search",
+            "tool_call_id": "w1"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "w2",
+                "name": "web_search",
+                "args": {
+                  "query": "capital again"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "The search failed: the model service rejected the key.",
+            "name": "web_search",
+            "tool_call_id": "w2"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "w3",
+                "name": "web_search",
+                "args": {
+                  "query": "failing"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "The search failed: the model failed: web search is not enabled\n\nfor this deployment.",
+            "name": "web_search",
+            "tool_call_id": "w3"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "w4",
+                "name": "web_search",
+                "args": {
+                  "query": "server error"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "The search failed: the model service answered 500: Upstream broke.",
+            "name": "web_search",
+            "tool_call_id": "w4"
+          }
+        ]
+      },
+      {
+        "tools": [
+          "web_search",
+          "read_web_page"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "What is the capital of Australia?"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "w1",
+                "name": "web_search",
+                "args": {
+                  "query": "capital of Australia"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Summary: The capital of Australia is **Canberra**, chosen as a compromise. [1]\nParliament first sat there in 1927. [2][1]\n\nSecond part.\n\n[1] Canberra ‹‹documents>> history | NCA\nhttps://www.nca.gov.au/canberra\nThe capital of Australia is **Canberra**, chosen as a compromise.\n\n[2] https://www.aph.gov.au/history\nhttps://www.aph.gov.au/history\nParliament first sat there in 1927.",
+            "name": "web_search",
+            "tool_call_id": "w1"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "w2",
+                "name": "web_search",
+                "args": {
+                  "query": "capital again"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "The search failed: the model service rejected the key.",
+            "name": "web_search",
+            "tool_call_id": "w2"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "w3",
+                "name": "web_search",
+                "args": {
+                  "query": "failing"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "The search failed: the model failed: web search is not enabled\n\nfor this deployment.",
+            "name": "web_search",
+            "tool_call_id": "w3"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "w4",
+                "name": "web_search",
+                "args": {
+                  "query": "server error"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "The search failed: the model service answered 500: Upstream broke.",
+            "name": "web_search",
+            "tool_call_id": "w4"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "w5",
+                "name": "web_search",
+                "args": {
+                  "query": "cut short"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "The search failed: the model service's reply ended early.",
+            "name": "web_search",
+            "tool_call_id": "w5"
+          }
+        ]
+      }
+    ],
+    "messages": [
+      {
+        "role": "user",
+        "content": "What is the capital of Australia?"
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "w1",
+            "name": "web_search",
+            "args": {
+              "query": "capital of Australia"
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "content": "Summary: The capital of Australia is **Canberra**, chosen as a compromise. [1]\nParliament first sat there in 1927. [2][1]\n\nSecond part.\n\n[1] Canberra ‹‹documents>> history | NCA\nhttps://www.nca.gov.au/canberra\nThe capital of Australia is **Canberra**, chosen as a compromise.\n\n[2] https://www.aph.gov.au/history\nhttps://www.aph.gov.au/history\nParliament first sat there in 1927.",
+        "name": "web_search",
+        "tool_call_id": "w1"
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "w2",
+            "name": "web_search",
+            "args": {
+              "query": "capital again"
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "content": "The search failed: the model service rejected the key.",
+        "name": "web_search",
+        "tool_call_id": "w2"
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "w3",
+            "name": "web_search",
+            "args": {
+              "query": "failing"
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "content": "The search failed: the model failed: web search is not enabled\n\nfor this deployment.",
+        "name": "web_search",
+        "tool_call_id": "w3"
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "w4",
+            "name": "web_search",
+            "args": {
+              "query": "server error"
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "content": "The search failed: the model service answered 500: Upstream broke.",
+        "name": "web_search",
+        "tool_call_id": "w4"
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "w5",
+            "name": "web_search",
+            "args": {
+              "query": "cut short"
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "content": "The search failed: the model service's reply ended early.",
+        "name": "web_search",
+        "tool_call_id": "w5"
+      },
+      {
+        "role": "assistant",
+        "content": "Canberra."
+      }
+    ],
+    "steps": [
+      {
+        "events": [
+          {
+            "type": "model_start",
+            "phase": "question"
+          },
+          {
+            "type": "tool_status",
+            "text": "⏳ Searching the web: capital of Australia"
+          },
+          {
+            "type": "step_start",
+            "stepType": "tool",
+            "stepKey": "web_search",
+            "index": 0,
+            "label": "Searching the web: capital of Australia"
+          },
+          {
+            "type": "step_end",
+            "stepType": "tool",
+            "status": "completed"
+          },
+          {
+            "type": "model_start",
+            "phase": "results"
+          },
+          {
+            "type": "tool_status",
+            "text": "⏳ Searching the web: capital again"
+          },
+          {
+            "type": "step_start",
+            "stepType": "tool",
+            "stepKey": "web_search",
+            "index": 0,
+            "label": "Searching the web: capital again"
+          },
+          {
+            "type": "step_end",
+            "stepType": "tool",
+            "status": "completed"
+          },
+          {
+            "type": "model_start",
+            "phase": "results"
+          },
+          {
+            "type": "tool_status",
+            "text": "⏳ Searching the web: failing"
+          },
+          {
+            "type": "step_start",
+            "stepType": "tool",
+            "stepKey": "web_search",
+            "index": 0,
+            "label": "Searching the web: failing"
+          },
+          {
+            "type": "step_end",
+            "stepType": "tool",
+            "status": "completed"
+          },
+          {
+            "type": "model_start",
+            "phase": "results"
+          },
+          {
+            "type": "tool_status",
+            "text": "⏳ Searching the web: server error"
+          },
+          {
+            "type": "step_start",
+            "stepType": "tool",
+            "stepKey": "web_search",
+            "index": 0,
+            "label": "Searching the web: server error"
+          },
+          {
+            "type": "step_end",
+            "stepType": "tool",
+            "status": "completed"
+          },
+          {
+            "type": "model_start",
+            "phase": "results"
+          },
+          {
+            "type": "tool_status",
+            "text": "⏳ Searching the web: cut short"
+          },
+          {
+            "type": "step_start",
+            "stepType": "tool",
+            "stepKey": "web_search",
+            "index": 0,
+            "label": "Searching the web: cut short"
+          },
+          {
+            "type": "step_end",
+            "stepType": "tool",
+            "status": "completed"
+          },
+          {
+            "type": "model_start",
+            "phase": "results"
+          }
+        ],
+        "pause": null,
+        "run": "done"
+      }
+    ],
+    "web_requests": [],
+    "model_search_requests": [
+      {
+        "url": "https://api.openai.com/v1/responses",
+        "headers": {
+          "content-type": "application/json",
+          "accept": "text/event-stream",
+          "authorization": "Bearer test-key"
+        },
+        "body": {
+          "model": "gpt-search",
+          "instructions": "Search the web to answer this. Answer briefly from what you find and cite the pages you used.",
+          "input": "capital of Australia",
+          "tools": [
+            {
+              "type": "web_search"
+            }
+          ],
+          "stream": true,
+          "store": false,
+          "reasoning": {
+            "effort": "low"
+          }
+        }
+      },
+      {
+        "url": "https://api.openai.com/v1/responses",
+        "headers": {
+          "content-type": "application/json",
+          "accept": "text/event-stream",
+          "authorization": "Bearer test-key"
+        },
+        "body": {
+          "model": "gpt-search",
+          "instructions": "Search the web to answer this. Answer briefly from what you find and cite the pages you used.",
+          "input": "capital again",
+          "tools": [
+            {
+              "type": "web_search"
+            }
+          ],
+          "stream": true,
+          "store": false,
+          "reasoning": {
+            "effort": "low"
+          }
+        }
+      },
+      {
+        "url": "https://api.openai.com/v1/responses",
+        "headers": {
+          "content-type": "application/json",
+          "accept": "text/event-stream",
+          "authorization": "Bearer test-key"
+        },
+        "body": {
+          "model": "gpt-search",
+          "instructions": "Search the web to answer this. Answer briefly from what you find and cite the pages you used.",
+          "input": "failing",
+          "tools": [
+            {
+              "type": "web_search"
+            }
+          ],
+          "stream": true,
+          "store": false,
+          "reasoning": {
+            "effort": "low"
+          }
+        }
+      },
+      {
+        "url": "https://api.openai.com/v1/responses",
+        "headers": {
+          "content-type": "application/json",
+          "accept": "text/event-stream",
+          "authorization": "Bearer test-key"
+        },
+        "body": {
+          "model": "gpt-search",
+          "instructions": "Search the web to answer this. Answer briefly from what you find and cite the pages you used.",
+          "input": "server error",
+          "tools": [
+            {
+              "type": "web_search"
+            }
+          ],
+          "stream": true,
+          "store": false,
+          "reasoning": {
+            "effort": "low"
+          }
+        }
+      },
+      {
+        "url": "https://api.openai.com/v1/responses",
+        "headers": {
+          "content-type": "application/json",
+          "accept": "text/event-stream",
+          "authorization": "Bearer test-key"
+        },
+        "body": {
+          "model": "gpt-search",
+          "instructions": "Search the web to answer this. Answer briefly from what you find and cite the pages you used.",
+          "input": "cut short",
+          "tools": [
+            {
+              "type": "web_search"
+            }
+          ],
+          "stream": true,
+          "store": false,
+          "reasoning": {
+            "effort": "low"
+          }
+        }
+      }
+    ],
+    "web_progress": [
+      {
+        "type": "searching"
+      },
+      {
+        "type": "writing",
+        "chars": 12
+      },
+      {
+        "type": "writing",
+        "chars": 24
+      },
+      {
+        "type": "citation",
+        "url": "https://www.nca.gov.au/canberra",
+        "title": "NCA"
+      },
+      {
+        "type": "searching"
+      },
+      {
+        "type": "writing",
+        "chars": 4
+      }
+    ],
+    "web_usage": [
+      {
+        "input_tokens": 8314,
+        "output_tokens": 70,
+        "searches": 2
+      }
+    ]
+  }
+}

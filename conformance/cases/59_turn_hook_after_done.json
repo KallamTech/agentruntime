@@ -1,0 +1,518 @@
+{
+  "name": "59_turn_hook_after_done",
+  "description": "Turn hooks run after a run ends done with an answer: not after a pause or a stop. A resumed run that finishes the turn runs them, and the question is the accepted rewrite.",
+  "host": {
+    "tools": [
+      {
+        "name": "ask_user",
+        "params": {
+          "question": "string"
+        },
+        "pause": "{question}",
+        "result": "The user said: {answer}"
+      },
+      {
+        "name": "slow",
+        "params": {},
+        "hold": true,
+        "result": "Slow result."
+      }
+    ],
+    "policy": {
+      "pausing": [
+        "ask_user"
+      ]
+    },
+    "enhancer": {
+      "proposal": "What is the 2023 lease's rent?"
+    },
+    "turn_hooks": true
+  },
+  "model": [
+    {
+      "content": "Hello."
+    },
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "ask_user",
+          "id": "a1",
+          "args": {
+            "question": "Which lease?"
+          }
+        }
+      ]
+    },
+    {
+      "content": "The 2023 lease runs three years."
+    },
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "slow",
+          "id": "s1",
+          "args": {}
+        }
+      ]
+    },
+    {
+      "content": "Rent is 4,250."
+    }
+  ],
+  "steps": [
+    {
+      "user": "Hi."
+    },
+    {
+      "user": "How long is the lease?"
+    },
+    {
+      "resume": "The 2023 one."
+    },
+    {
+      "user": "Look slowly.",
+      "when": [
+        {
+          "on": "tool_status",
+          "stop": true,
+          "release": "slow"
+        }
+      ]
+    },
+    {
+      "user": "rent?",
+      "configurable": {
+        "features": {
+          "prompt_enhancer": true
+        }
+      }
+    },
+    {
+      "resume": {
+        "accepted": true
+      }
+    }
+  ],
+  "expect": {
+    "model_calls": [
+      {
+        "tools": [
+          "ask_user",
+          "slow"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Hi."
+          }
+        ]
+      },
+      {
+        "tools": [
+          "ask_user",
+          "slow"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Hi."
+          },
+          {
+            "role": "assistant",
+            "content": "Hello."
+          },
+          {
+            "role": "user",
+            "content": "How long is the lease?"
+          }
+        ]
+      },
+      {
+        "tools": [
+          "ask_user",
+          "slow"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Hi."
+          },
+          {
+            "role": "assistant",
+            "content": "Hello."
+          },
+          {
+            "role": "user",
+            "content": "How long is the lease?"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "a1",
+                "name": "ask_user",
+                "args": {
+                  "question": "Which lease?"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "The user said: The 2023 one.",
+            "name": "ask_user",
+            "tool_call_id": "a1"
+          }
+        ]
+      },
+      {
+        "tools": [
+          "ask_user",
+          "slow"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Hi."
+          },
+          {
+            "role": "assistant",
+            "content": "Hello."
+          },
+          {
+            "role": "user",
+            "content": "How long is the lease?"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "a1",
+                "name": "ask_user",
+                "args": {
+                  "question": "Which lease?"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "The user said: The 2023 one.",
+            "name": "ask_user",
+            "tool_call_id": "a1"
+          },
+          {
+            "role": "assistant",
+            "content": "The 2023 lease runs three years."
+          },
+          {
+            "role": "user",
+            "content": "Look slowly."
+          }
+        ]
+      },
+      {
+        "tools": [
+          "ask_user",
+          "slow"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Hi."
+          },
+          {
+            "role": "assistant",
+            "content": "Hello."
+          },
+          {
+            "role": "user",
+            "content": "How long is the lease?"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "a1",
+                "name": "ask_user",
+                "args": {
+                  "question": "Which lease?"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "The user said: The 2023 one.",
+            "name": "ask_user",
+            "tool_call_id": "a1"
+          },
+          {
+            "role": "assistant",
+            "content": "The 2023 lease runs three years."
+          },
+          {
+            "role": "user",
+            "content": "Look slowly."
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "s1",
+                "name": "slow",
+                "args": {}
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Slow result.",
+            "name": "slow",
+            "tool_call_id": "s1"
+          },
+          {
+            "role": "assistant",
+            "content": "<this answer was cut off before it finished. Answer the user's next message; carry on with the earlier request only if they ask>"
+          },
+          {
+            "role": "user",
+            "content": "What is the 2023 lease's rent?"
+          }
+        ]
+      }
+    ],
+    "messages": [
+      {
+        "role": "user",
+        "content": "Hi."
+      },
+      {
+        "role": "assistant",
+        "content": "Hello."
+      },
+      {
+        "role": "user",
+        "content": "How long is the lease?"
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "a1",
+            "name": "ask_user",
+            "args": {
+              "question": "Which lease?"
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "content": "The user said: The 2023 one.",
+        "name": "ask_user",
+        "tool_call_id": "a1"
+      },
+      {
+        "role": "assistant",
+        "content": "The 2023 lease runs three years."
+      },
+      {
+        "role": "user",
+        "content": "Look slowly."
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "s1",
+            "name": "slow",
+            "args": {}
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "content": "Slow result.",
+        "name": "slow",
+        "tool_call_id": "s1"
+      },
+      {
+        "role": "assistant",
+        "content": "<this answer was cut off before it finished. Answer the user's next message; carry on with the earlier request only if they ask>"
+      },
+      {
+        "role": "user",
+        "content": "What is the 2023 lease's rent?"
+      },
+      {
+        "role": "assistant",
+        "content": "Rent is 4,250."
+      }
+    ],
+    "steps": [
+      {
+        "events": [
+          {
+            "type": "model_start",
+            "phase": "question"
+          }
+        ],
+        "pause": null,
+        "run": "done"
+      },
+      {
+        "events": [
+          {
+            "type": "model_start",
+            "phase": "question"
+          },
+          {
+            "type": "tool_status",
+            "text": "⏳ ask_user"
+          }
+        ],
+        "pause": {
+          "type": "input_request",
+          "prompt": "Which lease?"
+        },
+        "run": "paused"
+      },
+      {
+        "events": [
+          {
+            "type": "tool_status",
+            "text": "⏳ ask_user"
+          },
+          {
+            "type": "model_start",
+            "phase": "user_answer"
+          }
+        ],
+        "pause": null,
+        "run": "done"
+      },
+      {
+        "events": [
+          {
+            "type": "model_start",
+            "phase": "question"
+          },
+          {
+            "type": "tool_status",
+            "text": "⏳ slow"
+          },
+          {
+            "type": "step_start",
+            "stepType": "tool",
+            "stepKey": "slow",
+            "index": 0,
+            "label": "slow"
+          },
+          {
+            "type": "step_end",
+            "stepType": "tool",
+            "status": "completed"
+          }
+        ],
+        "pause": null,
+        "run": "stopped",
+        "raised": true
+      },
+      {
+        "events": [],
+        "pause": {
+          "type": "input_request",
+          "title": "Did you mean…?",
+          "prompt": "I read your request as:\n\nWhat is the 2023 lease's rent?",
+          "inputRequest": {
+            "type": "confirm",
+            "field": "response",
+            "prompt": "Use this refined version?",
+            "confirmLabel": "Use refined",
+            "modifyLabel": "Edit",
+            "modifyPlaceholder": "Rewrite your request…",
+            "defaultText": "What is the 2023 lease's rent?"
+          }
+        },
+        "run": "paused"
+      },
+      {
+        "events": [
+          {
+            "type": "model_start",
+            "phase": "question"
+          },
+          {
+            "type": "number_verify",
+            "unverified": [
+              "4,250"
+            ],
+            "total": 1
+          }
+        ],
+        "pause": null,
+        "run": "done"
+      }
+    ],
+    "turn_hooks": [
+      {
+        "thread_id": "t",
+        "run_id": "r1",
+        "turn": 1,
+        "question": "Hi.",
+        "answer": "Hello.",
+        "content_seen": false
+      },
+      {
+        "thread_id": "t",
+        "run_id": "r3",
+        "turn": 2,
+        "question": "How long is the lease?",
+        "answer": "The 2023 lease runs three years.",
+        "content_seen": false
+      },
+      {
+        "thread_id": "t",
+        "run_id": "r6",
+        "turn": 4,
+        "question": "What is the 2023 lease's rent?",
+        "answer": "Rent is 4,250.",
+        "content_seen": false
+      }
+    ]
+  }
+}

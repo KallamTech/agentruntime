@@ -1,0 +1,293 @@
+{
+  "name": "136_run_code_files",
+  "description": "A host gives run_code the files a run's program may read under /input. They are asked for at each call and reach the sandbox as bytes, in name order, text as UTF-8.",
+  "host": {
+    "tools": [],
+    "code": {
+      "files": {
+        "rent.csv": "month,amount\n2026-01,1200.50\n2026-02,1200.50\n",
+        "note.txt": "héllo"
+      },
+      "results": [
+        {
+          "status": "exited",
+          "exit_code": 0,
+          "stdout": "2401.0\n"
+        },
+        {
+          "status": "exited",
+          "exit_code": 0,
+          "stdout": "note.txt,rent.csv\n"
+        }
+      ]
+    }
+  },
+  "model": [
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "run_code",
+          "id": "c1",
+          "args": {
+            "language": "python",
+            "code": "import csv\nprint(sum(float(row['amount']) for row in csv.DictReader(open('/input/rent.csv'))))"
+          }
+        }
+      ]
+    },
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "run_code",
+          "id": "c2",
+          "args": {
+            "language": "javascript",
+            "code": "console.log(input.list().join(','))"
+          }
+        }
+      ]
+    },
+    {
+      "content": "Two months of rent come to 2,401.00."
+    }
+  ],
+  "steps": [
+    {
+      "user": "Total the rent in the file."
+    }
+  ],
+  "expect": {
+    "model_calls": [
+      {
+        "tools": [
+          "run_code"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Total the rent in the file."
+          }
+        ]
+      },
+      {
+        "tools": [
+          "run_code"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Total the rent in the file."
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "c1",
+                "name": "run_code",
+                "args": {
+                  "language": "python",
+                  "code": "import csv\nprint(sum(float(row['amount']) for row in csv.DictReader(open('/input/rent.csv'))))"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "2401.0",
+            "name": "run_code",
+            "tool_call_id": "c1"
+          }
+        ]
+      },
+      {
+        "tools": [
+          "run_code"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Total the rent in the file."
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "c1",
+                "name": "run_code",
+                "args": {
+                  "language": "python",
+                  "code": "import csv\nprint(sum(float(row['amount']) for row in csv.DictReader(open('/input/rent.csv'))))"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "2401.0",
+            "name": "run_code",
+            "tool_call_id": "c1"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "c2",
+                "name": "run_code",
+                "args": {
+                  "language": "javascript",
+                  "code": "console.log(input.list().join(','))"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "note.txt,rent.csv",
+            "name": "run_code",
+            "tool_call_id": "c2"
+          }
+        ]
+      }
+    ],
+    "messages": [
+      {
+        "role": "user",
+        "content": "Total the rent in the file."
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "c1",
+            "name": "run_code",
+            "args": {
+              "language": "python",
+              "code": "import csv\nprint(sum(float(row['amount']) for row in csv.DictReader(open('/input/rent.csv'))))"
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "content": "2401.0",
+        "name": "run_code",
+        "tool_call_id": "c1"
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "c2",
+            "name": "run_code",
+            "args": {
+              "language": "javascript",
+              "code": "console.log(input.list().join(','))"
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "content": "note.txt,rent.csv",
+        "name": "run_code",
+        "tool_call_id": "c2"
+      },
+      {
+        "role": "assistant",
+        "content": "Two months of rent come to 2,401.00."
+      }
+    ],
+    "steps": [
+      {
+        "events": [
+          {
+            "type": "model_start",
+            "phase": "question"
+          },
+          {
+            "type": "tool_status",
+            "text": "⏳ Running Python code"
+          },
+          {
+            "type": "step_start",
+            "stepType": "tool",
+            "stepKey": "run_code",
+            "index": 0,
+            "label": "Running Python code"
+          },
+          {
+            "type": "step_end",
+            "stepType": "tool",
+            "status": "completed"
+          },
+          {
+            "type": "model_start",
+            "phase": "results"
+          },
+          {
+            "type": "tool_status",
+            "text": "⏳ Running JavaScript code"
+          },
+          {
+            "type": "step_start",
+            "stepType": "tool",
+            "stepKey": "run_code",
+            "index": 0,
+            "label": "Running JavaScript code"
+          },
+          {
+            "type": "step_end",
+            "stepType": "tool",
+            "status": "completed"
+          },
+          {
+            "type": "model_start",
+            "phase": "results"
+          }
+        ],
+        "pause": null,
+        "run": "done"
+      }
+    ],
+    "code_runs": [
+      {
+        "language": "python",
+        "code": "import csv\nprint(sum(float(row['amount']) for row in csv.DictReader(open('/input/rent.csv'))))",
+        "files": {
+          "note.txt": 6,
+          "rent.csv": 45
+        }
+      },
+      {
+        "language": "javascript",
+        "code": "console.log(input.list().join(','))",
+        "files": {
+          "note.txt": 6,
+          "rent.csv": 45
+        }
+      }
+    ]
+  }
+}

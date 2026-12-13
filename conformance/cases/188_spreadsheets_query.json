@@ -1,0 +1,541 @@
+{
+  "name": "188_spreadsheets_query",
+  "description": "query runs one read-only SELECT or WITH statement over the allowed sources' tables and returns its columns, at most limit rows (default 200, 1 to 2000) and whether there were more. Blank queries, a second statement, other statements, writes, reading another source's table or sqlite_schema, recursive queries and table-valued functions are refused; SQL errors come back as messages, a missing table with the tables there are; a double-quoted name is never a string.",
+  "helper": "spreadsheets",
+  "args": {
+    "ops": [
+      {
+        "op": "load",
+        "id": "ledger",
+        "title": "Ledger 2026.xlsx",
+        "file": "ledger.xlsx"
+      },
+      {
+        "op": "load",
+        "id": "Q1 ledger",
+        "title": "ledger.csv",
+        "file": "ledger.csv"
+      },
+      {
+        "op": "query",
+        "sql": "SELECT \"Region\", SUM(\"Revenue\") AS revenue, COUNT(*) AS n FROM t_ledger_1 WHERE \"Region\" <> 'Total' GROUP BY 1 ORDER BY 2 DESC"
+      },
+      {
+        "op": "query",
+        "sql": "SELECT \"Month\", \"Units\", \"Paid\", \"Price\" * 1.0 / 3 AS third FROM t_ledger_1 ORDER BY rowid"
+      },
+      {
+        "op": "query",
+        "sql": "select \"Name\", \"name (2)\", \"Say \"\"hi\"\"\" from t_ledger_2;  -- the notes"
+      },
+      {
+        "op": "query",
+        "sql": "SELECT * FROM t_q1_ledger_1 WHERE \"Amount\" IS NULL OR \"Amount\" > 100"
+      },
+      {
+        "op": "query",
+        "sql": "SELECT typeof(\"Booked\") t, \"Booked\" FROM t_q1_ledger_1"
+      },
+      {
+        "op": "query",
+        "sql": "SELECT 9007199254740991 AS big, 1e16 AS e16, 0.1 + 0.2 AS sum, x'00ff' AS b, NULL AS n"
+      },
+      {
+        "op": "query",
+        "sql": "SELECT \"Region\" FROM t_ledger_1",
+        "limit": 2
+      },
+      {
+        "op": "query",
+        "sql": "SELECT \"Region\" FROM t_ledger_1",
+        "limit": 0
+      },
+      {
+        "op": "query",
+        "sql": "SELECT \"Account\" FROM t_q1_ledger_1",
+        "sources": [
+          "ledger"
+        ]
+      },
+      {
+        "op": "query",
+        "sql": "SELECT \"Account\" FROM t_nope_1",
+        "sources": [
+          "ledger"
+        ]
+      },
+      {
+        "op": "query",
+        "sql": "SELECT \"Regoin\" FROM t_ledger_1"
+      },
+      {
+        "op": "query",
+        "sql": "SELEC 1"
+      },
+      {
+        "op": "query",
+        "sql": "  ;  -- nothing"
+      },
+      {
+        "op": "query",
+        "sql": "SELECT 1; SELECT 2"
+      },
+      {
+        "op": "query",
+        "sql": "SELECT ';' AS semi; "
+      },
+      {
+        "op": "query",
+        "sql": "DELETE FROM t_ledger_1"
+      },
+      {
+        "op": "query",
+        "sql": "PRAGMA table_info(t_ledger_1)"
+      },
+      {
+        "op": "query",
+        "sql": "ATTACH ':memory:' AS other"
+      },
+      {
+        "op": "query",
+        "sql": "WITH x AS (SELECT 1) UPDATE t_ledger_1 SET \"Units\" = 0"
+      },
+      {
+        "op": "query",
+        "sql": "SELECT name FROM sqlite_master"
+      },
+      {
+        "op": "query",
+        "sql": "WITH c(x) AS (SELECT 1 UNION ALL SELECT x + 1 FROM c) SELECT count(*) FROM c"
+      },
+      {
+        "op": "query",
+        "sql": "SELECT * FROM pragma_table_info('t_q1_ledger_1')"
+      },
+      {
+        "op": "query",
+        "sql": "WITH total AS (SELECT SUM(\"Units\") AS total FROM t_ledger_1 WHERE \"Region\" <> 'Total') SELECT total FROM total"
+      }
+    ]
+  },
+  "expect": {
+    "other_model_calls": {},
+    "output": [
+      [
+        {
+          "alias": "t_ledger_1",
+          "source": "ledger",
+          "title": "Ledger 2026.xlsx",
+          "sheet": "Sales",
+          "preamble": [],
+          "columns": [
+            {
+              "name": "Region",
+              "type": "text",
+              "role": "value",
+              "formula": null,
+              "samples": [
+                "North",
+                "South",
+                "East"
+              ]
+            },
+            {
+              "name": "Month",
+              "type": "date",
+              "role": "value",
+              "formula": null,
+              "samples": [
+                "2026-01-31",
+                "2026-02-28",
+                "2026-02-28 09:30"
+              ]
+            },
+            {
+              "name": "Units",
+              "type": "number",
+              "role": "mixed",
+              "formula": "=SUM(C2:C5)",
+              "samples": [
+                "10",
+                "4",
+                "7"
+              ]
+            },
+            {
+              "name": "Price",
+              "type": "number",
+              "role": "value",
+              "formula": null,
+              "samples": [
+                "2.5",
+                "12.25",
+                "1000"
+              ]
+            },
+            {
+              "name": "Revenue",
+              "type": "number",
+              "role": "formula",
+              "formula": "=C2*D2",
+              "samples": [
+                "25",
+                "49",
+                "17.5"
+              ]
+            },
+            {
+              "name": "Paid",
+              "type": "boolean",
+              "role": "value",
+              "formula": null,
+              "samples": [
+                "1",
+                "0"
+              ]
+            }
+          ],
+          "rows": 5,
+          "truncated": false
+        },
+        {
+          "alias": "t_ledger_2",
+          "source": "ledger",
+          "title": "Ledger 2026.xlsx",
+          "sheet": "Notes",
+          "preamble": [],
+          "columns": [
+            {
+              "name": "Name",
+              "type": "text",
+              "role": "value",
+              "formula": null,
+              "samples": [
+                "a",
+                "d"
+              ]
+            },
+            {
+              "name": "name (2)",
+              "type": "text",
+              "role": "value",
+              "formula": null,
+              "samples": [
+                "b",
+                "e"
+              ]
+            },
+            {
+              "name": "Say \"hi\"",
+              "type": "mixed",
+              "role": "value",
+              "formula": null,
+              "samples": [
+                "c",
+                "3"
+              ]
+            }
+          ],
+          "rows": 2,
+          "truncated": false
+        }
+      ],
+      [
+        {
+          "alias": "t_q1_ledger_1",
+          "source": "Q1 ledger",
+          "title": "ledger.csv",
+          "sheet": "data",
+          "preamble": [],
+          "columns": [
+            {
+              "name": "Account",
+              "type": "text",
+              "role": null,
+              "formula": null,
+              "samples": [
+                "Rent",
+                "Fees",
+                "Tax"
+              ]
+            },
+            {
+              "name": "Amount",
+              "type": "number",
+              "role": null,
+              "formula": null,
+              "samples": [
+                "1200.5",
+                "12",
+                "-3.5"
+              ]
+            },
+            {
+              "name": "Booked",
+              "type": "mixed",
+              "role": null,
+              "formula": null,
+              "samples": [
+                "2026-01-31",
+                "2026-02-01 14:30",
+                "soon"
+              ]
+            },
+            {
+              "name": "Memo",
+              "type": "text",
+              "role": null,
+              "formula": null,
+              "samples": [
+                "monthly",
+                "say \"hi\"",
+                "n/a"
+              ]
+            }
+          ],
+          "rows": 4,
+          "truncated": false
+        }
+      ],
+      {
+        "columns": [
+          "Region",
+          "revenue",
+          "n"
+        ],
+        "rows": [
+          [
+            "East",
+            1000.0,
+            1
+          ],
+          [
+            "South",
+            49.0,
+            1
+          ],
+          [
+            "North",
+            42.5,
+            2
+          ]
+        ],
+        "truncated": false
+      },
+      {
+        "columns": [
+          "Month",
+          "Units",
+          "Paid",
+          "third"
+        ],
+        "rows": [
+          [
+            "2026-01-31",
+            10.0,
+            1,
+            0.8333333333333334
+          ],
+          [
+            "2026-01-31",
+            4.0,
+            0,
+            4.083333333333333
+          ],
+          [
+            "2026-02-28",
+            7.0,
+            1,
+            0.8333333333333334
+          ],
+          [
+            "2026-02-28 09:30",
+            1.0,
+            null,
+            333.3333333333333
+          ],
+          [
+            null,
+            22.0,
+            null,
+            null
+          ]
+        ],
+        "truncated": false
+      },
+      {
+        "columns": [
+          "Name",
+          "name (2)",
+          "Say \"hi\""
+        ],
+        "rows": [
+          [
+            "a",
+            "b",
+            "c"
+          ],
+          [
+            "d",
+            "e",
+            "3"
+          ]
+        ],
+        "truncated": false
+      },
+      {
+        "columns": [
+          "Account",
+          "Amount",
+          "Booked",
+          "Memo"
+        ],
+        "rows": [
+          [
+            "Rent",
+            1200.5,
+            "2026-01-31",
+            "monthly"
+          ],
+          [
+            "Misc",
+            null,
+            "2026-03-01",
+            "n/a"
+          ]
+        ],
+        "truncated": false
+      },
+      {
+        "columns": [
+          "t",
+          "Booked"
+        ],
+        "rows": [
+          [
+            "text",
+            "2026-01-31"
+          ],
+          [
+            "text",
+            "2026-02-01 14:30"
+          ],
+          [
+            "text",
+            "soon"
+          ],
+          [
+            "text",
+            "2026-03-01"
+          ]
+        ],
+        "truncated": false
+      },
+      {
+        "columns": [
+          "big",
+          "e16",
+          "sum",
+          "b",
+          "n"
+        ],
+        "rows": [
+          [
+            9007199254740991,
+            1e+16,
+            0.30000000000000004,
+            "<2 bytes>",
+            null
+          ]
+        ],
+        "truncated": false
+      },
+      {
+        "columns": [
+          "Region"
+        ],
+        "rows": [
+          [
+            "North"
+          ],
+          [
+            "South"
+          ]
+        ],
+        "truncated": true
+      },
+      {
+        "columns": [
+          "Region"
+        ],
+        "rows": [
+          [
+            "North"
+          ]
+        ],
+        "truncated": true
+      },
+      {
+        "error": "The table t_q1_ledger_1 isn't available. Tables: t_ledger_1, t_ledger_2."
+      },
+      {
+        "error": "no such table: t_nope_1. Tables: t_ledger_1, t_ledger_2."
+      },
+      {
+        "error": "no such column: Regoin"
+      },
+      {
+        "error": "Only SELECT or WITH queries can be run."
+      },
+      {
+        "error": "Write a query."
+      },
+      {
+        "error": "Run one statement at a time."
+      },
+      {
+        "columns": [
+          "semi"
+        ],
+        "rows": [
+          [
+            ";"
+          ]
+        ],
+        "truncated": false
+      },
+      {
+        "error": "Only SELECT or WITH queries can be run."
+      },
+      {
+        "error": "Only SELECT or WITH queries can be run."
+      },
+      {
+        "error": "Only SELECT or WITH queries can be run."
+      },
+      {
+        "error": "Only SELECT or WITH queries can be run."
+      },
+      {
+        "error": "The table sqlite_schema isn't available. Tables: t_ledger_1, t_ledger_2, t_q1_ledger_1."
+      },
+      {
+        "error": "Recursive queries can't be run."
+      },
+      {
+        "error": "Table-valued functions can't be used here."
+      },
+      {
+        "columns": [
+          "total"
+        ],
+        "rows": [
+          [
+            22.0
+          ]
+        ],
+        "truncated": false
+      }
+    ]
+  }
+}

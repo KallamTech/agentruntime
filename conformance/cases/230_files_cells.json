@@ -1,0 +1,1210 @@
+{
+  "name": "230_files_cells",
+  "description": "read_cells (§23) gives an xlsx cell by cell: each cell's A1 reference, its cached value, its formula and its number format (none for General), sheets in workbook order with read_sheets' index, empty sheets included. A shared formula is moved to each cell of its group: relative parts move, $ parts stay, strings, quoted sheet names, bracketed parts, function names and other names stay, and a reference moved off the sheet becomes #REF!. A data table's empty formula and a shared child without its group's first are no formula. With serials, a number under a date format stays the number. Defined names: hidden ones, Excel's own (_xlnm.), empty ones and those whose localSheetId isn't a sheet are left out; a local one names its sheet. Reading runs isolated like read_sheets, and a file that isn't a workbook, one over max_bytes and one with too many cells fail with read_sheets' errors. move_formula and is_aggregate read a formula the same way: outside strings, quoted names and brackets, a reference only where a name can't go on.",
+  "helper": "files",
+  "args": {
+    "checks": [
+      {
+        "op": "cells",
+        "file": "model.xlsx"
+      },
+      {
+        "op": "cells",
+        "file": "model.xlsx",
+        "serials": true,
+        "limits": {
+          "isolate": false
+        }
+      },
+      {
+        "op": "cells",
+        "file": "ledger.xlsx"
+      },
+      {
+        "op": "cells",
+        "file": "report.xlsx",
+        "limits": {
+          "isolate": false
+        }
+      },
+      {
+        "op": "cells",
+        "file": "corrupt.xlsx"
+      },
+      {
+        "op": "cells",
+        "file": "model.xlsx",
+        "limits": {
+          "cells": 10
+        }
+      },
+      {
+        "op": "cells",
+        "file": "model.xlsx",
+        "limits": {
+          "max_bytes": 100
+        }
+      },
+      {
+        "op": "cells",
+        "file": "empty.xlsx",
+        "limits": {
+          "isolate": false
+        }
+      },
+      {
+        "op": "move_formula",
+        "formula": "=SUM($A3:B3,'Other sheet'!B3,\"B3\",Rates[[#This Row],[B3]],A:B,$A:B,3:4,$3:4,LOG10(B3),Q1_rate)",
+        "rows": 2,
+        "columns": 1
+      },
+      {
+        "op": "move_formula",
+        "formula": "=XFD1+C1048576+A$1+$A1+$A$1",
+        "rows": 1,
+        "columns": 1
+      },
+      {
+        "op": "move_formula",
+        "formula": "='It''s B2'!B2+\"say \"\"B2\"\"\"+TAX2024+AB1!C3+b2",
+        "rows": 1,
+        "columns": 0
+      },
+      {
+        "op": "move_formula",
+        "formula": "=sum (B2:B9)",
+        "rows": 0,
+        "columns": 0
+      },
+      {
+        "op": "move_formula",
+        "formula": "=\"SUM(B2)\"&_xlfn.MAXIFS(B:B,C:C,1)&MAXA(B2)",
+        "rows": 0,
+        "columns": 0
+      },
+      {
+        "op": "move_formula",
+        "formula": "=SUBTOTAL(9,B2:B5)+[unclosed",
+        "rows": 1,
+        "columns": 1
+      }
+    ]
+  },
+  "expect": {
+    "other_model_calls": {},
+    "output": [
+      {
+        "sheets": [
+          {
+            "name": "Model",
+            "index": 1,
+            "cells": [
+              [
+                "A1",
+                "Growth",
+                null,
+                null
+              ],
+              [
+                "B1",
+                0.1,
+                null,
+                "0.0%"
+              ],
+              [
+                "A2",
+                "Base",
+                null,
+                null
+              ],
+              [
+                "B2",
+                1000,
+                null,
+                "#,##0"
+              ],
+              [
+                "A3",
+                "Year 1",
+                null,
+                null
+              ],
+              [
+                "B3",
+                1100,
+                "=B2*(1+$B$1)",
+                "#,##0"
+              ],
+              [
+                "C3",
+                0,
+                "=SUM($A3:B3,'Other sheet'!B3,\"B3\",Rates[[#This Row],[B3]],A:B,$A:B,3:4,$3:4,LOG10(B3),Q1_rate)",
+                null
+              ],
+              [
+                "B4",
+                1210,
+                "=B3*(1+$B$1)",
+                "#,##0"
+              ],
+              [
+                "D4",
+                0,
+                "=SUM($A4:C4,'Other sheet'!C4,\"B3\",Rates[[#This Row],[B3]],B:C,$A:C,4:5,$3:5,LOG10(C4),Q1_rate)",
+                null
+              ],
+              [
+                "B5",
+                1331,
+                "=B4*(1+$B$1)",
+                "#,##0"
+              ],
+              [
+                "C6",
+                "#REF!",
+                "=XFD1+C1048576",
+                null
+              ],
+              [
+                "A7",
+                {
+                  "date": "2023-03-15"
+                },
+                null,
+                "yyyy-mm-dd"
+              ],
+              [
+                "D7",
+                "#REF!",
+                "=#REF!+#REF!",
+                null
+              ],
+              [
+                "A8",
+                "=not a formula",
+                null,
+                null
+              ],
+              [
+                "B8",
+                "'quoted",
+                null,
+                null
+              ],
+              [
+                "A9",
+                "bell\u0001ring",
+                null,
+                null
+              ],
+              [
+                "D9",
+                4,
+                null,
+                null
+              ],
+              [
+                "A10",
+                "#N/A",
+                null,
+                null
+              ]
+            ]
+          },
+          {
+            "name": "Other sheet",
+            "index": 2,
+            "cells": [
+              [
+                "B2",
+                5,
+                null,
+                null
+              ],
+              [
+                "B3",
+                7,
+                null,
+                null
+              ]
+            ]
+          }
+        ],
+        "names": [
+          [
+            "growth",
+            "Model!$B$1",
+            null
+          ],
+          [
+            "local_rate",
+            "'Other sheet'!$B$2",
+            "Other sheet"
+          ],
+          [
+            "B4",
+            "Model!$A$1",
+            null
+          ],
+          [
+            "Growth",
+            "Model!$B$2",
+            null
+          ],
+          [
+            "tax_rate",
+            "=0.19",
+            null
+          ]
+        ]
+      },
+      {
+        "sheets": [
+          {
+            "name": "Model",
+            "index": 1,
+            "cells": [
+              [
+                "A1",
+                "Growth",
+                null,
+                null
+              ],
+              [
+                "B1",
+                0.1,
+                null,
+                "0.0%"
+              ],
+              [
+                "A2",
+                "Base",
+                null,
+                null
+              ],
+              [
+                "B2",
+                1000,
+                null,
+                "#,##0"
+              ],
+              [
+                "A3",
+                "Year 1",
+                null,
+                null
+              ],
+              [
+                "B3",
+                1100,
+                "=B2*(1+$B$1)",
+                "#,##0"
+              ],
+              [
+                "C3",
+                0,
+                "=SUM($A3:B3,'Other sheet'!B3,\"B3\",Rates[[#This Row],[B3]],A:B,$A:B,3:4,$3:4,LOG10(B3),Q1_rate)",
+                null
+              ],
+              [
+                "B4",
+                1210,
+                "=B3*(1+$B$1)",
+                "#,##0"
+              ],
+              [
+                "D4",
+                0,
+                "=SUM($A4:C4,'Other sheet'!C4,\"B3\",Rates[[#This Row],[B3]],B:C,$A:C,4:5,$3:5,LOG10(C4),Q1_rate)",
+                null
+              ],
+              [
+                "B5",
+                1331,
+                "=B4*(1+$B$1)",
+                "#,##0"
+              ],
+              [
+                "C6",
+                "#REF!",
+                "=XFD1+C1048576",
+                null
+              ],
+              [
+                "A7",
+                45000,
+                null,
+                "yyyy-mm-dd"
+              ],
+              [
+                "D7",
+                "#REF!",
+                "=#REF!+#REF!",
+                null
+              ],
+              [
+                "A8",
+                "=not a formula",
+                null,
+                null
+              ],
+              [
+                "B8",
+                "'quoted",
+                null,
+                null
+              ],
+              [
+                "A9",
+                "bell\u0001ring",
+                null,
+                null
+              ],
+              [
+                "D9",
+                4,
+                null,
+                null
+              ],
+              [
+                "A10",
+                "#N/A",
+                null,
+                null
+              ]
+            ]
+          },
+          {
+            "name": "Other sheet",
+            "index": 2,
+            "cells": [
+              [
+                "B2",
+                5,
+                null,
+                null
+              ],
+              [
+                "B3",
+                7,
+                null,
+                null
+              ]
+            ]
+          }
+        ],
+        "names": [
+          [
+            "growth",
+            "Model!$B$1",
+            null
+          ],
+          [
+            "local_rate",
+            "'Other sheet'!$B$2",
+            "Other sheet"
+          ],
+          [
+            "B4",
+            "Model!$A$1",
+            null
+          ],
+          [
+            "Growth",
+            "Model!$B$2",
+            null
+          ],
+          [
+            "tax_rate",
+            "=0.19",
+            null
+          ]
+        ]
+      },
+      {
+        "sheets": [
+          {
+            "name": "Sales",
+            "index": 1,
+            "cells": [
+              [
+                "A1",
+                "Region",
+                null,
+                null
+              ],
+              [
+                "B1",
+                "Month",
+                null,
+                null
+              ],
+              [
+                "C1",
+                "Units",
+                null,
+                null
+              ],
+              [
+                "D1",
+                "Price",
+                null,
+                null
+              ],
+              [
+                "E1",
+                "Revenue",
+                null,
+                null
+              ],
+              [
+                "F1",
+                "Paid",
+                null,
+                null
+              ],
+              [
+                "A2",
+                "North",
+                null,
+                null
+              ],
+              [
+                "B2",
+                {
+                  "date": "2026-01-31"
+                },
+                null,
+                "yyyy-mm-dd"
+              ],
+              [
+                "C2",
+                10,
+                null,
+                null
+              ],
+              [
+                "D2",
+                2.5,
+                null,
+                null
+              ],
+              [
+                "E2",
+                25,
+                "=C2*D2",
+                null
+              ],
+              [
+                "F2",
+                true,
+                null,
+                null
+              ],
+              [
+                "A3",
+                "South",
+                null,
+                null
+              ],
+              [
+                "B3",
+                {
+                  "date": "2026-01-31"
+                },
+                null,
+                "yyyy-mm-dd"
+              ],
+              [
+                "C3",
+                4,
+                null,
+                null
+              ],
+              [
+                "D3",
+                12.25,
+                null,
+                null
+              ],
+              [
+                "E3",
+                49,
+                "=C3*D3",
+                null
+              ],
+              [
+                "F3",
+                false,
+                null,
+                null
+              ],
+              [
+                "A4",
+                "North",
+                null,
+                null
+              ],
+              [
+                "B4",
+                {
+                  "date": "2026-02-28"
+                },
+                null,
+                "yyyy-mm-dd"
+              ],
+              [
+                "C4",
+                7,
+                null,
+                null
+              ],
+              [
+                "D4",
+                2.5,
+                null,
+                null
+              ],
+              [
+                "E4",
+                17.5,
+                "=C4*D4",
+                null
+              ],
+              [
+                "F4",
+                true,
+                null,
+                null
+              ],
+              [
+                "A5",
+                "East",
+                null,
+                null
+              ],
+              [
+                "B5",
+                {
+                  "date": "2026-02-28 09:30"
+                },
+                null,
+                "yyyy-mm-dd h:mm:ss"
+              ],
+              [
+                "C5",
+                1,
+                null,
+                null
+              ],
+              [
+                "D5",
+                1000,
+                null,
+                null
+              ],
+              [
+                "E5",
+                1000,
+                "=C5*D5",
+                null
+              ],
+              [
+                "A6",
+                "Total",
+                null,
+                null
+              ],
+              [
+                "C6",
+                22,
+                "=SUM(C2:C5)",
+                null
+              ],
+              [
+                "E6",
+                1091.5,
+                "=SUM(E2:E5)",
+                null
+              ]
+            ]
+          },
+          {
+            "name": "Notes",
+            "index": 2,
+            "cells": [
+              [
+                "A1",
+                "Name",
+                null,
+                null
+              ],
+              [
+                "B1",
+                "name",
+                null,
+                null
+              ],
+              [
+                "C1",
+                "Say \"hi\"",
+                null,
+                null
+              ],
+              [
+                "A2",
+                "a",
+                null,
+                null
+              ],
+              [
+                "B2",
+                "b",
+                null,
+                null
+              ],
+              [
+                "C2",
+                "c",
+                null,
+                null
+              ],
+              [
+                "A3",
+                "d",
+                null,
+                null
+              ],
+              [
+                "B3",
+                "e",
+                null,
+                null
+              ],
+              [
+                "C3",
+                3,
+                null,
+                null
+              ]
+            ]
+          }
+        ],
+        "names": []
+      },
+      {
+        "sheets": [
+          {
+            "name": "Costs",
+            "index": 1,
+            "cells": [
+              [
+                "A1",
+                "ACME Ltd — Cost report",
+                null,
+                null
+              ],
+              [
+                "B3",
+                "Budget",
+                null,
+                null
+              ],
+              [
+                "D3",
+                "Actual",
+                null,
+                null
+              ],
+              [
+                "A4",
+                "Item",
+                null,
+                null
+              ],
+              [
+                "B4",
+                "Planned",
+                null,
+                null
+              ],
+              [
+                "C4",
+                "Share",
+                null,
+                null
+              ],
+              [
+                "D4",
+                "Spent",
+                null,
+                null
+              ],
+              [
+                "E4",
+                "Share",
+                null,
+                null
+              ],
+              [
+                "F4",
+                "Date",
+                null,
+                null
+              ],
+              [
+                "G4",
+                "Done",
+                null,
+                null
+              ],
+              [
+                "H4",
+                "Total",
+                null,
+                null
+              ],
+              [
+                "A5",
+                "Rent",
+                null,
+                null
+              ],
+              [
+                "B5",
+                1200,
+                null,
+                "#,##0.00"
+              ],
+              [
+                "C5",
+                0.256,
+                null,
+                "0.0%"
+              ],
+              [
+                "D5",
+                1180.5,
+                null,
+                null
+              ],
+              [
+                "E5",
+                0.2512,
+                null,
+                "0%"
+              ],
+              [
+                "F5",
+                {
+                  "date": "2026-01-31"
+                },
+                null,
+                "yyyy-mm-dd"
+              ],
+              [
+                "G5",
+                true,
+                null,
+                null
+              ],
+              [
+                "H5",
+                2380.5,
+                "=B5+D5",
+                null
+              ],
+              [
+                "A6",
+                "Fees",
+                null,
+                null
+              ],
+              [
+                "B6",
+                0.125,
+                null,
+                "#,##0.00"
+              ],
+              [
+                "C6",
+                0.5,
+                null,
+                "0.0%"
+              ],
+              [
+                "D6",
+                2.675,
+                null,
+                null
+              ],
+              [
+                "E6",
+                1,
+                null,
+                "0%"
+              ],
+              [
+                "F6",
+                {
+                  "date": "2026-02-01 14:30"
+                },
+                null,
+                "yyyy-mm-dd h:mm:ss"
+              ],
+              [
+                "G6",
+                false,
+                null,
+                null
+              ],
+              [
+                "H6",
+                2.8,
+                "=B6+D6",
+                null
+              ],
+              [
+                "A7",
+                "Big",
+                null,
+                null
+              ],
+              [
+                "B7",
+                1e+22,
+                null,
+                "#,##0.00"
+              ],
+              [
+                "C7",
+                0.0001234,
+                null,
+                "0.0%"
+              ],
+              [
+                "D7",
+                1234567.891,
+                null,
+                null
+              ],
+              [
+                "E7",
+                -0.333333,
+                null,
+                "0%"
+              ],
+              [
+                "F7",
+                {
+                  "date": "2026-03-01"
+                },
+                null,
+                "yyyy-mm-dd h:mm:ss"
+              ],
+              [
+                "H7",
+                1e+22,
+                "=B7+D7",
+                null
+              ],
+              [
+                "A8",
+                "Item",
+                null,
+                null
+              ],
+              [
+                "B8",
+                "Planned",
+                null,
+                "#,##0.00"
+              ],
+              [
+                "C8",
+                "Share",
+                null,
+                "0.0%"
+              ],
+              [
+                "D8",
+                "Spent",
+                null,
+                null
+              ],
+              [
+                "E8",
+                "Share",
+                null,
+                "0%"
+              ],
+              [
+                "F8",
+                "Date",
+                null,
+                null
+              ],
+              [
+                "G8",
+                "Done",
+                null,
+                null
+              ],
+              [
+                "H8",
+                "Total",
+                null,
+                null
+              ],
+              [
+                "I8",
+                null,
+                "=B8+D8",
+                null
+              ],
+              [
+                "A9",
+                "Odd",
+                null,
+                null
+              ],
+              [
+                "B9",
+                "#DIV/0!",
+                null,
+                "#,##0.00"
+              ],
+              [
+                "C9",
+                "  spaced   text ",
+                null,
+                "0.0%"
+              ],
+              [
+                "D9",
+                0,
+                null,
+                null
+              ],
+              [
+                "E9",
+                3,
+                null,
+                "0%"
+              ],
+              [
+                "F9",
+                {
+                  "date": "09:15:00"
+                },
+                null,
+                "h:mm:ss"
+              ],
+              [
+                "G9",
+                "yes",
+                null,
+                null
+              ],
+              [
+                "H9",
+                "#VALUE!",
+                "=B9+D9",
+                null
+              ],
+              [
+                "A10",
+                "Rich text",
+                null,
+                null
+              ],
+              [
+                "B10",
+                7,
+                null,
+                null
+              ]
+            ]
+          },
+          {
+            "name": "Numbers",
+            "index": 2,
+            "cells": [
+              [
+                "A1",
+                1,
+                null,
+                null
+              ],
+              [
+                "B1",
+                1.5,
+                null,
+                null
+              ],
+              [
+                "C1",
+                0,
+                null,
+                null
+              ],
+              [
+                "E1",
+                42,
+                null,
+                null
+              ],
+              [
+                "A2",
+                2,
+                null,
+                null
+              ],
+              [
+                "B2",
+                3,
+                null,
+                null
+              ],
+              [
+                "C2",
+                0,
+                null,
+                null
+              ],
+              [
+                "E2",
+                42,
+                null,
+                null
+              ],
+              [
+                "A3",
+                3,
+                null,
+                null
+              ],
+              [
+                "B3",
+                4.5,
+                null,
+                null
+              ],
+              [
+                "C3",
+                0,
+                null,
+                null
+              ],
+              [
+                "E3",
+                42,
+                null,
+                null
+              ],
+              [
+                "A4",
+                4,
+                null,
+                null
+              ],
+              [
+                "B4",
+                6,
+                null,
+                null
+              ],
+              [
+                "C4",
+                0,
+                null,
+                null
+              ],
+              [
+                "E4",
+                42,
+                null,
+                null
+              ],
+              [
+                "A5",
+                5,
+                null,
+                null
+              ],
+              [
+                "B5",
+                7.5,
+                null,
+                null
+              ],
+              [
+                "C5",
+                0,
+                null,
+                null
+              ],
+              [
+                "E5",
+                42,
+                null,
+                null
+              ]
+            ]
+          },
+          {
+            "name": "Empty",
+            "index": 3,
+            "cells": []
+          }
+        ],
+        "names": []
+      },
+      {
+        "error": "unreadable"
+      },
+      {
+        "error": "too_large",
+        "message": "xlsx has too many cells"
+      },
+      {
+        "error": "too_large",
+        "message": "xlsx file is too large"
+      },
+      {
+        "sheets": [
+          {
+            "name": "Sheet",
+            "index": 1,
+            "cells": []
+          }
+        ],
+        "names": []
+      },
+      {
+        "moved": "=SUM($A5:C5,'Other sheet'!C5,\"B3\",Rates[[#This Row],[B3]],B:C,$A:C,5:6,$3:6,LOG10(C5),Q1_rate)",
+        "aggregate": true
+      },
+      {
+        "moved": "=#REF!+#REF!+B$1+$A2+$A$1",
+        "aggregate": false
+      },
+      {
+        "moved": "='It''s B2'!B3+\"say \"\"B2\"\"\"+TAX2025+AB2!C4+b2",
+        "aggregate": false
+      },
+      {
+        "moved": "=sum (B2:B9)",
+        "aggregate": true
+      },
+      {
+        "moved": "=\"SUM(B2)\"&_xlfn.MAXIFS(B:B,C:C,1)&MAXA(B2)",
+        "aggregate": false
+      },
+      {
+        "moved": "=SUBTOTAL(9,C3:C6)+[unclosed",
+        "aggregate": true
+      }
+    ]
+  }
+}

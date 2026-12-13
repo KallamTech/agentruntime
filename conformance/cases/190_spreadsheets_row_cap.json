@@ -1,0 +1,156 @@
+{
+  "name": "190_spreadsheets_row_cap",
+  "description": "A table holds at most limits.rows rows of its sheet; the rest are left out, the table is marked truncated and the listing says so.",
+  "helper": "spreadsheets",
+  "args": {
+    "limits": {
+      "rows": 2
+    },
+    "ops": [
+      {
+        "op": "load",
+        "id": "ledger",
+        "title": "Ledger 2026.xlsx",
+        "file": "ledger.xlsx"
+      },
+      {
+        "op": "query",
+        "sql": "SELECT COUNT(*) AS n FROM t_ledger_1"
+      },
+      {
+        "op": "call",
+        "tool": "list_spreadsheet_tables"
+      }
+    ]
+  },
+  "expect": {
+    "other_model_calls": {},
+    "output": [
+      [
+        {
+          "alias": "t_ledger_1",
+          "source": "ledger",
+          "title": "Ledger 2026.xlsx",
+          "sheet": "Sales",
+          "preamble": [],
+          "columns": [
+            {
+              "name": "Region",
+              "type": "text",
+              "role": "value",
+              "formula": null,
+              "samples": [
+                "North",
+                "South"
+              ]
+            },
+            {
+              "name": "Month",
+              "type": "date",
+              "role": "value",
+              "formula": null,
+              "samples": [
+                "2026-01-31"
+              ]
+            },
+            {
+              "name": "Units",
+              "type": "number",
+              "role": "mixed",
+              "formula": "=SUM(C2:C5)",
+              "samples": [
+                "10",
+                "4"
+              ]
+            },
+            {
+              "name": "Price",
+              "type": "number",
+              "role": "value",
+              "formula": null,
+              "samples": [
+                "2.5",
+                "12.25"
+              ]
+            },
+            {
+              "name": "Revenue",
+              "type": "number",
+              "role": "formula",
+              "formula": "=C2*D2",
+              "samples": [
+                "25",
+                "49"
+              ]
+            },
+            {
+              "name": "Paid",
+              "type": "boolean",
+              "role": "value",
+              "formula": null,
+              "samples": [
+                "1",
+                "0"
+              ]
+            }
+          ],
+          "rows": 2,
+          "truncated": true
+        },
+        {
+          "alias": "t_ledger_2",
+          "source": "ledger",
+          "title": "Ledger 2026.xlsx",
+          "sheet": "Notes",
+          "preamble": [],
+          "columns": [
+            {
+              "name": "Name",
+              "type": "text",
+              "role": "value",
+              "formula": null,
+              "samples": [
+                "a",
+                "d"
+              ]
+            },
+            {
+              "name": "name (2)",
+              "type": "text",
+              "role": "value",
+              "formula": null,
+              "samples": [
+                "b",
+                "e"
+              ]
+            },
+            {
+              "name": "Say \"hi\"",
+              "type": "mixed",
+              "role": "value",
+              "formula": null,
+              "samples": [
+                "c",
+                "3"
+              ]
+            }
+          ],
+          "rows": 2,
+          "truncated": false
+        }
+      ],
+      {
+        "columns": [
+          "n"
+        ],
+        "rows": [
+          [
+            2
+          ]
+        ],
+        "truncated": false
+      },
+      "t_ledger_1: sheet \"Sales\" of \"Ledger 2026.xlsx\", 2 rows (the first 2; the sheet has more)\n- \"Region\" text: North | South\n- \"Month\" date: 2026-01-31\n- \"Units\" number, formula =SUM(C2:C5) in some rows: 10 | 4\n- \"Price\" number: 2.5 | 12.25\n- \"Revenue\" number, formula =C2*D2: 25 | 49\n- \"Paid\" boolean: 1 | 0\n\nt_ledger_2: sheet \"Notes\" of \"Ledger 2026.xlsx\", 2 rows\n- \"Name\" text: a | d\n- \"name (2)\" text: b | e\n- \"Say \"\"hi\"\"\" mixed: c | 3"
+    ]
+  }
+}

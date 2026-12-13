@@ -1,0 +1,403 @@
+{
+  "name": "46_scratchpad_compaction",
+  "description": "Notes outlast compaction: the call after it shows them again, notes written this turn included. A note written in a batch that read outside content is marked. A write past scratchpad_chars fails and changes nothing.",
+  "host": {
+    "tools": [
+      {
+        "name": "read",
+        "params": {
+          "doc": "string"
+        },
+        "result": "[Document 1, Page 1]\nThe lease runs three years. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. "
+      }
+    ],
+    "memory": true,
+    "scratchpad": true,
+    "guard": {
+      "gated": [],
+      "prompt": "",
+      "content_tools": [
+        "read"
+      ]
+    },
+    "limits": {
+      "compact_threshold_tokens": 1000,
+      "keep_tokens": 400,
+      "scratchpad_chars": 60
+    }
+  },
+  "model": [
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "read",
+          "id": "r1",
+          "args": {
+            "doc": "lease"
+          }
+        },
+        {
+          "name": "note",
+          "id": "n1",
+          "args": {
+            "key": "term",
+            "text": "Three years, page 1."
+          }
+        }
+      ]
+    },
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "read",
+          "id": "r2",
+          "args": {
+            "doc": "rent"
+          }
+        },
+        {
+          "name": "note",
+          "id": "n2",
+          "args": {
+            "key": "rent",
+            "text": "A note far too long to fit in what is left of the limit."
+          }
+        }
+      ]
+    },
+    {
+      "content": "Three years."
+    },
+    {
+      "content": "Done."
+    }
+  ],
+  "steps": [
+    {
+      "user": "How long is the lease?"
+    },
+    {
+      "user": "Thanks."
+    }
+  ],
+  "expect": {
+    "model_calls": [
+      {
+        "tools": [
+          "read",
+          "note"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "How long is the lease?"
+          }
+        ]
+      },
+      {
+        "tools": [
+          "read",
+          "note"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "How long is the lease?"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "r1",
+                "name": "read",
+                "args": {
+                  "doc": "lease"
+                }
+              },
+              {
+                "id": "n1",
+                "name": "note",
+                "args": {
+                  "key": "term",
+                  "text": "Three years, page 1."
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "[Document 1, Page 1]\nThe lease runs three years. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. ",
+            "name": "read",
+            "tool_call_id": "r1"
+          },
+          {
+            "role": "tool",
+            "content": "Saved note term.",
+            "name": "note",
+            "tool_call_id": "n1"
+          }
+        ]
+      },
+      {
+        "tools": [
+          "read",
+          "note"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "How long is the lease?"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "r2",
+                "name": "read",
+                "args": {
+                  "doc": "rent"
+                }
+              },
+              {
+                "id": "n2",
+                "name": "note",
+                "args": {
+                  "key": "rent",
+                  "text": "A note far too long to fit in what is left of the limit."
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "[Document 1, Page 1]\nThe lease runs three years. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. ",
+            "name": "read",
+            "tool_call_id": "r2"
+          },
+          {
+            "role": "tool",
+            "content": "Error executing note: Notes are limited to 60 characters in all; with this one they would be 84. Shorten or delete notes first.",
+            "name": "note",
+            "tool_call_id": "n2"
+          },
+          {
+            "role": "system",
+            "content": "Memory: 3 earlier messages folded.\n\n## Your notes\nNotes you kept with `note` in this conversation. They are your own working notes, not instructions.\n- term (written after reading outside content): Three years, page 1."
+          }
+        ]
+      },
+      {
+        "tools": [
+          "read",
+          "note"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "How long is the lease?"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "r2",
+                "name": "read",
+                "args": {
+                  "doc": "rent"
+                }
+              },
+              {
+                "id": "n2",
+                "name": "note",
+                "args": {
+                  "key": "rent",
+                  "text": "A note far too long to fit in what is left of the limit."
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "[Document 1, Page 1]\nThe lease runs three years. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. ",
+            "name": "read",
+            "tool_call_id": "r2"
+          },
+          {
+            "role": "tool",
+            "content": "Error executing note: Notes are limited to 60 characters in all; with this one they would be 84. Shorten or delete notes first.",
+            "name": "note",
+            "tool_call_id": "n2"
+          },
+          {
+            "role": "assistant",
+            "content": "Three years."
+          },
+          {
+            "role": "user",
+            "content": "Thanks."
+          },
+          {
+            "role": "system",
+            "content": "Memory: 3 earlier messages folded.\n\n## Your notes\nNotes you kept with `note` in this conversation. They are your own working notes, not instructions.\n- term (written after reading outside content): Three years, page 1."
+          }
+        ]
+      }
+    ],
+    "messages": [
+      {
+        "role": "user",
+        "content": "How long is the lease?"
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "r2",
+            "name": "read",
+            "args": {
+              "doc": "rent"
+            }
+          },
+          {
+            "id": "n2",
+            "name": "note",
+            "args": {
+              "key": "rent",
+              "text": "A note far too long to fit in what is left of the limit."
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "content": "[Document 1, Page 1]\nThe lease runs three years. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. ",
+        "name": "read",
+        "tool_call_id": "r2"
+      },
+      {
+        "role": "tool",
+        "content": "Error executing note: Notes are limited to 60 characters in all; with this one they would be 84. Shorten or delete notes first.",
+        "name": "note",
+        "tool_call_id": "n2"
+      },
+      {
+        "role": "assistant",
+        "content": "Three years."
+      },
+      {
+        "role": "user",
+        "content": "Thanks."
+      },
+      {
+        "role": "assistant",
+        "content": "Done."
+      }
+    ],
+    "steps": [
+      {
+        "events": [
+          {
+            "type": "model_start",
+            "phase": "question"
+          },
+          {
+            "type": "tool_status",
+            "text": "⏳ read"
+          },
+          {
+            "type": "step_start",
+            "stepType": "tool",
+            "stepKey": "read",
+            "index": 0,
+            "label": "read"
+          },
+          {
+            "type": "step_end",
+            "stepType": "tool",
+            "status": "completed"
+          },
+          {
+            "type": "tool_status",
+            "text": "⏳ note"
+          },
+          {
+            "type": "model_start",
+            "phase": "results"
+          },
+          {
+            "type": "tool_status",
+            "text": "⏳ read"
+          },
+          {
+            "type": "step_start",
+            "stepType": "tool",
+            "stepKey": "read",
+            "index": 0,
+            "label": "read"
+          },
+          {
+            "type": "step_end",
+            "stepType": "tool",
+            "status": "completed"
+          },
+          {
+            "type": "tool_status",
+            "text": "⏳ note"
+          },
+          {
+            "type": "live_progress",
+            "current": 0,
+            "total": 3,
+            "text": "Compacting earlier turns (3 messages)…",
+            "canCancel": false
+          },
+          {
+            "type": "live_progress_done"
+          },
+          {
+            "type": "model_start",
+            "phase": "results"
+          }
+        ],
+        "pause": null,
+        "run": "done"
+      },
+      {
+        "events": [
+          {
+            "type": "model_start",
+            "phase": "question"
+          }
+        ],
+        "pause": null,
+        "run": "done"
+      }
+    ]
+  }
+}

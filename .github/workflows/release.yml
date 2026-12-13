@@ -1,0 +1,77 @@
+# Push a vX.Y.Z tag (matching python/pyproject.toml and typescript/package.json) to release both
+# packages. Trusted publishing: no tokens are stored here. Configure the publishers first:
+# - PyPI: this repository, workflow `release.yml`, environment `pypi`.
+# - npm: this repository, workflow `release.yml`, environment `npm`, with "Allow npm publish".
+# Required reviewers on both environments gate every release.
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: versions match the tag
+        run: |
+          py="v$(grep -m1 '^version' python/pyproject.toml | cut -d'"' -f2)"
+          js="v$(node -p 'require("./typescript/package.json").version')"
+          test "$py" = "$GITHUB_REF_NAME" && test "$js" = "$GITHUB_REF_NAME"
+
+  python-build:
+    needs: check
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: python
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+      - run: uv sync --locked
+      - run: uv run pytest -q
+      - run: uv run python -m kare.conformance
+      - run: uv build
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: python-dist
+          path: python/dist/
+
+  python-publish:
+    needs: python-build
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: python-dist
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
+
+  npm-publish:
+    needs: [check, python-build]
+    runs-on: ubuntu-latest
+    environment: npm
+    permissions:
+      contents: read
+      id-token: write
+    defaults:
+      run:
+        working-directory: typescript
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm run typecheck && npm run lint && npm test && npm run build
+      - run: npm run conformance
+      # Trusted publishing needs npm >= 11.5.1.
+      - run: npm install -g npm@11.21.0
+      - run: npm publish --provenance --access public

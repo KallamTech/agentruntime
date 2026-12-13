@@ -1,0 +1,145 @@
+{
+  "name": "86_attachments_inlined",
+  "description": "Attachments go into the model's view of the user message each was sent with (the first user message when that one is gone): texts as escaped attachment blocks, images and scanned pages as data-URL parts before the message's own text; unknown kinds are skipped.",
+  "helper": "attachments",
+  "args": {
+    "vision": true,
+    "messages": [
+      {
+        "role": "user",
+        "content": "Summarize this.",
+        "meta": {
+          "message_id": "m1"
+        }
+      },
+      {
+        "role": "assistant",
+        "content": "Done."
+      },
+      {
+        "role": "user",
+        "content": [
+          {
+            "type": "text",
+            "text": "And this image?"
+          }
+        ],
+        "meta": {
+          "message_id": "m2"
+        }
+      }
+    ],
+    "attachments": [
+      {
+        "id": "a1",
+        "kind": "pdf",
+        "filename": "lease \"2023\" <final>.pdf",
+        "message_id": "m1"
+      },
+      {
+        "id": "a2",
+        "kind": "IMAGE",
+        "filename": "photo.png",
+        "message_id": "m2"
+      },
+      {
+        "id": "a3",
+        "kind": "pdf",
+        "filename": "scan.pdf",
+        "message_id": "gone"
+      },
+      {
+        "id": "a4",
+        "kind": "zip",
+        "filename": "x.zip",
+        "message_id": "m1"
+      },
+      {
+        "id": "a5",
+        "kind": "text",
+        "filename": "empty.txt",
+        "message_id": "m1"
+      }
+    ],
+    "payloads": {
+      "a1": {
+        "kind": "pdf",
+        "parsed_text": "  Lease text  "
+      },
+      "a2": {
+        "kind": "image",
+        "b64": "AA==",
+        "media_type": "image/png"
+      },
+      "a3": {
+        "kind": "pdf_scanned",
+        "images": [
+          {
+            "b64": "BB==",
+            "media_type": "image/png"
+          }
+        ],
+        "total_pages": 3
+      },
+      "a5": {
+        "kind": "text",
+        "parsed_text": "   "
+      }
+    }
+  },
+  "expect": {
+    "other_model_calls": {},
+    "output": [
+      {
+        "role": "user",
+        "content": [
+          {
+            "type": "text",
+            "text": "<attachment id=\"a1\" kind=\"pdf\" filename=\"lease &quot;2023&quot; &lt;final&gt;.pdf\">\nLease text\n</attachment>\n<attachment id=\"a3\" kind=\"pdf_scanned\" filename=\"scan.pdf\" note=\"scanned PDF, 1 of 3 pages rendered as images\" />\n<attachment id=\"a5\" kind=\"text\" filename=\"empty.txt\" unavailable=\"true\" reason=\"no extractable text\" />"
+          },
+          {
+            "type": "image_url",
+            "image_url": {
+              "url": "data:image/png;base64,BB==",
+              "detail": "auto"
+            }
+          },
+          {
+            "type": "text",
+            "text": "Summarize this."
+          }
+        ],
+        "meta": {
+          "message_id": "m1"
+        }
+      },
+      {
+        "role": "assistant",
+        "content": "Done."
+      },
+      {
+        "role": "user",
+        "content": [
+          {
+            "type": "text",
+            "text": "<attachment id=\"a2\" kind=\"image\" filename=\"photo.png\" />"
+          },
+          {
+            "type": "image_url",
+            "image_url": {
+              "url": "data:image/png;base64,AA==",
+              "detail": "auto"
+            }
+          },
+          {
+            "type": "text",
+            "text": "And this image?"
+          }
+        ],
+        "meta": {
+          "message_id": "m2"
+        }
+      }
+    ]
+  }
+}

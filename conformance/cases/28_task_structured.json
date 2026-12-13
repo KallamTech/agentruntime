@@ -1,0 +1,105 @@
+{
+  "name": "28_task_structured",
+  "description": "A task with an output schema ends on submit_result; its arguments are the output.",
+  "task": {
+    "instructions": "Extract the dates.",
+    "output": {
+      "start": "string",
+      "end": "string"
+    }
+  },
+  "model": [
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "submit_result",
+          "id": "s1",
+          "args": {
+            "start": "2024-04-01",
+            "end": "2027-03-31"
+          }
+        }
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "ask": "Lease from 1 April 2024 to 31 March 2027."
+    }
+  ],
+  "expect": {
+    "model_calls": [
+      {
+        "tools": [
+          "submit_result"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "Extract the dates.\n\nWhen you have the result, call `submit_result` with it. That call ends the task; write nothing after it."
+          },
+          {
+            "role": "user",
+            "content": "Lease from 1 April 2024 to 31 March 2027."
+          }
+        ]
+      }
+    ],
+    "messages": [
+      {
+        "role": "user",
+        "content": "Lease from 1 April 2024 to 31 March 2027."
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "s1",
+            "name": "submit_result",
+            "args": {
+              "start": "2024-04-01",
+              "end": "2027-03-31"
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "content": "Submitted.",
+        "name": "submit_result",
+        "tool_call_id": "s1"
+      }
+    ],
+    "steps": [
+      {
+        "events": [
+          {
+            "type": "model_start",
+            "phase": "question"
+          },
+          {
+            "type": "tool_status",
+            "text": "⏳ submit_result"
+          },
+          {
+            "model": "scripted",
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cached_tokens": 0,
+            "reasoning_tokens": 0,
+            "type": "usage",
+            "task": "task"
+          }
+        ],
+        "text": "",
+        "output": {
+          "start": "2024-04-01",
+          "end": "2027-03-31"
+        }
+      }
+    ]
+  }
+}

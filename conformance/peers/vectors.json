@@ -1,0 +1,451 @@
+{
+  "about": "Shared test vectors for KARE peers (PEERS.md §3.1, §3.2, §5.2, §8.1). Byte strings are b64 (base64url, no padding).",
+  "kdf_rk": [
+    {
+      "rk": "o499TU1CI5VOGKy546lA29T-gsuRojhiVbUxOD0IT0U",
+      "dh_out": "bWvDd4Nw6JabxSG3DEnV96UNkt6FgNA3NSrH6sF19hs",
+      "next_rk": "4k3Rxj-jSqBkWK0Z8CSK3W7E-PMNGRedns_z1nPVajk",
+      "ck": "uTcFF5zZFkVqlYHvU7G2RV5gQBnHCTpINbe6wo07f3k",
+      "nhk": "K3YREDP7Xc0x20iWKAI6j7dYiFXFlUu1fpczsH88V_o"
+    },
+    {
+      "rk": "urogPCS9qa9mmpsvVxhAdMVCSt7olNfJm8_5dPLow9o",
+      "dh_out": "pcuKzIQciRhiUpyq6hqJqOqGGQ0Xi0ABq6MIkPI7Hv0",
+      "next_rk": "zQ7n0iV0dEZ5RhzBR17Ta3tI7Mux-MEfHPxIRpQ-GxE",
+      "ck": "50-TIFzsLVs7ImTI4K4n48EyajNBD0zkKTOrXVFdEVo",
+      "nhk": "MCfAVgORfrobSe7zhiGBDQbK-bB_vpuM0NVVZv4AlKU"
+    }
+  ],
+  "kdf_ck": [
+    {
+      "ck": "StCUH17O5gBL-OBxvfSrtre0TlQDAUpazb19Lzu6NZI",
+      "next_ck": "90WN5kmaSOWsylVqxyrFMKFw2Rup_m1bfBLbEtxxl7U",
+      "mk": "QLx5f4M7EjztReF3R-4t-6fKAM8L17aggG-eQ68wZUQ",
+      "key": "S1zPIQguzjiVdp2rUcLu0jQQpGmPvdJOTgWoGCTNCbE"
+    },
+    {
+      "ck": "WEgz51hemSm6sJXrH7AcG2Y43wJtKMVj4VdAHWkZou8",
+      "next_ck": "e3G7IXtFae2ta9xk9rzL6ZUfUYV-iXVWIs5gaUMgeyg",
+      "mk": "WlMdJBfR5dvbBmxHc5C4MSZCndwXz_J8g76B9yxMsGo",
+      "key": "jMuwdr740dZ5B8ug7zryCCRhEwXy5x79dwZWeAmlHs0"
+    }
+  ],
+  "header": {
+    "dh": "PLSLLBzZ1btiROuD9TFlcMD_2JKwnu57TY9JEnqPs0o",
+    "pn": 7,
+    "n": 70000,
+    "bytes": "PLSLLBzZ1btiROuD9TFlcMD_2JKwnu57TY9JEnqPs0oAAAAHAAERcA",
+    "hk": "eAMoWLUgAu5d6GeZ9XabzLaZvWaNfeVmBz_qOzCMgvY",
+    "nonce": "dEZ4PCB4GciPQ1il",
+    "encrypted": "dEZ4PCB4GciPQ1il8qbkmZqZnqAdxLXAGY-PWa38HoI8eMC-OtIS3Ibc1zs-LWFeSk2lmszeQMSb5b2RginSU2cxjhQ"
+  },
+  "session": {
+    "about": "A invited B. The root secrets come from HKDF over X25519(ra, rb), salt nonce_a || nonce_b, info SHA-256(transcript). Replay the events in order: a send must give exactly this header, nonce and ct; a receive must give the text back. Message 7 is never delivered. A receive with heal: true came as a kare/Ratchet: its DH step is not counted in steps. generate() returns a_generated / b_generated in order (B takes its first at the start); random(12) returns 'nonces' in order across both sides; the clock is 'clock'.",
+    "id_a": "73ace634dfa3ea869aa90281eb9181af7e4396cfdf7884fc35208ee98573f448",
+    "key_a": "j5Gd2jKqqyluulDs3NxmK1iCcwhI1t5ogaIzSa61-9A",
+    "id_b": "0facb8bd3c104123891b7c7a60c1e5a3dec123cb88b332454f6eeaa87eee0631",
+    "key_b": "RnnmXgiH3H0DF3DPQ_0uGxIQZyZB3Nw1DE2r0He53Qg",
+    "a_ratchet": "S6bYAz_tD5RunPOI8MxqyJoH4DP_252_pok_eoSvLJo",
+    "b_ratchet": "61Bf7Xjoklcdpoj6e_t2w1jh2e53vwaf56QCr2sqftI",
+    "nonce_a": "4PXVKHVvxP8Ik1QnrWXfduTruazR8wVwSPwkQcdqIpY",
+    "nonce_b": "93vFu-tYKolkN1EuWVmeyF3fXIwZAqo64Q36C7LW1Uw",
+    "transcript": "{\"a\":\"73ace634dfa3ea869aa90281eb9181af7e4396cfdf7884fc35208ee98573f448\",\"b\":\"0facb8bd3c104123891b7c7a60c1e5a3dec123cb88b332454f6eeaa87eee0631\",\"ka\":\"j5Gd2jKqqyluulDs3NxmK1iCcwhI1t5ogaIzSa61-9A\",\"kb\":\"RnnmXgiH3H0DF3DPQ_0uGxIQZyZB3Nw1DE2r0He53Qg\",\"na\":\"4PXVKHVvxP8Ik1QnrWXfduTruazR8wVwSPwkQcdqIpY\",\"nb\":\"93vFu-tYKolkN1EuWVmeyF3fXIwZAqo64Q36C7LW1Uw\",\"ra\":\"cR2q-OnBzrF5i2GCoalyvL7MPDTAeDgQpjhJ8dvwTgI\",\"rb\":\"TlIEFIRZfTPwpakB19J_gyJmWiKgAQ7z3D8ZC-lS6z0\",\"v\":\"kare-ratchet-v1\"}",
+    "root": "L6YiCMs3KztmR3vv1OG2w0JoS0B4kTF_C8Vta75CsDU",
+    "hka": "EGBf0rZI0pW_FKGMs7On17upXAdgzALIseXATDL0_Uo",
+    "nhkb": "UjgcS6IV9b7ylrBA0Gw6cWsM06Sf7Kj9TpNXPaWp7R4",
+    "a_generated": [
+      "6NSUWriO9BKv9zFokb79YPh9RxAoNHURlDrEf2yzaUY",
+      "Pbb7HvXFZ8Iv979M6v9pHoQfE60uRqRM62riBhf1JKo",
+      "x1QrCvRrFrOwEswt4xp3A5NHXdjQqEz0m9fjTBFswQo",
+      "4ddmqJOBucti0LFqpq9bEP2ma9Kto2P6bzmMvJGB5dA",
+      "hQ54hhw2MHNRnBrsl64Bhv3PkZkab7X47aJWVylDCew",
+      "D541nuk22neQ_hMzBjdXkuD-pX66-LM0jvErnfHKOBs"
+    ],
+    "b_generated": [
+      "nqKSLpXK-N_vbORnMIgjRQoOqb0MrONsU7JJus72DLc",
+      "z63R-6zi4DSscjZ8M52s80Wz9o1LIytpQg1fZRapmlk",
+      "wetT2m5bt-vECZAY7hnFkuJ0o2AudPz8f32EZq69Res",
+      "oCbvHdJvTMD88QyWyhHRJfHICOeRJfLS9sOaUGgDkmo",
+      "FG-NFApIuH9uNeKZRtC68FbhQj5iv44bJ9xtusa1qjg",
+      "WAsMVXrSJ6_THw7wqidmLiChknWETgVNXxxhsEyJ8o4"
+    ],
+    "nonces": [
+      "qPUTLMZNW0hOArvZ",
+      "nj8VYyTULw6ktvT8",
+      "dHTB5-2SmvWA_mbk",
+      "87qeQI4G_PwjQOCG",
+      "eZ8qP2BNgJFvV0D9",
+      "tintZsf0VUr5YqJ6",
+      "KsRUrBr0BKoxAwbg",
+      "bWAFZD0nkkcP2GOd",
+      "tKBRy-TWcsnED5ds",
+      "HvTBZBhImdhet5wr",
+      "V_AL-tERH3TKWTkD",
+      "dNRRAEyucjMAiwuE",
+      "I3eo2LHY6rYVklxx",
+      "KodbORMRHp6XGI4X",
+      "BlnuU611h2_EPBRZ",
+      "T19eVqEcqg-WiGgK",
+      "870rzrYBs9qNDfOT",
+      "NQ-Jm7BmJ7FGPyby",
+      "BaZJM9SOrtqe7ArP",
+      "e3BTRxuqoT8SFRmd",
+      "zNrQfaBygcWyGYx2",
+      "sfkfOrudYHngAL-j",
+      "xG1YPksTszcJ7ncN",
+      "lAkjFCQLKzo6LtYc",
+      "8YYSiJYSYrNtwvkX",
+      "xYaaFC-NeedGHY2R",
+      "elo4vbcsrU3qFTkW",
+      "zk3SYow0CKLqQqip",
+      "rHpfMsX796Gm2OxG",
+      "Wv0KJl586AmAq_E-",
+      "oWZ4qLdmf9U26YBl",
+      "kz_NrWMQbwdlG4uZ",
+      "_VL7ajVCwuoljb7r",
+      "LYDsIIIpZmLDF8Bg",
+      "abolMQ2D0xzi8P0k",
+      "gwGcEBF3Zu59URcw",
+      "Nx9OLAtM5CR_wMT8",
+      "J01mY3k0_jDGh3wo",
+      "rPLQGyVkVFZeRsl6",
+      "atvV-mjtmDo2SpaN",
+      "9FxgEoZSMgru1wX9",
+      "7CInJQ-jZkFE790I",
+      "iw46h8DZuCz6ufFb",
+      "1DdG5c_E5V1FYYXz",
+      "GANikcKnDWeAZKZe",
+      "XlXuQJjdjiXmG5Vf",
+      "sBKZT7dmIz1ouN4z",
+      "Jo_2O3ZuETknvdfN",
+      "rmbQCGzJgjXId-3-",
+      "PYXhutXeZaMg46P_",
+      "JBWC7_GwPiDJJk4c",
+      "wWT5q1wOtUc6_WpA",
+      "kwMkQUS1TVbV0hoq",
+      "ajAsh3NTXhEkzvA4",
+      "Pdr9sUYuxF_69LET",
+      "piLQz3zFnU-uXYkN",
+      "W7SS0FAUU5O7V9qK",
+      "QX1LJR2U--_nVLvp",
+      "GhhTNPI8pYHFm3zF",
+      "5BXE-kT-yn0PWxwm",
+      "p7aRdaahHQvXlMfm",
+      "nrSxxBAT2tncjZdl",
+      "XSI9BllXKqt_Cs--",
+      "Njn5JWlkUQNdLS02"
+    ],
+    "clock": 1793000000,
+    "events": [
+      {
+        "op": "send",
+        "from": "A",
+        "text": "a0",
+        "header": "qPUTLMZNW0hOArvZIX-Msnp9h9GfQsom0xK605YKRCiBom0P72_7agk1Cpltn9PPRJHSyi7Sw2dSuPItbWfgpLTOI9U",
+        "nonce": "nj8VYyTULw6ktvT8",
+        "ct": "_FA1p4NnFi-qVvBe_l0wdO6v"
+      },
+      {
+        "op": "send",
+        "from": "A",
+        "text": "a1",
+        "header": "dHTB5-2SmvWA_mbk-TnULcPBej4jHfHhodZfmgA1du-mIYC3fdDgRCN2gFI5XfQ1_4CofU7CS31hjI10_4IsprcxJuQ",
+        "nonce": "87qeQI4G_PwjQOCG",
+        "ct": "mgz85KXJXCIDIQ90PzboU2d8"
+      },
+      {
+        "op": "send",
+        "from": "A",
+        "text": "{\"at\":1793000000,\"body\":{\"method\":\"SendMessage\",\"params\":{\"text\":\"Où est le bail ☕?\"}},\"from\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"id\":\"m-1\",\"to\":\"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\"}",
+        "header": "eZ8qP2BNgJFvV0D9HkPj3FpaLT_iGe-2eCmQAsGw56bQUszpufI4Ly77k6ULqzye4nXmL7lSUqYfPbR1jSMMd4_whXY",
+        "nonce": "tintZsf0VUr5YqJ6",
+        "ct": "OCFb3h8QmGPSUgJDS0ZwvNHyeZBUaK3lrArRXnwDvajlWjmyovPJyWcOwjEhvS2Wjhu8iTPqWxhVNEpuozXl6hLA24QaM2aahAMkIkIpgWm-xnKbLIkmybUdq8BhlDbaw-pj4om1B3ze-UNpNKg7YDQzjNGHzV5Y_9QP2fLOB9dAK14IuO5JhxIb2iH4ZMhnfAQ76xTQ8fD-D6HtYKYtIxDArL12UKDrac961UAkPJWVQKMnzKL3tKmn54iMqaCN-AD3SG-pplSafTe-1pRdGkP7ZKfcn0sJF_7ZJF9-bHEpS4O0uNLZ82b6leG7LxIWMO4BBl9QkU_YHrIzuouOq0_LINUaBUk"
+      },
+      {
+        "op": "receive",
+        "to": "B",
+        "message": 2
+      },
+      {
+        "op": "receive",
+        "to": "B",
+        "message": 0
+      },
+      {
+        "op": "send",
+        "from": "B",
+        "text": "b0",
+        "header": "KsRUrBr0BKoxAwbgs_WXVDoj7Hj_w9FR3clRSlJLXQZmpr8nQEiQT3BT6T1U4VWzYmt_a-Y5OrDIbp0OjDeAzFNMAOU",
+        "nonce": "bWAFZD0nkkcP2GOd",
+        "ct": "CXkPvMoAdeBOiwt6bN-mZUAh"
+      },
+      {
+        "op": "send",
+        "from": "B",
+        "text": "b1 — ☕",
+        "header": "tKBRy-TWcsnED5dsi5VO7ySGDw7BZwCZ7W_Wn2CT5YGBY5vpX8GZ7zBx7zeIStXlK5UOMSBKiIFzOBM_aaKAmGNEGDw",
+        "nonce": "HvTBZBhImdhet5wr",
+        "ct": "5ozMFmLra8yZoZwIHxW-ufLpJqf5U3vzT00"
+      },
+      {
+        "op": "receive",
+        "to": "A",
+        "message": 4
+      },
+      {
+        "op": "send",
+        "from": "A",
+        "text": "a3",
+        "header": "V_AL-tERH3TKWTkDSajUAdC5ZpDDdBuVtfkD5QYVbeqEN711w06eVYZqG4QIrdFT2VvEOHNb1i_QYRpTed39kIzRN0M",
+        "nonce": "dNRRAEyucjMAiwuE",
+        "ct": "vvxuNWvTXXXjazDap1OlxuRt"
+      },
+      {
+        "op": "receive",
+        "to": "B",
+        "message": 5
+      },
+      {
+        "op": "receive",
+        "to": "A",
+        "message": 3
+      },
+      {
+        "op": "receive",
+        "to": "B",
+        "message": 1
+      },
+      {
+        "op": "send",
+        "from": "B",
+        "text": "b2",
+        "header": "I3eo2LHY6rYVklxxhKmTzrJSe5siRXf2YhNNibW-9Awo1zsfu5N5Yg2Br4B53c79aTAMJp_cqfi3IuTjvL2Sws-ifGg",
+        "nonce": "KodbORMRHp6XGI4X",
+        "ct": "DNtCZVGsRSpAh_Q3rUxfkj5I"
+      },
+      {
+        "op": "receive",
+        "to": "A",
+        "message": 6
+      },
+      {
+        "op": "send",
+        "from": "A",
+        "text": "a4 (dropped)",
+        "header": "BlnuU611h2_EPBRZpBmGeiQEhc3XmcvpL-JJusHT5i6llPm3i_hV37MwyGaS5O3z2tQ4jX_8sYeLO6NNvurFNhCiktk",
+        "nonce": "T19eVqEcqg-WiGgK",
+        "ct": "DJZjZar0E-NXszsmcwvm692wK972EAEpYm_6VA"
+      },
+      {
+        "op": "send",
+        "from": "A",
+        "text": "a5",
+        "header": "870rzrYBs9qNDfOTG8mAZCEhuT45X6eLxBjozqVIYZW0aEQhDIBpE9QAwV3YwPRgUU_DGkJLiSRpB-nRwZkKBP9YmJ8",
+        "nonce": "NQ-Jm7BmJ7FGPyby",
+        "ct": "C3znhF7Gl3VnWH_IaiQvUUeA"
+      },
+      {
+        "op": "receive",
+        "to": "B",
+        "message": 8
+      },
+      {
+        "op": "send",
+        "from": "B",
+        "text": "heal",
+        "header": "BaZJM9SOrtqe7ArPeZ53_1ljxzrGjerBEgrmTAV-yiSG4lXkeE2tepHqsIXkCOirAtC3n-cciQdREuMJIkYM3K5p_3A",
+        "nonce": "e3BTRxuqoT8SFRmd",
+        "ct": "jVet1L0mcwOORYsE34LaJyZ4gNE"
+      },
+      {
+        "op": "receive",
+        "to": "A",
+        "message": 9,
+        "heal": true
+      }
+    ],
+    "a_skipped": 0,
+    "b_skipped": 1,
+    "a_steps": 2,
+    "b_steps": 3
+  },
+  "safety_numbers": [
+    {
+      "key_a": "bKd1fRpOasLmEktSOORr6CDR4czGFdhM2ZeDtSlLjSQ",
+      "key_b": "Rqnep8z07lL8eOWiIhB2PGLj_GEcZTj2S94yYhhH4NQ",
+      "safety_number": "16025 98218 50116 72327 15801 88167 60339 98594 69325 19442 83284 98487"
+    },
+    {
+      "key_a": "Uv5Cxu72JmcZ9yL6LdHThiluh6y8PFpMlplU8O5WITk",
+      "key_b": "hDQC7gkdcrQtPCQVPwqaoEXe2p09FAgjoZVRuRJYqUg",
+      "safety_number": "08135 47330 14517 62925 81347 66223 10620 18892 25773 87884 58095 73004"
+    }
+  ],
+  "store": {
+    "about": "8-byte big-endian generation, nonce, ChaCha20-Poly1305 with associated data '<name>\\n<generation>'.",
+    "key": "6kob5IVc9NaB-tCgLuFt-nKbCkewjDxR8OrgqsfIsfw",
+    "name": "peers.json",
+    "generation": 7,
+    "json": {
+      "x": [
+        "é",
+        1
+      ]
+    },
+    "file": "AAAAAAAAAAcQY5PW9UjRtGCTU-PN80j_9Tlci0oAlOdRKz1-dwp3UOsnMyaGleYJCivgq9Hk_pfB1BgXV8I"
+  },
+  "presence": [
+    {
+      "params": {
+        "status": "working",
+        "team": "Accounts"
+      },
+      "read": {
+        "status": "working",
+        "team": "Accounts"
+      }
+    },
+    {
+      "params": {
+        "status": "idle"
+      },
+      "read": {
+        "status": "idle",
+        "team": null
+      }
+    },
+    {
+      "params": {
+        "status": "waiting",
+        "team": "  "
+      },
+      "read": {
+        "status": "waiting",
+        "team": null
+      }
+    },
+    {
+      "params": {
+        "status": "off",
+        "team": "Line one\nline two‮xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "extra": 1
+      },
+      "read": {
+        "status": "off",
+        "team": "Line one line twoxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      }
+    },
+    {
+      "params": {
+        "status": "hidden"
+      },
+      "read": null
+    },
+    {
+      "params": {
+        "status": "busy"
+      },
+      "error": -32602
+    },
+    {
+      "params": {},
+      "error": -32602
+    },
+    {
+      "params": {
+        "status": "idle",
+        "team": 5
+      },
+      "error": -32602
+    }
+  ],
+  "screens": {
+    "secret": "ERERERERERERERERERERERERERERERERERERERERERE",
+    "device": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+    "screen": "5555555555555555555555555555555555555555555555555555555555555555",
+    "screen_eph": "IiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiI",
+    "device_eph": "MzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzM",
+    "shared": "REREREREREREREREREREREREREREREREREREREREREQ",
+    "proof": "c3_AJ6S9PPC_WXkbNvEcc1ZoBBX7ehN6rAttaJ3teAA",
+    "device_text": "kare-screen-v1\ndddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd\n5555555555555555555555555555555555555555555555555555555555555555\nIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiI\nMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzM",
+    "screen_text": "kare-screen-auth-v1\ndddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd\n5555555555555555555555555555555555555555555555555555555555555555\nIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiI\nMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzM",
+    "to_device": "Y7EbTAUErBSCqnzS3cXd2Ycs8VI4c23haXg8iqgPNCk",
+    "to_screen": "1m28vBW_Qi1QskEzg5q6z5ymuzq1bHNAAdN8aB2AHrU",
+    "sealed_first": "sw5umgoVOHhwOMUCvZI_PYd4a-ivw90ZsYHq_qBApMhyyA",
+    "sealed_second": "OlEplu3Ppf3h042BQGZHpDfiagVE6MMvH-rmNCbKa7vUyg"
+  },
+  "contacts": {
+    "about": "Addresses, requests and accepts (PEERS.md §5.2). Identities are Ed25519 seeds (ed25519, as identity.json keeps them). The address is made from the inviting device A, its contact key (private) and request token, the relay and at; reading it with that relay gives its fields back. A request (signed by B) sealed with the ephemeral key e (private) and nonce n to the contact key's public half gives exactly `sealed`, which opens with the contact key; an accept (signed by A) likewise to rB.",
+    "a": {
+      "name": "Ada's floor ☕",
+      "ed25519": "u4ZN9FVJSCa9W1X98IyAgK-1cdcgmdqCegukqZAUm8Q",
+      "id": "31268f990756ebd7c34267d03480fd23702adb80d13178863836f9d949abf3bb"
+    },
+    "b": {
+      "name": "Bea — Accounts",
+      "ed25519": "0nJzoNe5Sgwm89Eo1tdWv6dIiQLs-6n9rzKXXudWP98",
+      "id": "2f44f13447d471a89d9ac72b97d662ce0916edc3b8c08a424c28522cf766469d"
+    },
+    "address": {
+      "contact": "-iy9KKtxTBXMgqUKXvufNdhATT9G5kJf6A72M6EizUs",
+      "x": "3bnJg3_Ehv7hTJ9j0Z5Q5UYBjDHFBc2YIQr-51BDqmw",
+      "token": "XFue_75hatqt6kTF5KqDJCKxQkznNvtDZSTNwCx1TKA",
+      "relay": "wss://relay.example/peer-relay",
+      "at": 1767225600,
+      "address": "KARE2.eyJhdCI6MTc2NzIyNTYwMCwiaWQiOiIzMTI2OGY5OTA3NTZlYmQ3YzM0MjY3ZDAzNDgwZmQyMzcwMmFkYjgwZDEzMTc4ODYzODM2ZjlkOTQ5YWJmM2JiIiwiayI6ImVaX0FUZ2ZoSThGMEVjSVJHLXNSVkI1T0lMS1E4WE1JVkk4RzhNbHZjc00iLCJuIjoiQWRhJ3MgZmxvb3Ig4piVIiwiciI6IndzczovL3JlbGF5LmV4YW1wbGUvcGVlci1yZWxheSIsInNpZyI6IkNYLWl1UTRDNTVRcHhPTkM2enJ5M2Q0M3l4N0htWUV3Y1FmaWZQTl94X0xtVDBXV3lRbC0zVFE1QjJGa2tjNkRWZVVEckRJSWhXT0NsVmRoVzJxNUJBIiwidCI6IlhGdWVfNzVoYXRxdDZrVEY1S3FESkNLeFFrem5OdnREWlNUTndDeDFUS0EiLCJ2IjoyLCJ4IjoiM2JuSmczX0VodjdoVEo5ajBaNVE1VVlCakRIRkJjMllJUXItNTFCRHFtdyJ9"
+    },
+    "request": {
+      "plaintext": {
+        "v": "kare-request-v1",
+        "id": "5f0c6f4e-request",
+        "from": "2f44f13447d471a89d9ac72b97d662ce0916edc3b8c08a424c28522cf766469d",
+        "key": "2YRk5w2Mh8K3MmsVMRv-mQns_6gnK1_AvwfbcH71lqA",
+        "name": "Bea — Accounts",
+        "to": "31268f990756ebd7c34267d03480fd23702adb80d13178863836f9d949abf3bb",
+        "at": 1767225660,
+        "rb": "xGtR6U19TzA9pSstiWHi0IGEwiQaqfHX5d5TPsMGzg0",
+        "nb": "qzBY9BdRu1s0EInkSnL5LTgUvwJv7ezCbXiqKZOjHVY",
+        "token": "KtY3HznFlea9nkYujPP5Z6xBLOREBRyfDtzCcCcXZbs",
+        "discovery": "o13YyC8w9X-8Im7tENltV38SutjszMJ2EGPIkMG2r1k",
+        "addresses": [
+          "192.168.1.20:7301"
+        ],
+        "note": "Hi Ada, Bea from accounts: the Q3 lease.",
+        "sig": "sL1WetsumEUt-kqUrvJ7YFimMU3pCUdutzLv4lTDxv0O2m-aK5m-HXJvok1FEfhfwPmwvDXfKBFyksD4VrULAg"
+      },
+      "e": "M0ZDrjY7Tp-WLNhYvEPS_7cohTNIxg30uqxVuGbwuWc",
+      "n": "xEExskLkJ2SLAQbu",
+      "recipient": "-iy9KKtxTBXMgqUKXvufNdhATT9G5kJf6A72M6EizUs",
+      "sealed": {
+        "req": 1,
+        "e": "O1D7G_6KpsI5jfFRHyyODHK_qekbRx733QGNrBw9LAc",
+        "n": "xEExskLkJ2SLAQbu",
+        "ct": "Tuz8As9FdvKZXkzNgbWUhbBrhvKKdOmGwIYEhB8zkdEb-gapVFBEEoDPKqeTbJtR3iF5j3kkKXIHj0NJW12wcu6uslX4CeYzgnA3Nq_6B71GXAH2r6HhJvD9nERilcKllT9FOyrKSxJCDOgTQC5TXUNBvTjkfixug2D7B7IzvVlAeY-UGZpyaCvxsWoAeyTFIjV9V82u4Ab8-UsdIexZes4uRaILsIROIKVe0_jPwWtsa1gtxZ27NqBvfBbkz-irOEVSeINmqeTRQmxIAg2DsUXLQq8tHf8ajnZ1MRknZYlGn0kKJmoihvR2Jv6b1vLXt2JQaMK3OtK2gS1tmVANtry69jQM6FLYqedVYSWZFIdyMWfImIFvwWyIolFKVHNZmboBuqSGnholUC2DlYaKdugjKi93HViB1bLWUrFLhlejOtnDGzTQ25Y7EbxdHkKSxfmXW9mlU8Q-oHBAd6c-V-77wTq7osK2qp-NLQM1G-5Owpxq99sz844uPl28GOCUOp_qO8gdYPspck0g5hz1fEnif4FBzMeFSI58jksa7a0UiVcDdFRQ7S2j5k73V1CwSB1Xa81wzqqCDVu56sZuC0UUFtA1OaxNIAW9xY6A2oeRzxw_ZPWvpL4NOtXyJ9NG8ajbdVzchgYcs0pxlxfyVJQeionHzoE1E89KXR2Q6G0aONMxqag177TthM-zCnMKSohDMnXbzU4zd88t3gT4JG_Rp7sbi1zc_qdoYOcn0wjisvFhd5_DkNmGQP_qSmoJFq7iUkf4R41S0D77r1rXs7rcocL_YMOlTOlggDF_cjQq6jr0T1AE1r3fPB9OUavkDLg3RozgbkGbqTW3erHYWmrPU7HaSzgoREiOeyl5zNXAyObR41bFC_bCjN91nZBBx7bdatGQTgbZNM5h8NaBvx5yMkQOjVCX"
+      }
+    },
+    "accept": {
+      "plaintext": {
+        "v": "kare-accept-v1",
+        "request": "5f0c6f4e-request",
+        "from": "31268f990756ebd7c34267d03480fd23702adb80d13178863836f9d949abf3bb",
+        "to": "2f44f13447d471a89d9ac72b97d662ce0916edc3b8c08a424c28522cf766469d",
+        "at": 1767225720,
+        "ra": "xKruM-XbYT-HWOn4TEH10gqg5iktF-MA70ybbOau60s",
+        "na": "OyMBNdTSJMKevOcie0POuSMUp-h00m_4MRZtvtxwtcY",
+        "token": "xMBE5g3byYq6IQ9h0doJK-KlQdCH_7ZlatJkq8kDNbk",
+        "discovery": "L5fQje_kxR3A69B8ykiLBahE5L-HrbzOgYWDUchA7Uc",
+        "addresses": [],
+        "sig": "_Lv74MjhynxcmUg5kIacG30eAseBAtnyKaGrbMKTLzc1KV03cwVLKiGvOpAopm_WRsVv7XTsQjc3MIiumPKVCQ"
+      },
+      "e": "u9mU8HQh0u25FvbuU6IxW1oyaCq44KqFoFxh7r6HrWw",
+      "n": "XoppQ70rsKHqDrrV",
+      "recipient": "5nebBNEZ5AVJUTA4Jr4mUfcy5IBybdgOSHLyE8m4T2U",
+      "sealed": {
+        "acc": 1,
+        "e": "8U5aJFU8_tbF42CK7FYk1KuiRvM-blxvxaV2gMBCUTk",
+        "n": "XoppQ70rsKHqDrrV",
+        "ct": "a5q9qbwDV8J3NgbdWp8ayDT0JuHRJwiHHip1fipxOtcbsg5H6HSSN6f6EC04amvoGGs1htFsKaBiRaG25Da-PX9RFgG7b8cJWA1N1SIfMA2WCdQaxpah4YefR9cmVueJATC7s5zbsbBmOVNX1TD5stAkebQwelpKpEaHDZqYctUS-eNWxyQutu06AZ_K9QUvxCZNAmCMtwXCRMdy1Wz_C7p6lGQTLlgFV6T7P1RXVqvM1J2Rbg2Mho_7prppgY5U7vKZ7WhM-So0-PdSz0G5_WePIj71YRS92wnJ43nfB_WSFSgKsGzZxm8t_SzqxLCI6_b5TeazDNi3jWfwCYKNYhV7Jzo9Tsq78bL4ZlPv2efeGsnLmtHqudee9jHzCTQO7jDKw_JGPCC7f31-gXCaIUC2Kv8XVtcNp5597xTy3xICQutjrYr4lNCFnBwUQSkrzBPQ9h8frMzU1VUG99mCOXVvlT1d64c6dWwmpMEnT6q-gMGNvUQBkVBEdqWPaMVDYTa1KKxc2pYQ6RGxkCTbBGG3LU3hWNN-MZGfZA7a6OIqNXB1lJI2uOB-disbB-o4sIwoe9dkz4pToeE3KiMs5HhH5fDQhgRo5RDqDnpakOmIoOQrIYbpGJp9KgCkiXPKCRE3myKch4arVuXwV5_mM47xwTfQySGf4Tdqe8q1IcPXcCRugSZQt_wmf6wW022BMHfGCDtBhxyBIsIilfT1aqHNH5LpX1_IrQ"
+      }
+    }
+  }
+}

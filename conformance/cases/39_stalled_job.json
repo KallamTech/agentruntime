@@ -1,0 +1,271 @@
+{
+  "name": "39_stalled_job",
+  "description": "A background job that shows no progress for tool_stall_seconds ends as failed and is reported.",
+  "host": {
+    "tools": [
+      {
+        "name": "slow",
+        "description": "A slow lookup.",
+        "params": {
+          "query": "string"
+        },
+        "result": "never",
+        "stall": true
+      }
+    ],
+    "policy": {
+      "background": [
+        "slow"
+      ]
+    },
+    "limits": {
+      "tool_stall_seconds": 0.3
+    }
+  },
+  "model": [
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "slow",
+          "id": "c1",
+          "args": {
+            "query": "lease"
+          }
+        }
+      ]
+    },
+    {
+      "content": "Started."
+    },
+    {
+      "content": "The lookup stalled."
+    }
+  ],
+  "steps": [
+    {
+      "user": "Look up the lease in the background."
+    }
+  ],
+  "expect": {
+    "model_calls": [
+      {
+        "tools": [
+          "slow"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Look up the lease in the background."
+          }
+        ]
+      },
+      {
+        "tools": [
+          "slow"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Look up the lease in the background."
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "c1",
+                "name": "slow",
+                "args": {
+                  "query": "lease"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Started as background job c1. Its result will arrive as a message when it ends; carry on meanwhile. Tell the user it is running. Don't call it again or wait for it.",
+            "name": "slow",
+            "tool_call_id": "c1"
+          }
+        ]
+      },
+      {
+        "tools": [
+          "slow"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Look up the lease in the background."
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "c1",
+                "name": "slow",
+                "args": {
+                  "query": "lease"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Started as background job c1. Its result will arrive as a message when it ends; carry on meanwhile. Tell the user it is running. Don't call it again or wait for it.",
+            "name": "slow",
+            "tool_call_id": "c1"
+          },
+          {
+            "role": "assistant",
+            "content": "Started."
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "meta": {
+              "job_id": "c1"
+            },
+            "tool_calls": [
+              {
+                "id": "c1_result",
+                "name": "slow",
+                "args": {
+                  "job": "c1"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "[Background job c1 (slow) failed]\nThe job: slow\nThe user can't see this result. Reply to them now with what they asked of this job; don't point them to it. Use it as it is: search or read again only for what it says is missing or what looks wrong.\n\nIt showed no progress for 0 minutes and was stopped.",
+            "name": "slow",
+            "meta": {
+              "job_id": "c1",
+              "job_failed": true
+            },
+            "tool_call_id": "c1_result"
+          }
+        ]
+      }
+    ],
+    "messages": [
+      {
+        "role": "user",
+        "content": "Look up the lease in the background."
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "c1",
+            "name": "slow",
+            "args": {
+              "query": "lease"
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "content": "Started as background job c1. Its result will arrive as a message when it ends; carry on meanwhile. Tell the user it is running. Don't call it again or wait for it.",
+        "name": "slow",
+        "tool_call_id": "c1"
+      },
+      {
+        "role": "assistant",
+        "content": "Started."
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "meta": {
+          "job_id": "c1"
+        },
+        "tool_calls": [
+          {
+            "id": "c1_result",
+            "name": "slow",
+            "args": {
+              "job": "c1"
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "content": "[Background job c1 (slow) failed]\nThe job: slow\nThe user can't see this result. Reply to them now with what they asked of this job; don't point them to it. Use it as it is: search or read again only for what it says is missing or what looks wrong.\n\nIt showed no progress for 0 minutes and was stopped.",
+        "name": "slow",
+        "meta": {
+          "job_id": "c1",
+          "job_failed": true
+        },
+        "tool_call_id": "c1_result"
+      },
+      {
+        "role": "assistant",
+        "content": "The lookup stalled."
+      }
+    ],
+    "steps": [
+      {
+        "events": [
+          {
+            "type": "model_start",
+            "phase": "question"
+          },
+          {
+            "type": "tool_status",
+            "text": "⏳ slow"
+          },
+          {
+            "type": "model_start",
+            "phase": "results"
+          },
+          {
+            "type": "jobs_waiting",
+            "jobs": [
+              {
+                "id": "c1",
+                "name": "slow"
+              }
+            ]
+          },
+          {
+            "type": "job_delivered",
+            "jobs": [
+              {
+                "id": "c1",
+                "ok": false
+              }
+            ]
+          },
+          {
+            "type": "model_start",
+            "phase": "job"
+          }
+        ],
+        "pause": null,
+        "run": "done"
+      }
+    ]
+  }
+}

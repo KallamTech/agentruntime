@@ -1,0 +1,295 @@
+{
+  "name": "217_browser_without_hand_over",
+  "description": "With handover off the module has no browser_hand_over tool and a password field's refusal does not point to it.",
+  "host": {
+    "browser": {
+      "handover": false,
+      "pages": {
+        "https://shop.example/login": {
+          "text": "- textbox \"Password\" [ref=e1]",
+          "refs": {
+            "e1": {
+              "secret": true
+            }
+          }
+        }
+      }
+    }
+  },
+  "model": [
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "browser_open",
+          "id": "b1",
+          "args": {
+            "url": "https://shop.example/login"
+          }
+        }
+      ]
+    },
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "browser_type",
+          "id": "b2",
+          "args": {
+            "ref": "e1",
+            "text": "hunter2"
+          }
+        }
+      ]
+    },
+    {
+      "content": "I can't sign in."
+    }
+  ],
+  "steps": [
+    {
+      "user": "Sign in."
+    }
+  ],
+  "expect": {
+    "model_calls": [
+      {
+        "tools": [
+          "browser_open",
+          "browser_read",
+          "browser_click",
+          "browser_type",
+          "browser_select",
+          "browser_press",
+          "browser_back"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Sign in."
+          }
+        ]
+      },
+      {
+        "tools": [
+          "browser_open",
+          "browser_read",
+          "browser_click",
+          "browser_type",
+          "browser_select",
+          "browser_press",
+          "browser_back"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Sign in."
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "b1",
+                "name": "browser_open",
+                "args": {
+                  "url": "https://shop.example/login"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Address: https://shop.example/login\n\n- textbox \"Password\" [ref=e1]",
+            "name": "browser_open",
+            "tool_call_id": "b1"
+          }
+        ]
+      },
+      {
+        "tools": [
+          "browser_open",
+          "browser_read",
+          "browser_click",
+          "browser_type",
+          "browser_select",
+          "browser_press",
+          "browser_back"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Sign in."
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "b1",
+                "name": "browser_open",
+                "args": {
+                  "url": "https://shop.example/login"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Address: https://shop.example/login\n\n- textbox \"Password\" [ref=e1]",
+            "name": "browser_open",
+            "tool_call_id": "b1"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "b2",
+                "name": "browser_type",
+                "args": {
+                  "ref": "e1",
+                  "text": "hunter2"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "That is a password field, and an agent never types a password.",
+            "name": "browser_type",
+            "tool_call_id": "b2"
+          }
+        ]
+      }
+    ],
+    "messages": [
+      {
+        "role": "user",
+        "content": "Sign in."
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "b1",
+            "name": "browser_open",
+            "args": {
+              "url": "https://shop.example/login"
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "content": "Address: https://shop.example/login\n\n- textbox \"Password\" [ref=e1]",
+        "name": "browser_open",
+        "tool_call_id": "b1"
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "b2",
+            "name": "browser_type",
+            "args": {
+              "ref": "e1",
+              "text": "hunter2"
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "content": "That is a password field, and an agent never types a password.",
+        "name": "browser_type",
+        "tool_call_id": "b2"
+      },
+      {
+        "role": "assistant",
+        "content": "I can't sign in."
+      }
+    ],
+    "steps": [
+      {
+        "events": [
+          {
+            "type": "model_start",
+            "phase": "question"
+          },
+          {
+            "type": "tool_status",
+            "text": "⏳ Opening shop.example"
+          },
+          {
+            "type": "step_start",
+            "stepType": "tool",
+            "stepKey": "browser_open",
+            "index": 0,
+            "label": "Opening shop.example"
+          },
+          {
+            "type": "step_end",
+            "stepType": "tool",
+            "status": "completed"
+          },
+          {
+            "type": "model_start",
+            "phase": "results"
+          },
+          {
+            "type": "tool_status",
+            "text": "⏳ Typing on the page"
+          },
+          {
+            "type": "step_start",
+            "stepType": "tool",
+            "stepKey": "browser_type",
+            "index": 0,
+            "label": "Typing on the page"
+          },
+          {
+            "type": "step_end",
+            "stepType": "tool",
+            "status": "completed"
+          },
+          {
+            "type": "model_start",
+            "phase": "results"
+          }
+        ],
+        "pause": null,
+        "run": "done"
+      }
+    ],
+    "browser_actions": [
+      [
+        "open",
+        "https://shop.example/login"
+      ],
+      [
+        "fill",
+        "e1",
+        "hunter2",
+        false
+      ]
+    ]
+  }
+}

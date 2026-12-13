@@ -1,0 +1,269 @@
+{
+  "name": "159_transcription_unknown_recording",
+  "description": "transcribe fails for a recording the host doesn't list and for a listed one without audio: There is no recording <id>. The transcriber isn't called.",
+  "host": {
+    "transcription": {
+      "recordings": [
+        {
+          "id": "1",
+          "title": "Voicemail from the mill",
+          "audio": "voicemail.wav"
+        },
+        {
+          "id": "3",
+          "title": "Gone"
+        }
+      ],
+      "transcripts": {
+        "voicemail.wav": "Delivery four days late."
+      }
+    }
+  },
+  "model": [
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "transcribe",
+          "id": "t1",
+          "args": {
+            "recording": "9"
+          }
+        }
+      ]
+    },
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "transcribe",
+          "id": "t2",
+          "args": {
+            "recording": "3"
+          }
+        }
+      ]
+    },
+    {
+      "content": "I couldn't find that recording."
+    }
+  ],
+  "steps": [
+    {
+      "user": "Play me recording 9, then 3."
+    }
+  ],
+  "expect": {
+    "model_calls": [
+      {
+        "tools": [
+          "list_recordings",
+          "transcribe"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Play me recording 9, then 3."
+          }
+        ]
+      },
+      {
+        "tools": [
+          "list_recordings",
+          "transcribe"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Play me recording 9, then 3."
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "t1",
+                "name": "transcribe",
+                "args": {
+                  "recording": "9"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Error executing transcribe: There is no recording 9.",
+            "name": "transcribe",
+            "tool_call_id": "t1"
+          }
+        ]
+      },
+      {
+        "tools": [
+          "list_recordings",
+          "transcribe"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Play me recording 9, then 3."
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "t1",
+                "name": "transcribe",
+                "args": {
+                  "recording": "9"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Error executing transcribe: There is no recording 9.",
+            "name": "transcribe",
+            "tool_call_id": "t1"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "t2",
+                "name": "transcribe",
+                "args": {
+                  "recording": "3"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Error executing transcribe: There is no recording 3.",
+            "name": "transcribe",
+            "tool_call_id": "t2"
+          }
+        ]
+      }
+    ],
+    "messages": [
+      {
+        "role": "user",
+        "content": "Play me recording 9, then 3."
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "t1",
+            "name": "transcribe",
+            "args": {
+              "recording": "9"
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "content": "Error executing transcribe: There is no recording 9.",
+        "name": "transcribe",
+        "tool_call_id": "t1"
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "t2",
+            "name": "transcribe",
+            "args": {
+              "recording": "3"
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "content": "Error executing transcribe: There is no recording 3.",
+        "name": "transcribe",
+        "tool_call_id": "t2"
+      },
+      {
+        "role": "assistant",
+        "content": "I couldn't find that recording."
+      }
+    ],
+    "steps": [
+      {
+        "events": [
+          {
+            "type": "model_start",
+            "phase": "question"
+          },
+          {
+            "type": "tool_status",
+            "text": "⏳ Listening to recording 9"
+          },
+          {
+            "type": "step_start",
+            "stepType": "tool",
+            "stepKey": "transcribe",
+            "index": 0,
+            "label": "Listening to recording 9"
+          },
+          {
+            "type": "step_end",
+            "stepType": "tool",
+            "status": "failed"
+          },
+          {
+            "type": "model_start",
+            "phase": "results"
+          },
+          {
+            "type": "tool_status",
+            "text": "⏳ Listening to recording 3"
+          },
+          {
+            "type": "step_start",
+            "stepType": "tool",
+            "stepKey": "transcribe",
+            "index": 0,
+            "label": "Listening to recording 3"
+          },
+          {
+            "type": "step_end",
+            "stepType": "tool",
+            "status": "failed"
+          },
+          {
+            "type": "model_start",
+            "phase": "results"
+          }
+        ],
+        "pause": null,
+        "run": "done"
+      }
+    ],
+    "transcribed": []
+  }
+}

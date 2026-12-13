@@ -1,0 +1,573 @@
+{
+  "name": "167_make_tool_refused",
+  "description": "A make_tool call the module refuses fails before the sandbox; a tool the owner declines is not kept, and the agent hears why: the notes of an answer object, or a typed answer.",
+  "host": {
+    "tools": [],
+    "toolmaker": {
+      "results": [
+        {
+          "status": "exited",
+          "exit_code": 0,
+          "stdout": "5\n"
+        }
+      ]
+    }
+  },
+  "model": [
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "make_tool",
+          "id": "m1",
+          "args": {
+            "name": "Add Up",
+            "description": "Adds a and b.",
+            "language": "javascript",
+            "code": "const { a, b } = JSON.parse(input.text('input.json')); console.log(a + b);",
+            "example": "{\"a\": 2, \"b\": 3.0}"
+          }
+        }
+      ]
+    },
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "make_tool",
+          "id": "m2",
+          "args": {
+            "name": "add_up",
+            "description": "Adds a and b.",
+            "language": "javascript",
+            "code": "const { a, b } = JSON.parse(input.text('input.json')); console.log(a + b);",
+            "example": "{\"a\": 2, \"b\": 3.0}"
+          }
+        }
+      ]
+    },
+    {
+      "content": "Fine, I won't keep it."
+    },
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "make_tool",
+          "id": "m3",
+          "args": {
+            "name": "sum_up",
+            "description": "Adds a and b.",
+            "language": "javascript",
+            "code": "const { a, b } = JSON.parse(input.text('input.json')); console.log(a + b);",
+            "example": "{\"a\": 2, \"b\": 3.0}"
+          }
+        }
+      ]
+    },
+    {
+      "content": "Understood."
+    }
+  ],
+  "steps": [
+    {
+      "user": "Make me an adder."
+    },
+    {
+      "resume": {
+        "accepted": false,
+        "notes": "call it sum"
+      }
+    },
+    {
+      "user": "Then make sum_up."
+    },
+    {
+      "resume": "no thanks"
+    }
+  ],
+  "expect": {
+    "model_calls": [
+      {
+        "tools": [
+          "make_tool"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Make me an adder."
+          }
+        ]
+      },
+      {
+        "tools": [
+          "make_tool"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Make me an adder."
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "m1",
+                "name": "make_tool",
+                "args": {
+                  "name": "Add Up",
+                  "description": "Adds a and b.",
+                  "language": "javascript",
+                  "code": "const { a, b } = JSON.parse(input.text('input.json')); console.log(a + b);",
+                  "example": "{\"a\": 2, \"b\": 3.0}"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Error executing make_tool: The name \"Add Up\" is not allowed: use 3 to 40 lowercase letters, digits and \"_\", starting with a letter.",
+            "name": "make_tool",
+            "tool_call_id": "m1"
+          }
+        ]
+      },
+      {
+        "tools": [
+          "make_tool"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Make me an adder."
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "m1",
+                "name": "make_tool",
+                "args": {
+                  "name": "Add Up",
+                  "description": "Adds a and b.",
+                  "language": "javascript",
+                  "code": "const { a, b } = JSON.parse(input.text('input.json')); console.log(a + b);",
+                  "example": "{\"a\": 2, \"b\": 3.0}"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Error executing make_tool: The name \"Add Up\" is not allowed: use 3 to 40 lowercase letters, digits and \"_\", starting with a letter.",
+            "name": "make_tool",
+            "tool_call_id": "m1"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "m2",
+                "name": "make_tool",
+                "args": {
+                  "name": "add_up",
+                  "description": "Adds a and b.",
+                  "language": "javascript",
+                  "code": "const { a, b } = JSON.parse(input.text('input.json')); console.log(a + b);",
+                  "example": "{\"a\": 2, \"b\": 3.0}"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Not kept. The owner said: call it sum",
+            "name": "make_tool",
+            "tool_call_id": "m2"
+          }
+        ]
+      },
+      {
+        "tools": [
+          "make_tool"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Make me an adder."
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "m1",
+                "name": "make_tool",
+                "args": {
+                  "name": "Add Up",
+                  "description": "Adds a and b.",
+                  "language": "javascript",
+                  "code": "const { a, b } = JSON.parse(input.text('input.json')); console.log(a + b);",
+                  "example": "{\"a\": 2, \"b\": 3.0}"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Error executing make_tool: The name \"Add Up\" is not allowed: use 3 to 40 lowercase letters, digits and \"_\", starting with a letter.",
+            "name": "make_tool",
+            "tool_call_id": "m1"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "m2",
+                "name": "make_tool",
+                "args": {
+                  "name": "add_up",
+                  "description": "Adds a and b.",
+                  "language": "javascript",
+                  "code": "const { a, b } = JSON.parse(input.text('input.json')); console.log(a + b);",
+                  "example": "{\"a\": 2, \"b\": 3.0}"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Not kept. The owner said: call it sum",
+            "name": "make_tool",
+            "tool_call_id": "m2"
+          },
+          {
+            "role": "assistant",
+            "content": "Fine, I won't keep it."
+          },
+          {
+            "role": "user",
+            "content": "Then make sum_up."
+          }
+        ]
+      },
+      {
+        "tools": [
+          "make_tool"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Make me an adder."
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "m1",
+                "name": "make_tool",
+                "args": {
+                  "name": "Add Up",
+                  "description": "Adds a and b.",
+                  "language": "javascript",
+                  "code": "const { a, b } = JSON.parse(input.text('input.json')); console.log(a + b);",
+                  "example": "{\"a\": 2, \"b\": 3.0}"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Error executing make_tool: The name \"Add Up\" is not allowed: use 3 to 40 lowercase letters, digits and \"_\", starting with a letter.",
+            "name": "make_tool",
+            "tool_call_id": "m1"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "m2",
+                "name": "make_tool",
+                "args": {
+                  "name": "add_up",
+                  "description": "Adds a and b.",
+                  "language": "javascript",
+                  "code": "const { a, b } = JSON.parse(input.text('input.json')); console.log(a + b);",
+                  "example": "{\"a\": 2, \"b\": 3.0}"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Not kept. The owner said: call it sum",
+            "name": "make_tool",
+            "tool_call_id": "m2"
+          },
+          {
+            "role": "assistant",
+            "content": "Fine, I won't keep it."
+          },
+          {
+            "role": "user",
+            "content": "Then make sum_up."
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "m3",
+                "name": "make_tool",
+                "args": {
+                  "name": "sum_up",
+                  "description": "Adds a and b.",
+                  "language": "javascript",
+                  "code": "const { a, b } = JSON.parse(input.text('input.json')); console.log(a + b);",
+                  "example": "{\"a\": 2, \"b\": 3.0}"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Not kept. The owner said: no thanks",
+            "name": "make_tool",
+            "tool_call_id": "m3"
+          }
+        ]
+      }
+    ],
+    "messages": [
+      {
+        "role": "user",
+        "content": "Make me an adder."
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "m1",
+            "name": "make_tool",
+            "args": {
+              "name": "Add Up",
+              "description": "Adds a and b.",
+              "language": "javascript",
+              "code": "const { a, b } = JSON.parse(input.text('input.json')); console.log(a + b);",
+              "example": "{\"a\": 2, \"b\": 3.0}"
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "content": "Error executing make_tool: The name \"Add Up\" is not allowed: use 3 to 40 lowercase letters, digits and \"_\", starting with a letter.",
+        "name": "make_tool",
+        "tool_call_id": "m1"
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "m2",
+            "name": "make_tool",
+            "args": {
+              "name": "add_up",
+              "description": "Adds a and b.",
+              "language": "javascript",
+              "code": "const { a, b } = JSON.parse(input.text('input.json')); console.log(a + b);",
+              "example": "{\"a\": 2, \"b\": 3.0}"
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "content": "Not kept. The owner said: call it sum",
+        "name": "make_tool",
+        "tool_call_id": "m2"
+      },
+      {
+        "role": "assistant",
+        "content": "Fine, I won't keep it."
+      },
+      {
+        "role": "user",
+        "content": "Then make sum_up."
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "m3",
+            "name": "make_tool",
+            "args": {
+              "name": "sum_up",
+              "description": "Adds a and b.",
+              "language": "javascript",
+              "code": "const { a, b } = JSON.parse(input.text('input.json')); console.log(a + b);",
+              "example": "{\"a\": 2, \"b\": 3.0}"
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "content": "Not kept. The owner said: no thanks",
+        "name": "make_tool",
+        "tool_call_id": "m3"
+      },
+      {
+        "role": "assistant",
+        "content": "Understood."
+      }
+    ],
+    "steps": [
+      {
+        "events": [
+          {
+            "type": "model_start",
+            "phase": "question"
+          },
+          {
+            "type": "tool_status",
+            "text": "⏳ Making a tool: Add Up"
+          },
+          {
+            "type": "model_start",
+            "phase": "results"
+          },
+          {
+            "type": "tool_status",
+            "text": "⏳ Making a tool: add_up"
+          }
+        ],
+        "pause": {
+          "type": "tool_approval",
+          "prompt": "Keep the tool \"add_up\"?",
+          "tool": {
+            "name": "add_up",
+            "description": "Adds a and b.",
+            "language": "javascript",
+            "code": "const { a, b } = JSON.parse(input.text('input.json')); console.log(a + b);"
+          },
+          "example": "{\"a\":2,\"b\":3}",
+          "output": "5"
+        },
+        "run": "paused"
+      },
+      {
+        "events": [
+          {
+            "type": "tool_status",
+            "text": "⏳ Making a tool: add_up"
+          },
+          {
+            "type": "model_start",
+            "phase": "user_answer"
+          }
+        ],
+        "pause": null,
+        "run": "done"
+      },
+      {
+        "events": [
+          {
+            "type": "model_start",
+            "phase": "question"
+          },
+          {
+            "type": "tool_status",
+            "text": "⏳ Making a tool: sum_up"
+          }
+        ],
+        "pause": {
+          "type": "tool_approval",
+          "prompt": "Keep the tool \"sum_up\"?",
+          "tool": {
+            "name": "sum_up",
+            "description": "Adds a and b.",
+            "language": "javascript",
+            "code": "const { a, b } = JSON.parse(input.text('input.json')); console.log(a + b);"
+          },
+          "example": "{\"a\":2,\"b\":3}",
+          "output": "5"
+        },
+        "run": "paused"
+      },
+      {
+        "events": [
+          {
+            "type": "tool_status",
+            "text": "⏳ Making a tool: sum_up"
+          },
+          {
+            "type": "model_start",
+            "phase": "user_answer"
+          }
+        ],
+        "pause": null,
+        "run": "done"
+      }
+    ],
+    "toolmaker_runs": [
+      {
+        "language": "javascript",
+        "code": "const { a, b } = JSON.parse(input.text('input.json')); console.log(a + b);",
+        "input": "{\"a\":2,\"b\":3}"
+      },
+      {
+        "language": "javascript",
+        "code": "const { a, b } = JSON.parse(input.text('input.json')); console.log(a + b);",
+        "input": "{\"a\":2,\"b\":3}"
+      },
+      {
+        "language": "javascript",
+        "code": "const { a, b } = JSON.parse(input.text('input.json')); console.log(a + b);",
+        "input": "{\"a\":2,\"b\":3}"
+      },
+      {
+        "language": "javascript",
+        "code": "const { a, b } = JSON.parse(input.text('input.json')); console.log(a + b);",
+        "input": "{\"a\":2,\"b\":3}"
+      }
+    ],
+    "made": {
+      "tools": []
+    }
+  }
+}

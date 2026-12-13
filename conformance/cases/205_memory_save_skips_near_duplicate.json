@@ -1,0 +1,130 @@
+{
+  "name": "205_memory_save_skips_near_duplicate",
+  "description": "save_memories with an embedder skips a new memory whose meaning is as close as the similarity threshold to one already kept (cosine over the embedder's vectors, compared with the kept memories that best match it); one below the threshold is written.",
+  "host": {
+    "memories": {
+      "entries": [
+        {
+          "type": "fact",
+          "content": "The owner's bakery is named Linden Street Bakery."
+        },
+        {
+          "type": "fact",
+          "content": "The oven repair is booked with Ovenfix for Thursday at 10:00; reference OF-2291."
+        }
+      ]
+    },
+    "memory_extract": {
+      "model": "memory",
+      "store": true,
+      "similarity": 0.95
+    }
+  },
+  "model": [
+    {
+      "content": "Noted."
+    }
+  ],
+  "models": {
+    "memory": [
+      {
+        "content": "[{\"type\": \"fact\", \"content\": \"The user's bakery is Linden Street Bakery.\"}, {\"type\": \"fact\", \"content\": \"Deliveries come every Monday before 7:00.\"}]"
+      }
+    ]
+  },
+  "steps": [
+    {
+      "user": "My bakery is Linden Street Bakery, and deliveries come every Monday before 7:00."
+    }
+  ],
+  "expect": {
+    "model_calls": [
+      {
+        "tools": [
+          "recall_memory",
+          "store_memory"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "My bakery is Linden Street Bakery, and deliveries come every Monday before 7:00."
+          }
+        ]
+      }
+    ],
+    "other_model_calls": {
+      "memory": [
+        {
+          "tools": [],
+          "tool_choice": null,
+          "messages": [
+            {
+              "role": "system",
+              "content": "You review a conversation exchange and extract the information worth remembering in later conversations.\n\nKinds of memory:\n- fact: key facts about the subject at hand (dates, names, amounts)\n- decision: decisions or conclusions reached\n- finding: important findings from documents or tool results\n- preference: preferences the user expressed\n\nOnly extract genuinely important information. Skip greetings, small talk, questions without answers, and repetition of already-known information. Write each memory in one or two sentences.\n\nReply with a JSON array only, one object per memory: [{\"type\": \"<kind>\", \"content\": \"<the memory>\"}]. Reply [] when nothing is worth remembering."
+            },
+            {
+              "role": "user",
+              "content": "Review this exchange and extract what is worth remembering.\n\nUser: My bakery is Linden Street Bakery, and deliveries come every Monday before 7:00.\nAssistant: Noted.\n\nAlready remembered:\n1. [fact] The owner's bakery is named Linden Street Bakery.\n2. [fact] The oven repair is booked with Ovenfix for Thursday at 10:00; reference OF-2291.\n\nReturn only what is not already remembered, however it is worded. When the exchange changes one of these, write it as it now stands and add \"replaces\": <its number>."
+            }
+          ]
+        }
+      ]
+    },
+    "messages": [
+      {
+        "role": "user",
+        "content": "My bakery is Linden Street Bakery, and deliveries come every Monday before 7:00."
+      },
+      {
+        "role": "assistant",
+        "content": "Noted."
+      }
+    ],
+    "steps": [
+      {
+        "events": [
+          {
+            "type": "model_start",
+            "phase": "question"
+          }
+        ],
+        "pause": null,
+        "run": "done"
+      }
+    ],
+    "memories": [
+      {
+        "key": "e3f291e698a9a60bb631a0e8c84c60b01500dcbfcab48b4fbcdb726e4c068fc4",
+        "type": "fact",
+        "content": "The user's bakery is Linden Street Bakery."
+      },
+      {
+        "key": "8925aa1acee08a25c9a67e73f43117277d35cfc68d0d2a8012e7a2547580703e",
+        "type": "fact",
+        "content": "Deliveries come every Monday before 7:00."
+      }
+    ],
+    "memory_store": [
+      {
+        "key": "8925aa1acee08a25c9a67e73f43117277d35cfc68d0d2a8012e7a2547580703e",
+        "type": "fact",
+        "content": "Deliveries come every Monday before 7:00."
+      },
+      {
+        "key": "79b0aed855541724b9790cf76ad2aaad6f809165ed093d45b64b1bd8ac145a4f",
+        "type": "fact",
+        "content": "The oven repair is booked with Ovenfix for Thursday at 10:00; reference OF-2291."
+      },
+      {
+        "key": "52e8917dbc146aad928ff46175878d78704d251b9b6121a77293742ca45c1604",
+        "type": "fact",
+        "content": "The owner's bakery is named Linden Street Bakery."
+      }
+    ]
+  }
+}

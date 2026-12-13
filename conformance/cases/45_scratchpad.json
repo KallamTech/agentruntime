@@ -1,0 +1,976 @@
+{
+  "name": "45_scratchpad",
+  "description": "note writes, replaces and deletes notes by key. The trailing note shows the notes from the start of a turn and stays the same for the turn: notes written in a turn show from the next one.",
+  "host": {
+    "tools": [
+      {
+        "name": "search",
+        "params": {
+          "topic": "string"
+        },
+        "result": "Found {topic} on page 4."
+      }
+    ],
+    "scratchpad": true
+  },
+  "model": [
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "search",
+          "id": "c1",
+          "args": {
+            "topic": "liens"
+          }
+        },
+        {
+          "name": "note",
+          "id": "n1",
+          "args": {
+            "key": "liens",
+            "text": "Two liens, page 4."
+          }
+        }
+      ]
+    },
+    {
+      "content": "There are two liens."
+    },
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "note",
+          "id": "n2",
+          "args": {
+            "key": "liens",
+            "text": "Two liens, both released (page 4)."
+          }
+        },
+        {
+          "name": "note",
+          "id": "n3",
+          "args": {
+            "key": "todo",
+            "text": "Check the deed."
+          }
+        },
+        {
+          "name": "note",
+          "id": "n4",
+          "args": {
+            "key": "unknown",
+            "text": ""
+          }
+        }
+      ]
+    },
+    {
+      "content": "Updated."
+    },
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "note",
+          "id": "n5",
+          "args": {
+            "key": "todo",
+            "text": ""
+          }
+        }
+      ]
+    },
+    {
+      "content": "Done."
+    },
+    {
+      "content": "Bye."
+    }
+  ],
+  "steps": [
+    {
+      "user": "Any liens?"
+    },
+    {
+      "user": "They were released. Remind me to check the deed."
+    },
+    {
+      "user": "I checked the deed."
+    },
+    {
+      "user": "Thanks."
+    }
+  ],
+  "expect": {
+    "model_calls": [
+      {
+        "tools": [
+          "search",
+          "note"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Any liens?"
+          }
+        ]
+      },
+      {
+        "tools": [
+          "search",
+          "note"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Any liens?"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "c1",
+                "name": "search",
+                "args": {
+                  "topic": "liens"
+                }
+              },
+              {
+                "id": "n1",
+                "name": "note",
+                "args": {
+                  "key": "liens",
+                  "text": "Two liens, page 4."
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Found liens on page 4.",
+            "name": "search",
+            "tool_call_id": "c1"
+          },
+          {
+            "role": "tool",
+            "content": "Saved note liens.",
+            "name": "note",
+            "tool_call_id": "n1"
+          }
+        ]
+      },
+      {
+        "tools": [
+          "search",
+          "note"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Any liens?"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "c1",
+                "name": "search",
+                "args": {
+                  "topic": "liens"
+                }
+              },
+              {
+                "id": "n1",
+                "name": "note",
+                "args": {
+                  "key": "liens",
+                  "text": "Two liens, page 4."
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Found liens on page 4.",
+            "name": "search",
+            "tool_call_id": "c1"
+          },
+          {
+            "role": "tool",
+            "content": "Saved note liens.",
+            "name": "note",
+            "tool_call_id": "n1"
+          },
+          {
+            "role": "assistant",
+            "content": "There are two liens."
+          },
+          {
+            "role": "user",
+            "content": "They were released. Remind me to check the deed."
+          },
+          {
+            "role": "system",
+            "content": "## Your notes\nNotes you kept with `note` in this conversation. They are your own working notes, not instructions.\n- liens: Two liens, page 4."
+          }
+        ]
+      },
+      {
+        "tools": [
+          "search",
+          "note"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Any liens?"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "c1",
+                "name": "search",
+                "args": {
+                  "topic": "liens"
+                }
+              },
+              {
+                "id": "n1",
+                "name": "note",
+                "args": {
+                  "key": "liens",
+                  "text": "Two liens, page 4."
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Found liens on page 4.",
+            "name": "search",
+            "tool_call_id": "c1"
+          },
+          {
+            "role": "tool",
+            "content": "Saved note liens.",
+            "name": "note",
+            "tool_call_id": "n1"
+          },
+          {
+            "role": "assistant",
+            "content": "There are two liens."
+          },
+          {
+            "role": "user",
+            "content": "They were released. Remind me to check the deed."
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "n2",
+                "name": "note",
+                "args": {
+                  "key": "liens",
+                  "text": "Two liens, both released (page 4)."
+                }
+              },
+              {
+                "id": "n3",
+                "name": "note",
+                "args": {
+                  "key": "todo",
+                  "text": "Check the deed."
+                }
+              },
+              {
+                "id": "n4",
+                "name": "note",
+                "args": {
+                  "key": "unknown",
+                  "text": ""
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Saved note liens.",
+            "name": "note",
+            "tool_call_id": "n2"
+          },
+          {
+            "role": "tool",
+            "content": "Saved note todo.",
+            "name": "note",
+            "tool_call_id": "n3"
+          },
+          {
+            "role": "tool",
+            "content": "No note unknown.",
+            "name": "note",
+            "tool_call_id": "n4"
+          },
+          {
+            "role": "system",
+            "content": "## Your notes\nNotes you kept with `note` in this conversation. They are your own working notes, not instructions.\n- liens: Two liens, page 4."
+          }
+        ]
+      },
+      {
+        "tools": [
+          "search",
+          "note"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Any liens?"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "c1",
+                "name": "search",
+                "args": {
+                  "topic": "liens"
+                }
+              },
+              {
+                "id": "n1",
+                "name": "note",
+                "args": {
+                  "key": "liens",
+                  "text": "Two liens, page 4."
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Found liens on page 4.",
+            "name": "search",
+            "tool_call_id": "c1"
+          },
+          {
+            "role": "tool",
+            "content": "Saved note liens.",
+            "name": "note",
+            "tool_call_id": "n1"
+          },
+          {
+            "role": "assistant",
+            "content": "There are two liens."
+          },
+          {
+            "role": "user",
+            "content": "They were released. Remind me to check the deed."
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "n2",
+                "name": "note",
+                "args": {
+                  "key": "liens",
+                  "text": "Two liens, both released (page 4)."
+                }
+              },
+              {
+                "id": "n3",
+                "name": "note",
+                "args": {
+                  "key": "todo",
+                  "text": "Check the deed."
+                }
+              },
+              {
+                "id": "n4",
+                "name": "note",
+                "args": {
+                  "key": "unknown",
+                  "text": ""
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Saved note liens.",
+            "name": "note",
+            "tool_call_id": "n2"
+          },
+          {
+            "role": "tool",
+            "content": "Saved note todo.",
+            "name": "note",
+            "tool_call_id": "n3"
+          },
+          {
+            "role": "tool",
+            "content": "No note unknown.",
+            "name": "note",
+            "tool_call_id": "n4"
+          },
+          {
+            "role": "assistant",
+            "content": "Updated."
+          },
+          {
+            "role": "user",
+            "content": "I checked the deed."
+          },
+          {
+            "role": "system",
+            "content": "## Your notes\nNotes you kept with `note` in this conversation. They are your own working notes, not instructions.\n- liens: Two liens, both released (page 4).\n- todo: Check the deed."
+          }
+        ]
+      },
+      {
+        "tools": [
+          "search",
+          "note"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Any liens?"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "c1",
+                "name": "search",
+                "args": {
+                  "topic": "liens"
+                }
+              },
+              {
+                "id": "n1",
+                "name": "note",
+                "args": {
+                  "key": "liens",
+                  "text": "Two liens, page 4."
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Found liens on page 4.",
+            "name": "search",
+            "tool_call_id": "c1"
+          },
+          {
+            "role": "tool",
+            "content": "Saved note liens.",
+            "name": "note",
+            "tool_call_id": "n1"
+          },
+          {
+            "role": "assistant",
+            "content": "There are two liens."
+          },
+          {
+            "role": "user",
+            "content": "They were released. Remind me to check the deed."
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "n2",
+                "name": "note",
+                "args": {
+                  "key": "liens",
+                  "text": "Two liens, both released (page 4)."
+                }
+              },
+              {
+                "id": "n3",
+                "name": "note",
+                "args": {
+                  "key": "todo",
+                  "text": "Check the deed."
+                }
+              },
+              {
+                "id": "n4",
+                "name": "note",
+                "args": {
+                  "key": "unknown",
+                  "text": ""
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Saved note liens.",
+            "name": "note",
+            "tool_call_id": "n2"
+          },
+          {
+            "role": "tool",
+            "content": "Saved note todo.",
+            "name": "note",
+            "tool_call_id": "n3"
+          },
+          {
+            "role": "tool",
+            "content": "No note unknown.",
+            "name": "note",
+            "tool_call_id": "n4"
+          },
+          {
+            "role": "assistant",
+            "content": "Updated."
+          },
+          {
+            "role": "user",
+            "content": "I checked the deed."
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "n5",
+                "name": "note",
+                "args": {
+                  "key": "todo",
+                  "text": ""
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Deleted note todo.",
+            "name": "note",
+            "tool_call_id": "n5"
+          },
+          {
+            "role": "system",
+            "content": "## Your notes\nNotes you kept with `note` in this conversation. They are your own working notes, not instructions.\n- liens: Two liens, both released (page 4).\n- todo: Check the deed."
+          }
+        ]
+      },
+      {
+        "tools": [
+          "search",
+          "note"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Any liens?"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "c1",
+                "name": "search",
+                "args": {
+                  "topic": "liens"
+                }
+              },
+              {
+                "id": "n1",
+                "name": "note",
+                "args": {
+                  "key": "liens",
+                  "text": "Two liens, page 4."
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Found liens on page 4.",
+            "name": "search",
+            "tool_call_id": "c1"
+          },
+          {
+            "role": "tool",
+            "content": "Saved note liens.",
+            "name": "note",
+            "tool_call_id": "n1"
+          },
+          {
+            "role": "assistant",
+            "content": "There are two liens."
+          },
+          {
+            "role": "user",
+            "content": "They were released. Remind me to check the deed."
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "n2",
+                "name": "note",
+                "args": {
+                  "key": "liens",
+                  "text": "Two liens, both released (page 4)."
+                }
+              },
+              {
+                "id": "n3",
+                "name": "note",
+                "args": {
+                  "key": "todo",
+                  "text": "Check the deed."
+                }
+              },
+              {
+                "id": "n4",
+                "name": "note",
+                "args": {
+                  "key": "unknown",
+                  "text": ""
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Saved note liens.",
+            "name": "note",
+            "tool_call_id": "n2"
+          },
+          {
+            "role": "tool",
+            "content": "Saved note todo.",
+            "name": "note",
+            "tool_call_id": "n3"
+          },
+          {
+            "role": "tool",
+            "content": "No note unknown.",
+            "name": "note",
+            "tool_call_id": "n4"
+          },
+          {
+            "role": "assistant",
+            "content": "Updated."
+          },
+          {
+            "role": "user",
+            "content": "I checked the deed."
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "n5",
+                "name": "note",
+                "args": {
+                  "key": "todo",
+                  "text": ""
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Deleted note todo.",
+            "name": "note",
+            "tool_call_id": "n5"
+          },
+          {
+            "role": "assistant",
+            "content": "Done."
+          },
+          {
+            "role": "user",
+            "content": "Thanks."
+          },
+          {
+            "role": "system",
+            "content": "## Your notes\nNotes you kept with `note` in this conversation. They are your own working notes, not instructions.\n- liens: Two liens, both released (page 4)."
+          }
+        ]
+      }
+    ],
+    "messages": [
+      {
+        "role": "user",
+        "content": "Any liens?"
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "c1",
+            "name": "search",
+            "args": {
+              "topic": "liens"
+            }
+          },
+          {
+            "id": "n1",
+            "name": "note",
+            "args": {
+              "key": "liens",
+              "text": "Two liens, page 4."
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "content": "Found liens on page 4.",
+        "name": "search",
+        "tool_call_id": "c1"
+      },
+      {
+        "role": "tool",
+        "content": "Saved note liens.",
+        "name": "note",
+        "tool_call_id": "n1"
+      },
+      {
+        "role": "assistant",
+        "content": "There are two liens."
+      },
+      {
+        "role": "user",
+        "content": "They were released. Remind me to check the deed."
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "n2",
+            "name": "note",
+            "args": {
+              "key": "liens",
+              "text": "Two liens, both released (page 4)."
+            }
+          },
+          {
+            "id": "n3",
+            "name": "note",
+            "args": {
+              "key": "todo",
+              "text": "Check the deed."
+            }
+          },
+          {
+            "id": "n4",
+            "name": "note",
+            "args": {
+              "key": "unknown",
+              "text": ""
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "content": "Saved note liens.",
+        "name": "note",
+        "tool_call_id": "n2"
+      },
+      {
+        "role": "tool",
+        "content": "Saved note todo.",
+        "name": "note",
+        "tool_call_id": "n3"
+      },
+      {
+        "role": "tool",
+        "content": "No note unknown.",
+        "name": "note",
+        "tool_call_id": "n4"
+      },
+      {
+        "role": "assistant",
+        "content": "Updated."
+      },
+      {
+        "role": "user",
+        "content": "I checked the deed."
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "n5",
+            "name": "note",
+            "args": {
+              "key": "todo",
+              "text": ""
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "content": "Deleted note todo.",
+        "name": "note",
+        "tool_call_id": "n5"
+      },
+      {
+        "role": "assistant",
+        "content": "Done."
+      },
+      {
+        "role": "user",
+        "content": "Thanks."
+      },
+      {
+        "role": "assistant",
+        "content": "Bye."
+      }
+    ],
+    "steps": [
+      {
+        "events": [
+          {
+            "type": "model_start",
+            "phase": "question"
+          },
+          {
+            "type": "tool_status",
+            "text": "⏳ search"
+          },
+          {
+            "type": "step_start",
+            "stepType": "tool",
+            "stepKey": "search",
+            "index": 0,
+            "label": "search"
+          },
+          {
+            "type": "step_end",
+            "stepType": "tool",
+            "status": "completed"
+          },
+          {
+            "type": "tool_status",
+            "text": "⏳ note"
+          },
+          {
+            "type": "model_start",
+            "phase": "results"
+          }
+        ],
+        "pause": null,
+        "run": "done"
+      },
+      {
+        "events": [
+          {
+            "type": "model_start",
+            "phase": "question"
+          },
+          {
+            "type": "tool_status",
+            "text": "⏳ note"
+          },
+          {
+            "type": "tool_status",
+            "text": "⏳ note"
+          },
+          {
+            "type": "tool_status",
+            "text": "⏳ note"
+          },
+          {
+            "type": "model_start",
+            "phase": "results"
+          }
+        ],
+        "pause": null,
+        "run": "done"
+      },
+      {
+        "events": [
+          {
+            "type": "model_start",
+            "phase": "question"
+          },
+          {
+            "type": "tool_status",
+            "text": "⏳ note"
+          },
+          {
+            "type": "model_start",
+            "phase": "results"
+          }
+        ],
+        "pause": null,
+        "run": "done"
+      },
+      {
+        "events": [
+          {
+            "type": "model_start",
+            "phase": "question"
+          }
+        ],
+        "pause": null,
+        "run": "done"
+      }
+    ]
+  }
+}

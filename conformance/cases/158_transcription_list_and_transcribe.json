@@ -1,0 +1,514 @@
+{
+  "name": "158_transcription_list_and_transcribe",
+  "description": "list_recordings lists the host's recordings by number and title. transcribe takes the number as a number or a string (stripped) and returns the transcript under the recording's number and title; an empty transcript says nothing could be made out. An exact repeat in the turn gets the repeat note and isn't transcribed again. The status lines are the module's labels.",
+  "host": {
+    "transcription": {
+      "recordings": [
+        {
+          "id": "1",
+          "title": "Voicemail from the mill",
+          "audio": "voicemail.wav"
+        },
+        {
+          "id": "2",
+          "title": "Silence",
+          "audio": "silence.wav"
+        }
+      ],
+      "transcripts": {
+        "voicemail.wav": "Delivery four days late."
+      }
+    }
+  },
+  "model": [
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "list_recordings",
+          "id": "l1",
+          "args": {}
+        }
+      ]
+    },
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "transcribe",
+          "id": "t1",
+          "args": {
+            "recording": 1
+          }
+        }
+      ]
+    },
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "transcribe",
+          "id": "t2",
+          "args": {
+            "recording": " 2 "
+          }
+        }
+      ]
+    },
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "transcribe",
+          "id": "t3",
+          "args": {
+            "recording": 1
+          }
+        }
+      ]
+    },
+    {
+      "content": "The mill says the delivery is four days late."
+    }
+  ],
+  "steps": [
+    {
+      "user": "What did the mill say?"
+    }
+  ],
+  "expect": {
+    "model_calls": [
+      {
+        "tools": [
+          "list_recordings",
+          "transcribe"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "What did the mill say?"
+          }
+        ]
+      },
+      {
+        "tools": [
+          "list_recordings",
+          "transcribe"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "What did the mill say?"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "l1",
+                "name": "list_recordings",
+                "args": {}
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Recording 1: Voicemail from the mill\nRecording 2: Silence",
+            "name": "list_recordings",
+            "tool_call_id": "l1"
+          }
+        ]
+      },
+      {
+        "tools": [
+          "list_recordings",
+          "transcribe"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "What did the mill say?"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "l1",
+                "name": "list_recordings",
+                "args": {}
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Recording 1: Voicemail from the mill\nRecording 2: Silence",
+            "name": "list_recordings",
+            "tool_call_id": "l1"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "t1",
+                "name": "transcribe",
+                "args": {
+                  "recording": 1
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "[Recording 1] Voicemail from the mill\nDelivery four days late.",
+            "name": "transcribe",
+            "tool_call_id": "t1"
+          }
+        ]
+      },
+      {
+        "tools": [
+          "list_recordings",
+          "transcribe"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "What did the mill say?"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "l1",
+                "name": "list_recordings",
+                "args": {}
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Recording 1: Voicemail from the mill\nRecording 2: Silence",
+            "name": "list_recordings",
+            "tool_call_id": "l1"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "t1",
+                "name": "transcribe",
+                "args": {
+                  "recording": 1
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "[Recording 1] Voicemail from the mill\nDelivery four days late.",
+            "name": "transcribe",
+            "tool_call_id": "t1"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "t2",
+                "name": "transcribe",
+                "args": {
+                  "recording": " 2 "
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "[Recording 2] Silence\n(nothing could be made out)",
+            "name": "transcribe",
+            "tool_call_id": "t2"
+          }
+        ]
+      },
+      {
+        "tools": [
+          "list_recordings",
+          "transcribe"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "What did the mill say?"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "l1",
+                "name": "list_recordings",
+                "args": {}
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Recording 1: Voicemail from the mill\nRecording 2: Silence",
+            "name": "list_recordings",
+            "tool_call_id": "l1"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "t1",
+                "name": "transcribe",
+                "args": {
+                  "recording": 1
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "[Recording 1] Voicemail from the mill\nDelivery four days late.",
+            "name": "transcribe",
+            "tool_call_id": "t1"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "t2",
+                "name": "transcribe",
+                "args": {
+                  "recording": " 2 "
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "[Recording 2] Silence\n(nothing could be made out)",
+            "name": "transcribe",
+            "tool_call_id": "t2"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "t3",
+                "name": "transcribe",
+                "args": {
+                  "recording": 1
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Same call as earlier in this turn (t1); its result is above and unchanged. Use it instead of calling again.",
+            "name": "transcribe",
+            "tool_call_id": "t3"
+          }
+        ]
+      }
+    ],
+    "messages": [
+      {
+        "role": "user",
+        "content": "What did the mill say?"
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "l1",
+            "name": "list_recordings",
+            "args": {}
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "content": "Recording 1: Voicemail from the mill\nRecording 2: Silence",
+        "name": "list_recordings",
+        "tool_call_id": "l1"
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "t1",
+            "name": "transcribe",
+            "args": {
+              "recording": 1
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "content": "[Recording 1] Voicemail from the mill\nDelivery four days late.",
+        "name": "transcribe",
+        "tool_call_id": "t1"
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "t2",
+            "name": "transcribe",
+            "args": {
+              "recording": " 2 "
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "content": "[Recording 2] Silence\n(nothing could be made out)",
+        "name": "transcribe",
+        "tool_call_id": "t2"
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "t3",
+            "name": "transcribe",
+            "args": {
+              "recording": 1
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "content": "Same call as earlier in this turn (t1); its result is above and unchanged. Use it instead of calling again.",
+        "name": "transcribe",
+        "tool_call_id": "t3"
+      },
+      {
+        "role": "assistant",
+        "content": "The mill says the delivery is four days late."
+      }
+    ],
+    "steps": [
+      {
+        "events": [
+          {
+            "type": "model_start",
+            "phase": "question"
+          },
+          {
+            "type": "tool_status",
+            "text": "⏳ Looking through the recordings"
+          },
+          {
+            "type": "step_start",
+            "stepType": "tool",
+            "stepKey": "list_recordings",
+            "index": 0,
+            "label": "Looking through the recordings"
+          },
+          {
+            "type": "step_end",
+            "stepType": "tool",
+            "status": "completed"
+          },
+          {
+            "type": "model_start",
+            "phase": "results"
+          },
+          {
+            "type": "tool_status",
+            "text": "⏳ Listening to recording 1"
+          },
+          {
+            "type": "step_start",
+            "stepType": "tool",
+            "stepKey": "transcribe",
+            "index": 0,
+            "label": "Listening to recording 1"
+          },
+          {
+            "type": "step_end",
+            "stepType": "tool",
+            "status": "completed"
+          },
+          {
+            "type": "model_start",
+            "phase": "results"
+          },
+          {
+            "type": "tool_status",
+            "text": "⏳ Listening to recording 2"
+          },
+          {
+            "type": "step_start",
+            "stepType": "tool",
+            "stepKey": "transcribe",
+            "index": 0,
+            "label": "Listening to recording 2"
+          },
+          {
+            "type": "step_end",
+            "stepType": "tool",
+            "status": "completed"
+          },
+          {
+            "type": "model_start",
+            "phase": "results"
+          },
+          {
+            "type": "model_start",
+            "phase": "results"
+          }
+        ],
+        "pause": null,
+        "run": "done"
+      }
+    ],
+    "transcribed": [
+      "voicemail.wav",
+      "silence.wav"
+    ]
+  }
+}

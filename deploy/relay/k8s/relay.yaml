@@ -1,0 +1,152 @@
+# KARE's relay over WebSocket behind an HTTPS ingress (PEERS.md §8.3–§8.4). Replace
+# IMAGE, relay.example.com, the TLS secret and the --trust-forwarded CIDR; see ../README.md.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: kare-relay-data
+  labels:
+    app: kare-relay
+spec:
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests:
+      storage: 4Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: kare-relay
+  labels:
+    app: kare-relay
+spec:
+  replicas: 1
+  # One process owns the mailbox database on a ReadWriteOnce volume.
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: kare-relay
+  template:
+    metadata:
+      labels:
+        app: kare-relay
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: relay
+          image: IMAGE
+          args:
+            - --host=0.0.0.0
+            - --ws-port=8080
+            - --ws-path=/peer-relay
+            - --ws-health=/healthz
+            # The ingress controller's pod CIDR, and nothing wider.
+            - --trust-forwarded=10.244.0.0/16
+            - --data=/data
+            - --secret-file=/secrets/mailbox/secret
+            - --token-file=/secrets/access/tokens
+            - --max-total-mb=1024
+          ports:
+            - name: ws
+              containerPort: 8080
+              protocol: TCP
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests:
+              cpu: 25m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: ws
+            periodSeconds: 20
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: ws
+            initialDelaySeconds: 20
+            periodSeconds: 30
+          volumeMounts:
+            - name: data
+              mountPath: /data
+            - name: mailbox
+              mountPath: /secrets/mailbox
+              readOnly: true
+            - name: access
+              mountPath: /secrets/access
+              readOnly: true
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: kare-relay-data
+        - name: mailbox
+          secret:
+            secretName: kare-relay-mailbox
+            defaultMode: 0440
+        - name: access
+          secret:
+            secretName: kare-relay-access
+            defaultMode: 0440
+        - name: tmp
+          emptyDir:
+            sizeLimit: 64Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: kare-relay
+  labels:
+    app: kare-relay
+spec:
+  type: ClusterIP
+  selector:
+    app: kare-relay
+  ports:
+    - name: ws
+      port: 8080
+      targetPort: ws
+      protocol: TCP
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: kare-relay
+  labels:
+    app: kare-relay
+  annotations:
+    # ingress-nginx; register streams and links stay open for hours.
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "3600"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "3600"
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts: [relay.example.com]
+      secretName: relay-example-com-tls
+  rules:
+    - host: relay.example.com
+      http:
+        paths:
+          - path: /peer-relay
+            pathType: Exact
+            backend:
+              service:
+                name: kare-relay
+                port:
+                  name: ws

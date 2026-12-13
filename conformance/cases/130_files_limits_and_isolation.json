@@ -1,0 +1,389 @@
+{
+  "name": "130_files_limits_and_isolation",
+  "description": "Every kind's text is cut at text_chars with the truncation note; a file over max_bytes is too large before it is read; rendering stops before the PNGs pass render_bytes; a read that outlives seconds is too large; reading in this process (isolate off) gives the same result; with bytes, detect refuses content that isn't the kind and gives an image the type its content has; the loader neither inlines nor retries an image that isn't one or a scanned PDF that can't be rendered.",
+  "helper": "files",
+  "args": {
+    "checks": [
+      {
+        "op": "parse",
+        "file": "lease.docx",
+        "kind": "docx",
+        "limits": {
+          "text_chars": 40
+        }
+      },
+      {
+        "op": "parse",
+        "file": "text.pdf",
+        "kind": "pdf",
+        "limits": {
+          "text_chars": 20
+        },
+        "phrases": [
+          "Lease agreement"
+        ]
+      },
+      {
+        "op": "parse",
+        "file": "report.xlsx",
+        "kind": "xlsx",
+        "limits": {
+          "text_chars": 50
+        }
+      },
+      {
+        "op": "parse",
+        "file": "rows.csv",
+        "kind": "csv",
+        "limits": {
+          "text_chars": 30
+        }
+      },
+      {
+        "op": "parse",
+        "file": "lease.docx",
+        "kind": "docx",
+        "limits": {
+          "max_bytes": 100
+        }
+      },
+      {
+        "op": "sheets",
+        "file": "report.xlsx",
+        "kind": "xlsx",
+        "limits": {
+          "max_bytes": 100
+        }
+      },
+      {
+        "op": "render",
+        "file": "scanned.pdf",
+        "limits": {
+          "render_bytes": 1
+        }
+      },
+      {
+        "op": "render",
+        "file": "scanned.pdf",
+        "limits": {
+          "dpi": 36,
+          "render_pages": 2
+        }
+      },
+      {
+        "op": "parse",
+        "file": "lease.docx",
+        "kind": "docx",
+        "limits": {
+          "seconds": 0.001
+        }
+      },
+      {
+        "op": "parse",
+        "file": "lease.docx",
+        "kind": "docx",
+        "limits": {
+          "isolate": false
+        }
+      },
+      {
+        "op": "sheets",
+        "file": "report.xlsx",
+        "kind": "xlsx",
+        "limits": {
+          "isolate": false
+        }
+      },
+      {
+        "op": "detect",
+        "filename": "x.png",
+        "file": "fake.png"
+      },
+      {
+        "op": "detect",
+        "filename": "x.jpg",
+        "mime": "image/jpeg",
+        "file": "pixel.png"
+      },
+      {
+        "op": "detect",
+        "filename": "x.pdf",
+        "file": "lease.docx"
+      },
+      {
+        "op": "detect",
+        "filename": "notes.txt",
+        "file": "lease.docx"
+      },
+      {
+        "op": "detect",
+        "filename": "notes.txt",
+        "file": "text.pdf"
+      },
+      {
+        "op": "load",
+        "att": {
+          "id": "b1",
+          "kind": "image",
+          "file": "fake.png",
+          "mime_type": "image/png"
+        },
+        "vision": true
+      },
+      {
+        "op": "load",
+        "att": {
+          "id": "b2",
+          "kind": "pdf",
+          "file": "corrupt.pdf",
+          "parsed_text": ""
+        },
+        "host_text": true,
+        "vision": true
+      }
+    ]
+  },
+  "expect": {
+    "other_model_calls": {},
+    "output": [
+      {
+        "kind": "docx",
+        "parsed_text": "Tenancy & Lease\nLandlord:\tAlice <A>\nTena\n… (truncated)",
+        "truncated": true
+      },
+      {
+        "kind": "pdf",
+        "truncated": true,
+        "pages": 2,
+        "failed_pages": 0,
+        "found": [
+          true
+        ]
+      },
+      {
+        "kind": "xlsx",
+        "parsed_text": "# Sheet: Costs\nACME Ltd — Cost report\nBudget | Act\n… (truncated)",
+        "truncated": true
+      },
+      {
+        "kind": "csv",
+        "parsed_text": "id,name\n1,row 1\n2,row 2\n3,row \n… (truncated)",
+        "truncated": true
+      },
+      {
+        "error": "too_large",
+        "message": "docx file is too large"
+      },
+      {
+        "error": "too_large",
+        "message": "xlsx file is too large"
+      },
+      {
+        "total": 3,
+        "pages": []
+      },
+      {
+        "total": 3,
+        "pages": [
+          true,
+          true
+        ]
+      },
+      {
+        "error": "too_large",
+        "message": "reading the file took longer than 0.001 seconds"
+      },
+      {
+        "kind": "docx",
+        "parsed_text": "Tenancy & Lease\nLandlord:\tAlice <A>\nTenant: Bob\nSee clause 4 (added)-end\nItem\tAmount\tNote\nRent\t1,200\nper month\t\n\tDeposit and fees\tDeposit and fees\nNested\ta\tb\nafter\tx\nInside a content control\nBefore box after box\n  spaced  \nInserted paragraph",
+        "truncated": false
+      },
+      [
+        {
+          "name": "Costs",
+          "index": 1,
+          "header": [
+            "Item",
+            "Planned",
+            "Share",
+            "Spent",
+            "Share (2)",
+            "Date",
+            "Done",
+            "Total"
+          ],
+          "preamble": [
+            "ACME Ltd — Cost report",
+            "Budget | Actual"
+          ],
+          "display": [
+            [
+              "Rent",
+              "1200",
+              "25.6 %",
+              "1180.5",
+              "25.12 %",
+              "2026-01-31",
+              "true",
+              "2380.5"
+            ],
+            [
+              "Fees",
+              "0.12",
+              "50 %",
+              "2.67",
+              "100 %",
+              "2026-02-01 14:30",
+              "false",
+              "2.8"
+            ],
+            [
+              "Big",
+              "10000000000000000000000",
+              "0 %",
+              "1234567.89",
+              "-33.33 %",
+              "2026-03-01",
+              "",
+              "10000000000000000000000"
+            ],
+            [
+              "Odd",
+              "",
+              "spaced text",
+              "0",
+              "300 %",
+              "09:15:00",
+              "yes",
+              ""
+            ],
+            [
+              "Rich text",
+              "7",
+              "",
+              "",
+              "",
+              "",
+              "",
+              ""
+            ]
+          ],
+          "first_data_row": 3,
+          "column_formulas": [
+            {
+              "role": "value",
+              "formula_preview": null,
+              "depends_on_columns": []
+            },
+            {
+              "role": "value",
+              "formula_preview": null,
+              "depends_on_columns": []
+            },
+            {
+              "role": "value",
+              "formula_preview": null,
+              "depends_on_columns": []
+            },
+            {
+              "role": "value",
+              "formula_preview": null,
+              "depends_on_columns": []
+            },
+            {
+              "role": "value",
+              "formula_preview": null,
+              "depends_on_columns": []
+            },
+            {
+              "role": "value",
+              "formula_preview": null,
+              "depends_on_columns": []
+            },
+            {
+              "role": "value",
+              "formula_preview": null,
+              "depends_on_columns": []
+            },
+            {
+              "role": "mixed",
+              "formula_preview": "=B5+D5",
+              "depends_on_columns": [
+                "B",
+                "D"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Numbers",
+          "index": 2,
+          "header": [
+            "col_0",
+            "col_1"
+          ],
+          "preamble": [],
+          "display": [
+            [
+              "1",
+              "1.5"
+            ],
+            [
+              "2",
+              "3"
+            ],
+            [
+              "3",
+              "4.5"
+            ],
+            [
+              "4",
+              "6"
+            ],
+            [
+              "5",
+              "7.5"
+            ]
+          ],
+          "first_data_row": 0,
+          "column_formulas": [
+            {
+              "role": "value",
+              "formula_preview": null,
+              "depends_on_columns": []
+            },
+            {
+              "role": "value",
+              "formula_preview": null,
+              "depends_on_columns": []
+            }
+          ]
+        }
+      ],
+      {
+        "error": "unsupported"
+      },
+      {
+        "kind": "image",
+        "mime": "image/png"
+      },
+      {
+        "error": "unsupported"
+      },
+      {
+        "error": "unsupported"
+      },
+      {
+        "error": "unsupported"
+      },
+      {
+        "kind": "image",
+        "unavailable": true
+      },
+      {
+        "kind": "pdf_scanned",
+        "unavailable": true
+      }
+    ]
+  }
+}

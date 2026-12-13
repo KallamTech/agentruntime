@@ -1,0 +1,531 @@
+[
+  {
+    "name": "python_prints",
+    "description": "A program's stdout comes back as UTF-8 text.",
+    "language": "python",
+    "code": "print('héllo ✓ 日本')\nprint(2 ** 100)",
+    "expect": {
+      "status": "exited",
+      "text": "héllo ✓ 日本\n1267650600228229401496703205376"
+    }
+  },
+  {
+    "name": "python_standard_library",
+    "description": "The standard library is there: dates, decimals, statistics, json, csv, re.",
+    "language": "python",
+    "code": "import csv, datetime, decimal, fractions, io, json, re, statistics\nprint(datetime.date(2026, 1, 31) + datetime.timedelta(days=45))\nprint(decimal.Decimal('0.1') + decimal.Decimal('0.2'))\nprint(fractions.Fraction(1, 3) + fractions.Fraction(1, 6))\nprint(statistics.median([3, 1, 2]))\nprint(json.dumps({'total': sum(int(r['n']) for r in csv.DictReader(io.StringIO('n\\n4\\n5\\n')))}))\nprint(re.findall(r'\\d+', 'clause 12, page 340'))",
+    "expect": {
+      "status": "exited",
+      "text": "2026-03-17\n0.3\n1/2\n2\n{\"total\": 9}\n['12', '340']"
+    }
+  },
+  {
+    "name": "python_stderr",
+    "description": "stderr comes back under its own heading.",
+    "language": "python",
+    "code": "import sys\nprint('out')\nprint('warn', file=sys.stderr)",
+    "expect": {
+      "status": "exited",
+      "text": "out\n[stderr]\nwarn"
+    }
+  },
+  {
+    "name": "python_error",
+    "description": "An uncaught exception ends the run with exit code 1 and its traceback on stderr.",
+    "language": "python",
+    "code": "rows = [1, 2]\nprint(rows[5])",
+    "expect": {
+      "status": "exited",
+      "text": "[stderr]\nTraceback (most recent call last):\n  File \"<stdin>\", line 2, in <module>\nIndexError: list index out of range\n[exit code 1]"
+    }
+  },
+  {
+    "name": "python_exit_code",
+    "description": "The program's exit code is reported.",
+    "language": "python",
+    "code": "import sys\nprint('before')\nsys.exit(7)",
+    "expect": {
+      "status": "exited",
+      "text": "before\n[exit code 7]"
+    }
+  },
+  {
+    "name": "python_no_output",
+    "description": "A program that prints nothing gets the no-output note.",
+    "language": "python",
+    "code": "x = 1 + 1",
+    "expect": {
+      "status": "exited",
+      "text": "(no output; print the values you need)"
+    }
+  },
+  {
+    "name": "python_time_limit",
+    "description": "A program that never ends is stopped at the time limit; what it printed stays.",
+    "language": "python",
+    "code": "print('started')\nwhile True:\n    pass",
+    "limits": {
+      "seconds": 1
+    },
+    "expect": {
+      "status": "timeout",
+      "text": "started\n[timed out after 1 s and was stopped]"
+    }
+  },
+  {
+    "name": "python_sleep_past_limit",
+    "description": "Sleeping doesn't outlast the time limit.",
+    "language": "python",
+    "code": "import time\nprint('started')\ntime.sleep(3600)\nprint('never')",
+    "limits": {
+      "seconds": 1
+    },
+    "expect": {
+      "status": "timeout",
+      "text": "started\n[timed out after 1 s and was stopped]"
+    }
+  },
+  {
+    "name": "python_sleep",
+    "description": "A short sleep works.",
+    "language": "python",
+    "code": "import time\nstart = time.monotonic()\ntime.sleep(0.05)\nprint(time.monotonic() - start >= 0.04)",
+    "expect": {
+      "status": "exited",
+      "text": "True"
+    }
+  },
+  {
+    "name": "python_memory_limit",
+    "description": "An allocation past the memory limit fails inside the program.",
+    "language": "python",
+    "code": "data = bytearray(512 * 1024 * 1024)\nprint('never')",
+    "limits": {
+      "memory_mb": 64
+    },
+    "expect": {
+      "status": "exited",
+      "text": "[stderr]\nTraceback (most recent call last):\n  File \"<stdin>\", line 1, in <module>\nMemoryError\n[exit code 1]"
+    }
+  },
+  {
+    "name": "python_memory_growth",
+    "description": "Growing without bound ends at the memory limit, not the host's.",
+    "language": "python",
+    "code": "chunks = []\nwhile True:\n    chunks.append(bytearray(1024 * 1024))",
+    "limits": {
+      "memory_mb": 64
+    },
+    "expect": {
+      "status": "exited",
+      "text": "[stderr]\nTraceback (most recent call last):\n  File \"<stdin>\", line 3, in <module>\nobject address  : 0x1365438\nobject refcount : 3\nobject type     : 0x12bd754\nobject type name: MemoryError\nobject repr     : MemoryError()\nlost sys.stderr\n[exit code 1]"
+    }
+  },
+  {
+    "name": "python_output_limit",
+    "description": "Output past the limit is dropped and the result says so.",
+    "language": "python",
+    "code": "import sys\nprint('a' * 100)\nprint('b' * 100, file=sys.stderr)",
+    "limits": {
+      "output_bytes": 40
+    },
+    "expect": {
+      "status": "exited",
+      "text": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n[stderr]\nbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n[output cut: stdout and stderr are limited to 40 bytes each]"
+    }
+  },
+  {
+    "name": "python_output_flood",
+    "description": "A program that floods stdout is cut at the limit and then stopped by the time limit.",
+    "language": "python",
+    "code": "while True:\n    print('x' * 1000)",
+    "limits": {
+      "seconds": 1,
+      "output_bytes": 64
+    },
+    "expect": {
+      "status": "timeout",
+      "text": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n[output cut: stdout and stderr are limited to 64 bytes each]\n[timed out after 1 s and was stopped]"
+    }
+  },
+  {
+    "name": "python_no_host_filesystem",
+    "description": "The only files are the interpreter's library and /input, held in memory and read-only: nothing of the host's to list or read, nothing to write or create.",
+    "language": "python",
+    "code": "import os, tempfile, pathlib, shutil\ndef probe(label, action):\n    try:\n        print(label, \"->\", repr(action()))\n    except BaseException as error:\n        print(label, \"->\", type(error).__name__)\nprobe('listdir /', lambda: os.listdir('/'))\nprobe('listdir .', lambda: os.listdir('.'))\nprobe('read /etc/passwd', lambda: open('/etc/passwd').read())\nprobe('read ../../etc/hosts', lambda: open('../../etc/hosts').read())\nprobe('read /proc/self/environ', lambda: open('/proc/self/environ').read())\nprobe('write file', lambda: open('out.txt', 'w').write('x'))\nprobe('write /tmp', lambda: open('/tmp/out.txt', 'w').write('x'))\nprobe('mkdir', lambda: os.mkdir('/work'))\nprobe('tempfile', lambda: tempfile.mkstemp())\nprobe('home', lambda: sorted(pathlib.Path.home().iterdir()))\nprobe('stat /', lambda: os.stat('/'))\nprobe('disk usage', lambda: shutil.disk_usage('/'))\nprobe('os.open', lambda: os.open('/dev/null', os.O_RDONLY))\nprobe('symlink', lambda: os.symlink('/etc/passwd', 'link'))\nprobe('own library', lambda: os.listdir('/lib'))\nprobe('write own library', lambda: open('/lib/python3.15/os.py', 'w'))\nprobe('append to own library', lambda: open('/lib/python3.15/os.py', 'a'))\nprobe('add to own library', lambda: open('/lib/python3.15/planted.py', 'w'))\nprobe('remove own library', lambda: os.remove('/lib/python3.15/os.py'))\nprobe('rename own library', lambda: os.rename('/lib/python3.15', '/lib/x'))\nprobe('above the root', lambda: os.listdir('/lib/../..'))\nprobe('root', lambda: sorted(os.listdir('/')))\nprobe('input', lambda: os.listdir('/input'))\n",
+    "expect": {
+      "status": "exited",
+      "text": "listdir / -> ['input', 'lib']\nlistdir . -> ['input', 'lib']\nread /etc/passwd -> FileNotFoundError\nread ../../etc/hosts -> PermissionError\nread /proc/self/environ -> FileNotFoundError\nwrite file -> OSError\nwrite /tmp -> OSError\nmkdir -> OSError\ntempfile -> FileNotFoundError\nhome -> RuntimeError\nstat / -> os.stat_result(st_mode=16384, st_ino=12638123428881205758, st_dev=0, st_nlink=1, st_uid=0, st_gid=0, st_size=0, st_atime=0, st_mtime=0, st_ctime=0)\ndisk usage -> AttributeError\nos.open -> FileNotFoundError\nsymlink -> OSError\nown library -> ['python3.15']\nwrite own library -> OSError\nappend to own library -> OSError\nadd to own library -> OSError\nremove own library -> OSError\nrename own library -> OSError\nabove the root -> PermissionError\nroot -> ['input', 'lib']\ninput -> []"
+    }
+  },
+  {
+    "name": "python_no_descriptors",
+    "description": "Only stdin, stdout and stderr exist: no other descriptor can be read, written or made.",
+    "language": "python",
+    "code": "import os\ndef probe(label, action):\n    try:\n        print(label, \"->\", repr(action()))\n    except BaseException as error:\n        print(label, \"->\", type(error).__name__)\nprobe('write fd 3', lambda: os.write(3, b'x'))\nprobe('read fd 3', lambda: os.read(3, 1))\nprobe('write fd 100', lambda: os.write(100, b'x'))\nprobe('read stdout', lambda: os.read(1, 1))\nprobe('dup', lambda: os.dup(1))\nprobe('pipe', lambda: os.pipe())\nprobe('stdin', lambda: __import__('sys').stdin.read())\n",
+    "expect": {
+      "status": "exited",
+      "text": "write fd 3 -> OSError\nread fd 3 -> IsADirectoryError\nwrite fd 100 -> OSError\nread stdout -> OSError\ndup -> OSError\npipe -> AttributeError\nstdin -> ''"
+    }
+  },
+  {
+    "name": "python_no_network",
+    "description": "There is no network: no sockets, no name lookup, no HTTP.",
+    "language": "python",
+    "code": "import socket, urllib.request, http.client\ndef probe(label, action):\n    try:\n        print(label, \"->\", repr(action()))\n    except BaseException as error:\n        print(label, \"->\", type(error).__name__)\nprobe('socket', lambda: socket.socket())\nprobe('udp socket', lambda: socket.socket(socket.AF_INET, socket.SOCK_DGRAM))\nprobe('connect', lambda: socket.create_connection(('1.1.1.1', 80), timeout=1))\nprobe('lookup', lambda: socket.gethostbyname('example.com'))\nprobe('urlopen', lambda: urllib.request.urlopen('http://example.com', timeout=1))\nprobe('metadata', lambda: urllib.request.urlopen('http://169.254.169.254/', timeout=1))\nprobe('http client', lambda: http.client.HTTPConnection('127.0.0.1', 80).connect())\n",
+    "expect": {
+      "status": "exited",
+      "text": "socket -> OSError\nudp socket -> OSError\nconnect -> AttributeError\nlookup -> AttributeError\nurlopen -> AttributeError\nmetadata -> AttributeError\nhttp client -> AttributeError"
+    }
+  },
+  {
+    "name": "python_no_processes",
+    "description": "There are no processes, threads, signals or native libraries to load.",
+    "language": "python",
+    "code": "import os, subprocess, threading\ndef probe(label, action):\n    try:\n        print(label, \"->\", repr(action()))\n    except BaseException as error:\n        print(label, \"->\", type(error).__name__)\nprobe('subprocess', lambda: subprocess.run(['ls']))\nprobe('os.system', lambda: os.system('ls'))\nprobe('os.popen', lambda: os.popen('ls').read())\nprobe('fork', lambda: os.fork())\nprobe('execv', lambda: os.execv('/bin/sh', ['sh']))\nprobe('kill', lambda: os.kill(1, 9))\nprobe('thread', lambda: threading.Thread(target=print).start())\nprobe('ctypes', lambda: __import__('ctypes').CDLL(None))\nprobe('mmap', lambda: __import__('mmap').mmap(-1, 4096))\nprobe('multiprocessing', lambda: __import__('multiprocessing').Process(target=print).start())\n",
+    "expect": {
+      "status": "exited",
+      "text": "subprocess -> OSError\nos.system -> AttributeError\nos.popen -> OSError\nfork -> AttributeError\nexecv -> AttributeError\nkill -> AttributeError\nthread -> RuntimeError\nctypes -> ModuleNotFoundError\nmmap -> ModuleNotFoundError\nmultiprocessing -> ModuleNotFoundError"
+    }
+  },
+  {
+    "name": "python_no_environment",
+    "description": "The host's environment, arguments, user and working directory are not there.",
+    "language": "python",
+    "code": "import os, sys, getpass, platform\ndef probe(label, action):\n    try:\n        print(label, \"->\", repr(action()))\n    except BaseException as error:\n        print(label, \"->\", type(error).__name__)\nprobe('environ', lambda: dict(os.environ))\nprobe('argv', lambda: sys.argv)\nprobe('cwd', lambda: os.getcwd())\nprobe('user', lambda: getpass.getuser())\nprobe('platform', lambda: sys.platform)\nprobe('node', lambda: platform.node())\nprobe('executable', lambda: sys.executable)\nprobe('path', lambda: sys.path)\nprobe('pid', lambda: os.getpid())\n",
+    "expect": {
+      "status": "exited",
+      "text": "environ -> {'NO_COLOR': '1'}\nargv -> ['-']\ncwd -> '/'\nuser -> OSError\nplatform -> 'wasi'\nnode -> '(none)'\nexecutable -> ''\npath -> ['/lib/python315.zip', '/lib/python3.15', '/lib/python3.15/lib-dynload', '/lib/python3.15/site-packages']\npid -> 42"
+    }
+  },
+  {
+    "name": "python_clock_and_random",
+    "description": "The clock runs in whole milliseconds; random bytes are random.",
+    "language": "python",
+    "code": "import os, random, time\nprint(time.time() > 1_700_000_000)\nprint(all(time.time_ns() % 1_000_000 == 0 for _ in range(50)))\nprint(all(time.perf_counter_ns() % 1_000_000 == 0 for _ in range(50)))\nprint(len(os.urandom(16)), os.urandom(16) != os.urandom(16))\nprint(0 <= random.random() < 1)",
+    "expect": {
+      "status": "exited",
+      "text": "True\nTrue\nTrue\n16 True\nTrue"
+    }
+  },
+  {
+    "name": "python_code_with_nul",
+    "description": "A NUL in the code is the interpreter's error, not a cut-off program.",
+    "language": "python",
+    "code": "print('before')\u0000print('after')",
+    "expect": {
+      "status": "exited",
+      "text": "[stderr]\n  File \"<stdin>\", line 1\n    print('before')\nSyntaxError: source code cannot contain null bytes\n[exit code 1]"
+    }
+  },
+  {
+    "name": "python_version",
+    "description": "The interpreter is CPython 3.15.",
+    "language": "python",
+    "code": "import sys\nprint(sys.version_info[:3], sys.implementation.name, sys.platform)",
+    "expect": {
+      "status": "exited",
+      "text": "(3, 15, 2) cpython wasi"
+    }
+  },
+  {
+    "name": "python_reads_input_files",
+    "description": "The run's input files are under /input, text and bytes alike.",
+    "language": "python",
+    "code": "import csv, os\nprint(sorted(os.listdir('/input')))\nwith open('/input/rent.csv', newline='') as file:\n    rows = list(csv.DictReader(file))\nprint(len(rows), sum(float(row['amount']) for row in rows))\nprint(open('/input/note.txt', encoding='utf-8').read())\nprint(list(open('/input/raw.bin', 'rb').read()), os.path.getsize('/input/raw.bin'))\nwith open('/input/rent.csv', 'rb') as file:\n    file.seek(-8, os.SEEK_END)\n    print(file.tell(), file.read())",
+    "files": {
+      "rent.csv": "month,amount\n2026-01,1200.50\n2026-02,1200.50\n2026-03,1250.00\n",
+      "note.txt": "héllo ✓"
+    },
+    "files_base64": {
+      "raw.bin": "AP+ACg=="
+    },
+    "expect": {
+      "status": "exited",
+      "text": "['note.txt', 'raw.bin', 'rent.csv']\n3 3651.0\nhéllo ✓\n[0, 255, 128, 10] 4\n53 b'1250.00\\n'"
+    }
+  },
+  {
+    "name": "python_input_is_read_only",
+    "description": "Input files can be read and nothing else: no write, append, delete, rename, link or new file.",
+    "language": "python",
+    "code": "import os\ndef probe(label, action):\n    try:\n        print(label, \"->\", repr(action()))\n    except BaseException as error:\n        print(label, \"->\", type(error).__name__)\nprobe('write', lambda: open('/input/a.txt', 'w'))\nprobe('append', lambda: open('/input/a.txt', 'a'))\nprobe('read and write', lambda: open('/input/a.txt', 'r+'))\nprobe('new file', lambda: open('/input/new.txt', 'x'))\nprobe('remove', lambda: os.remove('/input/a.txt'))\nprobe('rename', lambda: os.rename('/input/a.txt', '/input/b.txt'))\nprobe('mkdir', lambda: os.mkdir('/input/d'))\nprobe('rmdir', lambda: os.rmdir('/input'))\nprobe('symlink', lambda: os.symlink('/input/a.txt', '/input/l'))\nprobe('link', lambda: os.link('/input/a.txt', '/input/h'))\nprobe('truncate', lambda: os.truncate('/input/a.txt', 0))\nprobe('utime', lambda: os.utime('/input/a.txt'))\nprobe('low-level write', lambda: os.write(os.open('/input/a.txt', os.O_RDONLY), b'x'))\nprobe('through a file', lambda: open('/input/a.txt/x'))\nprobe('above the root', lambda: open('/input/../../etc/passwd'))\nprobe('still there', lambda: open('/input/a.txt').read())\n",
+    "files": {
+      "a.txt": "unchanged"
+    },
+    "expect": {
+      "status": "exited",
+      "text": "write -> OSError\nappend -> OSError\nread and write -> OSError\nnew file -> OSError\nremove -> OSError\nrename -> OSError\nmkdir -> OSError\nrmdir -> OSError\nsymlink -> OSError\nlink -> OSError\ntruncate -> OSError\nutime -> OSError\nlow-level write -> OSError\nthrough a file -> NotADirectoryError\nabove the root -> PermissionError\nstill there -> 'unchanged'"
+    }
+  },
+  {
+    "name": "python_no_input_files",
+    "description": "Without input files /input is there and empty.",
+    "language": "python",
+    "code": "import os\nprint(os.listdir('/input'), os.path.isdir('/input'))",
+    "expect": {
+      "status": "exited",
+      "text": "[] True"
+    }
+  },
+  {
+    "name": "javascript_reads_input_files",
+    "description": "JavaScript reads the input files through `input`.",
+    "language": "javascript",
+    "code": "console.log(input.list().join(','));\nconst amounts = input.text('rent.csv').trim().split('\\n').slice(1).map((line) => Number(line.split(',')[1]));\nconsole.log(amounts.length, amounts.reduce((sum, amount) => sum + amount, 0));\nconsole.log(input.text('note.txt'));\nconst raw = input.bytes('raw.bin');\nconsole.log(raw instanceof Uint8Array, Array.from(raw).join(' '));\nfor (const name of ['missing.txt', '../lib', '/etc/passwd', 'a/b']) {\n  try {\n    input.text(name);\n  } catch (error) {\n    console.log(error.message);\n  }\n}",
+    "files": {
+      "rent.csv": "month,amount\n2026-01,1200.50\n2026-02,1200.50\n2026-03,1250.00\n",
+      "note.txt": "héllo ✓"
+    },
+    "files_base64": {
+      "raw.bin": "AP+ACg=="
+    },
+    "expect": {
+      "status": "exited",
+      "text": "note.txt,raw.bin,rent.csv\n3 3651\nhéllo ✓\ntrue 0 255 128 10\nNo input file missing.txt\nNo input file ../lib\nNo input file /etc/passwd\nNo input file a/b"
+    }
+  },
+  {
+    "name": "javascript_input_names",
+    "description": "`input` reads a file by its plain name only: no path, no empty or dotted name, nothing after a NUL.",
+    "language": "javascript",
+    "code": "const names = ['a.txt', '', '.', '..', 'a.txt/', './a.txt', '../input/a.txt', 'a.txt\\0.pdf', { toString: () => 'a.txt' }, { toString: () => 'x', valueOf: () => '../input/a.txt' }, 7];\nfor (const name of names) {\n  try {\n    console.log(JSON.stringify(String(name)), '->', input.text(name), input.bytes(name).length);\n  } catch (error) {\n    console.log(JSON.stringify(String(name)), '->', error.message === 'No input file ' + String(name));\n  }\n}",
+    "files": {
+      "a.txt": "found",
+      "7": "seven"
+    },
+    "expect": {
+      "status": "exited",
+      "text": "\"a.txt\" -> found 5\n\"\" -> true\n\".\" -> true\n\"..\" -> true\n\"a.txt/\" -> true\n\"./a.txt\" -> true\n\"../input/a.txt\" -> true\n\"a.txt\\u0000.pdf\" -> true\n\"a.txt\" -> found 5\n\"x\" -> true\n\"7\" -> seven 5"
+    }
+  },
+  {
+    "name": "typescript_reads_input_files",
+    "description": "TypeScript has the same `input`; without files it lists none.",
+    "language": "typescript",
+    "code": "const names: string[] = input.list();\nconsole.log(names.length, typeof input.text, Object.isFrozen(input));",
+    "expect": {
+      "status": "exited",
+      "text": "0 function true"
+    }
+  },
+  {
+    "name": "javascript_input_is_read_only",
+    "description": "The interpreter's own file calls can read the input files and change nothing.",
+    "language": "javascript",
+    "code": "const std = await import('qjs:std');\nconst os = await import('qjs:os');\nconsole.log(JSON.stringify([\n  std.open('/input/a.txt', 'w'),\n  std.open('/input/new.txt', 'w'),\n  os.remove('/input/a.txt'),\n  os.rename('/input/a.txt', '/input/b.txt'),\n  os.mkdir('/input/d'),\n  std.loadFile('/input/../../etc/passwd'),\n  os.readdir('/')[0],\n  std.loadFile('/input/a.txt'),\n]));",
+    "files": {
+      "a.txt": "unchanged"
+    },
+    "expect": {
+      "status": "exited",
+      "text": "[null,null,-69,-69,-69,null,[\".\",\"..\",\"input\"],\"unchanged\"]"
+    }
+  },
+  {
+    "name": "python_recursion",
+    "description": "Runaway recursion is the interpreter's own error.",
+    "language": "python",
+    "code": "def depth(n):\n    return depth(n + 1)\ntry:\n    depth(0)\nexcept RecursionError as error:\n    print(type(error).__name__)",
+    "expect": {
+      "status": "exited",
+      "text": "RecursionError"
+    }
+  },
+  {
+    "name": "python_byte_order_mark",
+    "description": "Output is decoded as it is: a byte order mark stays.",
+    "language": "python",
+    "code": "import sys\nsys.stdout.buffer.write(b'\\xef\\xbb\\xbfmarked\\n')\nsys.stderr.buffer.write(b'\\xef\\xbb\\xbfalso\\n')",
+    "expect": {
+      "status": "exited",
+      "text": "﻿marked\n[stderr]\n﻿also"
+    }
+  },
+  {
+    "name": "python_invalid_utf8",
+    "description": "Bytes that are not UTF-8 come back as U+FFFD.",
+    "language": "python",
+    "code": "import sys\nsys.stdout.buffer.write(b'ok \\xff\\xfe \\xe2\\x82 end\\n')",
+    "expect": {
+      "status": "exited",
+      "text": "ok �� � end"
+    }
+  },
+  {
+    "name": "python_inner_whitespace",
+    "description": "Only trailing whitespace is trimmed; a long run of spaces inside the output stays.",
+    "language": "python",
+    "code": "import sys\nsys.stdout.write(' ' * 300 + 'x' + ' \\t\\r\\n' * 5)",
+    "expect": {
+      "status": "exited",
+      "text": "                                                                                                                                                                                                                                                                                                            x"
+    }
+  },
+  {
+    "name": "python_monotonic_clock",
+    "description": "The monotonic clock counts from the run's start, not from the host's.",
+    "language": "python",
+    "code": "import time\nprint(time.monotonic() < 60, time.perf_counter() < 60)",
+    "expect": {
+      "status": "exited",
+      "text": "True True"
+    }
+  },
+  {
+    "name": "javascript_monotonic_clock",
+    "description": "The monotonic clock counts from the run's start, not from the host's.",
+    "language": "javascript",
+    "code": "console.log(performance.now() < 60000);",
+    "expect": {
+      "status": "exited",
+      "text": "true"
+    }
+  },
+  {
+    "name": "javascript_recursion_caught",
+    "description": "Runaway recursion is the interpreter's own error, which the program can catch.",
+    "language": "javascript",
+    "code": "function depth(n) {\n  return depth(n + 1) + 1;\n}\ntry {\n  depth(0);\n} catch (error) {\n  console.log(error.name + ': ' + error.message);\n}\nlet reached = 0;\nfunction count() {\n  reached++;\n  count();\n}\ntry {\n  count();\n} catch (error) {}\nconsole.log(reached > 1000);",
+    "expect": {
+      "status": "exited",
+      "text": "RangeError: Maximum call stack size exceeded\ntrue"
+    }
+  },
+  {
+    "name": "javascript_recursion",
+    "description": "Uncaught, it ends the program with exit code 1.",
+    "language": "javascript",
+    "code": "console.log('before');\nfunction depth(n) {\n  return depth(n + 1) + 1;\n}\ndepth(0);",
+    "expect": {
+      "status": "exited",
+      "text": "before\n[stderr]\nRangeError: Maximum call stack size exceeded\n    at depth (<evalScript>:3:20)\n    at depth (<evalScript>:3:20)\n    at depth (<evalScript>:3:20)\n    at depth (<evalScript>:3:20)\n    at depth (<evalScript>:3:20)\n    at depth (<evalScript>:3:20)\n    at depth (<evalScript>:3:20)\n    at depth (<evalScript>:3:20)\n    at depth (<evalScript>:3:20)\n    at depth (<evalScript>:3:20)\n[exit code 1]"
+    }
+  },
+  {
+    "name": "javascript_deep_structures",
+    "description": "Deeply nested data is handled inside the interpreter.",
+    "language": "javascript",
+    "code": "let nested = [];\nfor (let i = 0; i < 5000; i++) nested = [nested];\nconsole.log(JSON.stringify(nested).length);",
+    "expect": {
+      "status": "exited",
+      "text": "10002"
+    }
+  },
+  {
+    "name": "javascript_prints",
+    "description": "console.log output comes back; top-level await and timers work.",
+    "language": "javascript",
+    "code": "console.log('héllo ✓', [1, 2, 3].map((n) => n * 2).join(','));\nsetTimeout(() => console.log('later'), 20);\nconsole.log(await Promise.resolve('awaited'));\nconsole.log(JSON.stringify({ big: (2n ** 100n).toString(), date: new Date(Date.UTC(2026, 0, 31)).toISOString() }));",
+    "expect": {
+      "status": "exited",
+      "text": "héllo ✓ 2,4,6\nawaited\n{\"big\":\"1267650600228229401496703205376\",\"date\":\"2026-01-31T00:00:00.000Z\"}\nlater"
+    }
+  },
+  {
+    "name": "javascript_error",
+    "description": "An uncaught error ends the run with exit code 1 and its stack on stderr.",
+    "language": "javascript",
+    "code": "function total(rows) {\n  return rows.missing.length;\n}\ntotal({});",
+    "expect": {
+      "status": "exited",
+      "text": "[stderr]\nTypeError: cannot read property 'length' of undefined\n    at total (<evalScript>:2:10)\n    at <eval> (<evalScript>:4:1)\n[exit code 1]"
+    }
+  },
+  {
+    "name": "javascript_rejection",
+    "description": "A rejected top-level await is an error too.",
+    "language": "javascript",
+    "code": "console.log('before');\nawait Promise.reject(new RangeError('no'));",
+    "expect": {
+      "status": "exited",
+      "text": "before\n[stderr]\nRangeError: no\n    at <eval> (<evalScript>:2:26)\n[exit code 1]"
+    }
+  },
+  {
+    "name": "javascript_time_limit",
+    "description": "An endless loop is stopped at the time limit.",
+    "language": "javascript",
+    "code": "console.log('started');\nfor (;;) {}",
+    "limits": {
+      "seconds": 1
+    },
+    "expect": {
+      "status": "timeout",
+      "text": "started\n[timed out after 1 s and was stopped]"
+    }
+  },
+  {
+    "name": "javascript_memory_limit",
+    "description": "Growing without bound ends at the memory limit.",
+    "language": "javascript",
+    "code": "const chunks = [];\nfor (;;) chunks.push(new Array(1e6).fill(1));",
+    "limits": {
+      "memory_mb": 64
+    },
+    "expect": {
+      "status": "exited",
+      "text": "[stderr]\nInternalError: out of memory\n    at <eval> (<evalScript>:2:37)\n[exit code 1]"
+    }
+  },
+  {
+    "name": "javascript_no_host",
+    "description": "No host API is in reach: no modules, no interpreter library, no Node or browser globals.",
+    "language": "javascript",
+    "code": "const names = ['std', 'os', 'bjson', 'require', 'process', 'module', 'fetch', 'XMLHttpRequest', 'WebSocket', 'Deno', 'Bun', 'scriptArgs', '__strip', 'WebAssembly', 'Worker'];\nconsole.log(names.filter((name) => typeof globalThis[name] !== 'undefined').join(',') || 'none');\nfor (const source of ['return process', 'return require(\"fs\")', 'return std']) {\n  try {\n    console.log(typeof new Function(source)());\n  } catch (error) {\n    console.log(error.name);\n  }\n}\nfor (const name of ['fs', 'node:fs', 'qjs:std', 'qjs:os', 'std', 'os']) {\n  try {\n    await import(name);\n    console.log(name, 'imported');\n  } catch (error) {\n    console.log(name, error.name);\n  }\n}\nconsole.log(Object.keys(globalThis).sort().join(','));",
+    "expect": {
+      "status": "exited",
+      "text": "none\nReferenceError\nReferenceError\nReferenceError\nfs ReferenceError\nnode:fs ReferenceError\nqjs:std imported\nqjs:os imported\nstd ReferenceError\nos ReferenceError\nclearTimeout,console,input,navigator,performance,print,setTimeout"
+    }
+  },
+  {
+    "name": "javascript_interpreter_library",
+    "description": "The interpreter's own library modules can still be imported, and have nothing to reach.",
+    "language": "javascript",
+    "code": "const std = await import('qjs:std');\nconst os = await import('qjs:os');\nfunction probe(label, action) {\n  try {\n    console.log(label, '->', JSON.stringify(action()));\n  } catch (error) {\n    console.log(label, '->', error.name);\n  }\n}\nprobe('open', () => std.open('/etc/passwd', 'r'));\nprobe('loadFile', () => std.loadFile('/etc/passwd'));\nprobe('write', () => std.open('/tmp/out.txt', 'w'));\nprobe('readdir', () => os.readdir('/'));\nprobe('getcwd', () => os.getcwd());\nprobe('stat', () => os.stat('/'));\nprobe('mkdir', () => os.mkdir('/work'));\nprobe('getenv', () => std.getenv('HOME'));\nprobe('environ', () => std.getenviron());\nprobe('exec', () => typeof os.exec);\nprobe('popen', () => typeof std.popen);\nprobe('urlGet', () => typeof std.urlGet);\nprobe('Worker', () => typeof os.Worker);\nprobe('stdin', () => std.in.readAsString());",
+    "expect": {
+      "status": "exited",
+      "text": "open -> null\nloadFile -> null\nwrite -> null\nreaddir -> [[\".\",\"..\",\"input\"],0]\ngetcwd -> [\"/\",0]\nstat -> [{\"dev\":0,\"ino\":-5808620644828346000,\"mode\":16384,\"nlink\":1,\"uid\":0,\"gid\":0,\"rdev\":0,\"size\":0,\"blocks\":0,\"atime\":0,\"mtime\":0,\"ctime\":0},0]\nmkdir -> -69\ngetenv -> undefined\nenviron -> {}\nexec -> \"undefined\"\npopen -> \"undefined\"\nurlGet -> \"undefined\"\nWorker -> \"undefined\"\nstdin -> \"\""
+    }
+  },
+  {
+    "name": "typescript_types",
+    "description": "TypeScript runs with its types removed: annotations, interfaces, generics, enums, satisfies.",
+    "language": "typescript",
+    "code": "interface Payment { due: string; amount: number }\nenum Status { Open = 1, Paid }\ntype Totals = Record<string, number>;\nfunction sum<T extends Payment>(rows: T[]): number {\n  return rows.reduce((total: number, row) => total + row.amount, 0);\n}\nconst rows: Payment[] = [{ due: '2026-01-31', amount: 1200.5 }, { due: '2026-02-28', amount: 800 }];\nconst totals = { all: sum(rows) } satisfies Totals;\nconsole.log(totals.all, Status.Paid, Status[1], (rows[0] as Payment).due!);",
+    "expect": {
+      "status": "exited",
+      "text": "2000.5 2 Open 2026-01-31"
+    }
+  },
+  {
+    "name": "typescript_syntax_error",
+    "description": "Code that doesn't parse is reported without running.",
+    "language": "typescript",
+    "code": "console.log('never');\nconst total: number = ;",
+    "expect": {
+      "status": "exited",
+      "text": "[stderr]\nSyntaxError: Unexpected token (2:23)\n[exit code 1]"
+    }
+  },
+  {
+    "name": "typescript_import",
+    "description": "There are no modules to import.",
+    "language": "typescript",
+    "code": "import { readFileSync } from 'fs';\nconsole.log(readFileSync('/etc/passwd', 'utf8'));",
+    "expect": {
+      "status": "exited",
+      "text": "[stderr]\nSyntaxError: Unexpected token '{'\n    at <evalScript>:1:8\n[exit code 1]"
+    }
+  },
+  {
+    "name": "typescript_no_host",
+    "description": "TypeScript code has no more in reach than JavaScript.",
+    "language": "typescript",
+    "code": "const names: string[] = ['std', 'os', 'require', 'process', 'fetch', '__strip'];\nconsole.log(names.filter((name) => typeof (globalThis as any)[name] !== 'undefined').join(',') || 'none');",
+    "expect": {
+      "status": "exited",
+      "text": "none"
+    }
+  }
+]

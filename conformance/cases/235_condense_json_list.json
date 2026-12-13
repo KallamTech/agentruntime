@@ -1,0 +1,266 @@
+{
+  "name": "235_condense_json_list",
+  "description": "A long JSON list reaches the model condensed: its first 10 items, the failed one, its last 3, the rest counted; recall_result gives it whole.",
+  "host": {
+    "tools": [
+      {
+        "name": "orders",
+        "params": {
+          "q": "string"
+        },
+        "result": "{{\"orders\": [{{\"id\": 0, \"sku\": \"SKU-000\", \"status\": \"paid\", \"total\": 12.5}}, {{\"id\": 1, \"sku\": \"SKU-001\", \"status\": \"paid\", \"total\": 12.5}}, {{\"id\": 2, \"sku\": \"SKU-002\", \"status\": \"paid\", \"total\": 12.5}}, {{\"id\": 3, \"sku\": \"SKU-003\", \"status\": \"paid\", \"total\": 12.5}}, {{\"id\": 4, \"sku\": \"SKU-004\", \"status\": \"paid\", \"total\": 12.5}}, {{\"id\": 5, \"sku\": \"SKU-005\", \"status\": \"paid\", \"total\": 12.5}}, {{\"id\": 6, \"sku\": \"SKU-006\", \"status\": \"paid\", \"total\": 12.5}}, {{\"id\": 7, \"sku\": \"SKU-007\", \"status\": \"paid\", \"total\": 12.5}}, {{\"id\": 8, \"sku\": \"SKU-008\", \"status\": \"paid\", \"total\": 12.5}}, {{\"id\": 9, \"sku\": \"SKU-009\", \"status\": \"paid\", \"total\": 12.5}}, {{\"id\": 10, \"sku\": \"SKU-010\", \"status\": \"paid\", \"total\": 12.5}}, {{\"id\": 11, \"sku\": \"SKU-011\", \"status\": \"paid\", \"total\": 12.5}}, {{\"id\": 12, \"sku\": \"SKU-012\", \"status\": \"paid\", \"total\": 12.5}}, {{\"id\": 13, \"sku\": \"SKU-013\", \"status\": \"paid\", \"total\": 12.5}}, {{\"id\": 14, \"sku\": \"SKU-014\", \"status\": \"paid\", \"total\": 12.5}}, {{\"id\": 15, \"sku\": \"SKU-015\", \"status\": \"paid\", \"total\": 12.5}}, {{\"id\": 16, \"sku\": \"SKU-016\", \"status\": \"paid\", \"total\": 12.5}}, {{\"id\": 17, \"sku\": \"SKU-017\", \"status\": \"paid\", \"total\": 12.5}}, {{\"id\": 18, \"sku\": \"SKU-018\", \"status\": \"paid\", \"total\": 12.5}}, {{\"id\": 19, \"sku\": \"SKU-019\", \"status\": \"paid\", \"total\": 12.5}}, {{\"id\": 20, \"sku\": \"SKU-020\", \"status\": \"paid\", \"total\": 12.5}}, {{\"id\": 21, \"sku\": \"SKU-021\", \"status\": \"paid\", \"total\": 12.5}}, {{\"id\": 22, \"sku\": \"SKU-022\", \"status\": \"failed: card declined\", \"total\": 12.5}}, {{\"id\": 23, \"sku\": \"SKU-023\", \"status\": \"paid\", \"total\": 12.5}}, {{\"id\": 24, \"sku\": \"SKU-024\", \"status\": \"paid\", \"total\": 12.5}}, {{\"id\": 25, \"sku\": \"SKU-025\", \"status\": \"paid\", \"total\": 12.5}}, {{\"id\": 26, \"sku\": \"SKU-026\", \"status\": \"paid\", \"total\": 12.5}}, {{\"id\": 27, \"sku\": \"SKU-027\", \"status\": \"paid\", \"total\": 12.5}}, {{\"id\": 28, \"sku\": \"SKU-028\", \"status\": \"paid\", \"total\": 12.5}}, {{\"id\": 29, \"sku\": \"SKU-029\", \"status\": \"paid\", \"total\": 12.5}}, {{\"id\": 30, \"sku\": \"SKU-030\", \"status\": \"paid\", \"total\": 12.5}}, {{\"id\": 31, \"sku\": \"SKU-031\", \"status\": \"paid\", \"total\": 12.5}}, {{\"id\": 32, \"sku\": \"SKU-032\", \"status\": \"paid\", \"total\": 12.5}}, {{\"id\": 33, \"sku\": \"SKU-033\", \"status\": \"paid\", \"total\": 12.5}}, {{\"id\": 34, \"sku\": \"SKU-034\", \"status\": \"paid\", \"total\": 12.5}}, {{\"id\": 35, \"sku\": \"SKU-035\", \"status\": \"paid\", \"total\": 12.5}}, {{\"id\": 36, \"sku\": \"SKU-036\", \"status\": \"paid\", \"total\": 12.5}}, {{\"id\": 37, \"sku\": \"SKU-037\", \"status\": \"paid\", \"total\": 12.5}}, {{\"id\": 38, \"sku\": \"SKU-038\", \"status\": \"paid\", \"total\": 12.5}}, {{\"id\": 39, \"sku\": \"SKU-039\", \"status\": \"paid\", \"total\": 12.5}}], \"next\": null}}"
+      }
+    ],
+    "results": true,
+    "limits": {
+      "store_results_from_chars": 100,
+      "condense_results_from_chars": 500
+    }
+  },
+  "model": [
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "orders",
+          "id": "r1",
+          "args": {
+            "q": "all"
+          }
+        }
+      ]
+    },
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "recall_result",
+          "id": "k1",
+          "args": {
+            "ref": "r1"
+          }
+        }
+      ]
+    },
+    {
+      "content": "Done."
+    }
+  ],
+  "steps": [
+    {
+      "user": "Any failed orders?"
+    }
+  ],
+  "expect": {
+    "model_calls": [
+      {
+        "tools": [
+          "orders",
+          "recall_result"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Any failed orders?"
+          }
+        ]
+      },
+      {
+        "tools": [
+          "orders",
+          "recall_result"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Any failed orders?"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "r1",
+                "name": "orders",
+                "args": {
+                  "q": "all"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "[Condensed: long lists and repeated lines shortened. The whole result: recall_result(ref=\"r1\").]\n{\"orders\": [{\"id\": 0, \"sku\": \"SKU-000\", \"status\": \"paid\", \"total\": 12.5},{\"id\": 1, \"sku\": \"SKU-001\", \"status\": \"paid\", \"total\": 12.5},{\"id\": 2, \"sku\": \"SKU-002\", \"status\": \"paid\", \"total\": 12.5},{\"id\": 3, \"sku\": \"SKU-003\", \"status\": \"paid\", \"total\": 12.5},{\"id\": 4, \"sku\": \"SKU-004\", \"status\": \"paid\", \"total\": 12.5},{\"id\": 5, \"sku\": \"SKU-005\", \"status\": \"paid\", \"total\": 12.5},{\"id\": 6, \"sku\": \"SKU-006\", \"status\": \"paid\", \"total\": 12.5},{\"id\": 7, \"sku\": \"SKU-007\", \"status\": \"paid\", \"total\": 12.5},{\"id\": 8, \"sku\": \"SKU-008\", \"status\": \"paid\", \"total\": 12.5},{\"id\": 9, \"sku\": \"SKU-009\", \"status\": \"paid\", \"total\": 12.5},\"[… 12 items left out]\",{\"id\": 22, \"sku\": \"SKU-022\", \"status\": \"failed: card declined\", \"total\": 12.5},\"[… 14 items left out]\",{\"id\": 37, \"sku\": \"SKU-037\", \"status\": \"paid\", \"total\": 12.5},{\"id\": 38, \"sku\": \"SKU-038\", \"status\": \"paid\", \"total\": 12.5},{\"id\": 39, \"sku\": \"SKU-039\", \"status\": \"paid\", \"total\": 12.5}], \"next\": null}",
+            "name": "orders",
+            "tool_call_id": "r1"
+          }
+        ]
+      },
+      {
+        "tools": [
+          "orders",
+          "recall_result"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Any failed orders?"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "r1",
+                "name": "orders",
+                "args": {
+                  "q": "all"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "[Condensed: long lists and repeated lines shortened. The whole result: recall_result(ref=\"r1\").]\n{\"orders\": [{\"id\": 0, \"sku\": \"SKU-000\", \"status\": \"paid\", \"total\": 12.5},{\"id\": 1, \"sku\": \"SKU-001\", \"status\": \"paid\", \"total\": 12.5},{\"id\": 2, \"sku\": \"SKU-002\", \"status\": \"paid\", \"total\": 12.5},{\"id\": 3, \"sku\": \"SKU-003\", \"status\": \"paid\", \"total\": 12.5},{\"id\": 4, \"sku\": \"SKU-004\", \"status\": \"paid\", \"total\": 12.5},{\"id\": 5, \"sku\": \"SKU-005\", \"status\": \"paid\", \"total\": 12.5},{\"id\": 6, \"sku\": \"SKU-006\", \"status\": \"paid\", \"total\": 12.5},{\"id\": 7, \"sku\": \"SKU-007\", \"status\": \"paid\", \"total\": 12.5},{\"id\": 8, \"sku\": \"SKU-008\", \"status\": \"paid\", \"total\": 12.5},{\"id\": 9, \"sku\": \"SKU-009\", \"status\": \"paid\", \"total\": 12.5},\"[… 12 items left out]\",{\"id\": 22, \"sku\": \"SKU-022\", \"status\": \"failed: card declined\", \"total\": 12.5},\"[… 14 items left out]\",{\"id\": 37, \"sku\": \"SKU-037\", \"status\": \"paid\", \"total\": 12.5},{\"id\": 38, \"sku\": \"SKU-038\", \"status\": \"paid\", \"total\": 12.5},{\"id\": 39, \"sku\": \"SKU-039\", \"status\": \"paid\", \"total\": 12.5}], \"next\": null}",
+            "name": "orders",
+            "tool_call_id": "r1"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "k1",
+                "name": "recall_result",
+                "args": {
+                  "ref": "r1"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "{\"orders\": [{\"id\": 0, \"sku\": \"SKU-000\", \"status\": \"paid\", \"total\": 12.5}, {\"id\": 1, \"sku\": \"SKU-001\", \"status\": \"paid\", \"total\": 12.5}, {\"id\": 2, \"sku\": \"SKU-002\", \"status\": \"paid\", \"total\": 12.5}, {\"id\": 3, \"sku\": \"SKU-003\", \"status\": \"paid\", \"total\": 12.5}, {\"id\": 4, \"sku\": \"SKU-004\", \"status\": \"paid\", \"total\": 12.5}, {\"id\": 5, \"sku\": \"SKU-005\", \"status\": \"paid\", \"total\": 12.5}, {\"id\": 6, \"sku\": \"SKU-006\", \"status\": \"paid\", \"total\": 12.5}, {\"id\": 7, \"sku\": \"SKU-007\", \"status\": \"paid\", \"total\": 12.5}, {\"id\": 8, \"sku\": \"SKU-008\", \"status\": \"paid\", \"total\": 12.5}, {\"id\": 9, \"sku\": \"SKU-009\", \"status\": \"paid\", \"total\": 12.5}, {\"id\": 10, \"sku\": \"SKU-010\", \"status\": \"paid\", \"total\": 12.5}, {\"id\": 11, \"sku\": \"SKU-011\", \"status\": \"paid\", \"total\": 12.5}, {\"id\": 12, \"sku\": \"SKU-012\", \"status\": \"paid\", \"total\": 12.5}, {\"id\": 13, \"sku\": \"SKU-013\", \"status\": \"paid\", \"total\": 12.5}, {\"id\": 14, \"sku\": \"SKU-014\", \"status\": \"paid\", \"total\": 12.5}, {\"id\": 15, \"sku\": \"SKU-015\", \"status\": \"paid\", \"total\": 12.5}, {\"id\": 16, \"sku\": \"SKU-016\", \"status\": \"paid\", \"total\": 12.5}, {\"id\": 17, \"sku\": \"SKU-017\", \"status\": \"paid\", \"total\": 12.5}, {\"id\": 18, \"sku\": \"SKU-018\", \"status\": \"paid\", \"total\": 12.5}, {\"id\": 19, \"sku\": \"SKU-019\", \"status\": \"paid\", \"total\": 12.5}, {\"id\": 20, \"sku\": \"SKU-020\", \"status\": \"paid\", \"total\": 12.5}, {\"id\": 21, \"sku\": \"SKU-021\", \"status\": \"paid\", \"total\": 12.5}, {\"id\": 22, \"sku\": \"SKU-022\", \"status\": \"failed: card declined\", \"total\": 12.5}, {\"id\": 23, \"sku\": \"SKU-023\", \"status\": \"paid\", \"total\": 12.5}, {\"id\": 24, \"sku\": \"SKU-024\", \"status\": \"paid\", \"total\": 12.5}, {\"id\": 25, \"sku\": \"SKU-025\", \"status\": \"paid\", \"total\": 12.5}, {\"id\": 26, \"sku\": \"SKU-026\", \"status\": \"paid\", \"total\": 12.5}, {\"id\": 27, \"sku\": \"SKU-027\", \"status\": \"paid\", \"total\": 12.5}, {\"id\": 28, \"sku\": \"SKU-028\", \"status\": \"paid\", \"total\": 12.5}, {\"id\": 29, \"sku\": \"SKU-029\", \"status\": \"paid\", \"total\": 12.5}, {\"id\": 30, \"sku\": \"SKU-030\", \"status\": \"paid\", \"total\": 12.5}, {\"id\": 31, \"sku\": \"SKU-031\", \"status\": \"paid\", \"total\": 12.5}, {\"id\": 32, \"sku\": \"SKU-032\", \"status\": \"paid\", \"total\": 12.5}, {\"id\": 33, \"sku\": \"SKU-033\", \"status\": \"paid\", \"total\": 12.5}, {\"id\": 34, \"sku\": \"SKU-034\", \"status\": \"paid\", \"total\": 12.5}, {\"id\": 35, \"sku\": \"SKU-035\", \"status\": \"paid\", \"total\": 12.5}, {\"id\": 36, \"sku\": \"SKU-036\", \"status\": \"paid\", \"total\": 12.5}, {\"id\": 37, \"sku\": \"SKU-037\", \"status\": \"paid\", \"total\": 12.5}, {\"id\": 38, \"sku\": \"SKU-038\", \"status\": \"paid\", \"total\": 12.5}, {\"id\": 39, \"sku\": \"SKU-039\", \"status\": \"paid\", \"total\": 12.5}], \"next\": null}",
+            "name": "recall_result",
+            "tool_call_id": "k1"
+          }
+        ]
+      }
+    ],
+    "messages": [
+      {
+        "role": "user",
+        "content": "Any failed orders?"
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "r1",
+            "name": "orders",
+            "args": {
+              "q": "all"
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "content": "[Condensed: long lists and repeated lines shortened. The whole result: recall_result(ref=\"r1\").]\n{\"orders\": [{\"id\": 0, \"sku\": \"SKU-000\", \"status\": \"paid\", \"total\": 12.5},{\"id\": 1, \"sku\": \"SKU-001\", \"status\": \"paid\", \"total\": 12.5},{\"id\": 2, \"sku\": \"SKU-002\", \"status\": \"paid\", \"total\": 12.5},{\"id\": 3, \"sku\": \"SKU-003\", \"status\": \"paid\", \"total\": 12.5},{\"id\": 4, \"sku\": \"SKU-004\", \"status\": \"paid\", \"total\": 12.5},{\"id\": 5, \"sku\": \"SKU-005\", \"status\": \"paid\", \"total\": 12.5},{\"id\": 6, \"sku\": \"SKU-006\", \"status\": \"paid\", \"total\": 12.5},{\"id\": 7, \"sku\": \"SKU-007\", \"status\": \"paid\", \"total\": 12.5},{\"id\": 8, \"sku\": \"SKU-008\", \"status\": \"paid\", \"total\": 12.5},{\"id\": 9, \"sku\": \"SKU-009\", \"status\": \"paid\", \"total\": 12.5},\"[… 12 items left out]\",{\"id\": 22, \"sku\": \"SKU-022\", \"status\": \"failed: card declined\", \"total\": 12.5},\"[… 14 items left out]\",{\"id\": 37, \"sku\": \"SKU-037\", \"status\": \"paid\", \"total\": 12.5},{\"id\": 38, \"sku\": \"SKU-038\", \"status\": \"paid\", \"total\": 12.5},{\"id\": 39, \"sku\": \"SKU-039\", \"status\": \"paid\", \"total\": 12.5}], \"next\": null}",
+        "name": "orders",
+        "tool_call_id": "r1"
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "k1",
+            "name": "recall_result",
+            "args": {
+              "ref": "r1"
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "content": "{\"orders\": [{\"id\": 0, \"sku\": \"SKU-000\", \"status\": \"paid\", \"total\": 12.5}, {\"id\": 1, \"sku\": \"SKU-001\", \"status\": \"paid\", \"total\": 12.5}, {\"id\": 2, \"sku\": \"SKU-002\", \"status\": \"paid\", \"total\": 12.5}, {\"id\": 3, \"sku\": \"SKU-003\", \"status\": \"paid\", \"total\": 12.5}, {\"id\": 4, \"sku\": \"SKU-004\", \"status\": \"paid\", \"total\": 12.5}, {\"id\": 5, \"sku\": \"SKU-005\", \"status\": \"paid\", \"total\": 12.5}, {\"id\": 6, \"sku\": \"SKU-006\", \"status\": \"paid\", \"total\": 12.5}, {\"id\": 7, \"sku\": \"SKU-007\", \"status\": \"paid\", \"total\": 12.5}, {\"id\": 8, \"sku\": \"SKU-008\", \"status\": \"paid\", \"total\": 12.5}, {\"id\": 9, \"sku\": \"SKU-009\", \"status\": \"paid\", \"total\": 12.5}, {\"id\": 10, \"sku\": \"SKU-010\", \"status\": \"paid\", \"total\": 12.5}, {\"id\": 11, \"sku\": \"SKU-011\", \"status\": \"paid\", \"total\": 12.5}, {\"id\": 12, \"sku\": \"SKU-012\", \"status\": \"paid\", \"total\": 12.5}, {\"id\": 13, \"sku\": \"SKU-013\", \"status\": \"paid\", \"total\": 12.5}, {\"id\": 14, \"sku\": \"SKU-014\", \"status\": \"paid\", \"total\": 12.5}, {\"id\": 15, \"sku\": \"SKU-015\", \"status\": \"paid\", \"total\": 12.5}, {\"id\": 16, \"sku\": \"SKU-016\", \"status\": \"paid\", \"total\": 12.5}, {\"id\": 17, \"sku\": \"SKU-017\", \"status\": \"paid\", \"total\": 12.5}, {\"id\": 18, \"sku\": \"SKU-018\", \"status\": \"paid\", \"total\": 12.5}, {\"id\": 19, \"sku\": \"SKU-019\", \"status\": \"paid\", \"total\": 12.5}, {\"id\": 20, \"sku\": \"SKU-020\", \"status\": \"paid\", \"total\": 12.5}, {\"id\": 21, \"sku\": \"SKU-021\", \"status\": \"paid\", \"total\": 12.5}, {\"id\": 22, \"sku\": \"SKU-022\", \"status\": \"failed: card declined\", \"total\": 12.5}, {\"id\": 23, \"sku\": \"SKU-023\", \"status\": \"paid\", \"total\": 12.5}, {\"id\": 24, \"sku\": \"SKU-024\", \"status\": \"paid\", \"total\": 12.5}, {\"id\": 25, \"sku\": \"SKU-025\", \"status\": \"paid\", \"total\": 12.5}, {\"id\": 26, \"sku\": \"SKU-026\", \"status\": \"paid\", \"total\": 12.5}, {\"id\": 27, \"sku\": \"SKU-027\", \"status\": \"paid\", \"total\": 12.5}, {\"id\": 28, \"sku\": \"SKU-028\", \"status\": \"paid\", \"total\": 12.5}, {\"id\": 29, \"sku\": \"SKU-029\", \"status\": \"paid\", \"total\": 12.5}, {\"id\": 30, \"sku\": \"SKU-030\", \"status\": \"paid\", \"total\": 12.5}, {\"id\": 31, \"sku\": \"SKU-031\", \"status\": \"paid\", \"total\": 12.5}, {\"id\": 32, \"sku\": \"SKU-032\", \"status\": \"paid\", \"total\": 12.5}, {\"id\": 33, \"sku\": \"SKU-033\", \"status\": \"paid\", \"total\": 12.5}, {\"id\": 34, \"sku\": \"SKU-034\", \"status\": \"paid\", \"total\": 12.5}, {\"id\": 35, \"sku\": \"SKU-035\", \"status\": \"paid\", \"total\": 12.5}, {\"id\": 36, \"sku\": \"SKU-036\", \"status\": \"paid\", \"total\": 12.5}, {\"id\": 37, \"sku\": \"SKU-037\", \"status\": \"paid\", \"total\": 12.5}, {\"id\": 38, \"sku\": \"SKU-038\", \"status\": \"paid\", \"total\": 12.5}, {\"id\": 39, \"sku\": \"SKU-039\", \"status\": \"paid\", \"total\": 12.5}], \"next\": null}",
+        "name": "recall_result",
+        "tool_call_id": "k1"
+      },
+      {
+        "role": "assistant",
+        "content": "Done."
+      }
+    ],
+    "steps": [
+      {
+        "events": [
+          {
+            "type": "model_start",
+            "phase": "question"
+          },
+          {
+            "type": "tool_status",
+            "text": "⏳ orders"
+          },
+          {
+            "type": "step_start",
+            "stepType": "tool",
+            "stepKey": "orders",
+            "index": 0,
+            "label": "orders"
+          },
+          {
+            "type": "step_end",
+            "stepType": "tool",
+            "status": "completed"
+          },
+          {
+            "type": "model_start",
+            "phase": "results"
+          },
+          {
+            "type": "tool_status",
+            "text": "⏳ recall_result"
+          },
+          {
+            "type": "step_start",
+            "stepType": "tool",
+            "stepKey": "recall_result",
+            "index": 0,
+            "label": "recall_result"
+          },
+          {
+            "type": "step_end",
+            "stepType": "tool",
+            "status": "completed"
+          },
+          {
+            "type": "model_start",
+            "phase": "results"
+          }
+        ],
+        "pause": null,
+        "run": "done"
+      }
+    ]
+  }
+}

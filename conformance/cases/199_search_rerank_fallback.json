@@ -1,0 +1,86 @@
+{
+  "name": "199_search_rerank_fallback",
+  "description": "A reranker that raises leaves the fused order: the search never fails for the reranker.",
+  "helper": "search",
+  "args": {
+    "embedder": false,
+    "reranker": "failing",
+    "ops": [
+      {
+        "op": "put",
+        "doc": "1",
+        "title": "Lease",
+        "pages": [
+          "The rent is due monthly. Rent, rent, rent: the rent goes up each year.",
+          "The tenant pays the rent and the deposit before moving in."
+        ]
+      },
+      {
+        "op": "search",
+        "query": "rent deposit",
+        "limit": 2
+      },
+      {
+        "op": "search",
+        "query": "rent deposit",
+        "limit": 2,
+        "rerank": true
+      },
+      {
+        "op": "reranked"
+      }
+    ]
+  },
+  "expect": {
+    "other_model_calls": {},
+    "output": [
+      null,
+      [
+        {
+          "doc": "1",
+          "title": "Lease",
+          "page": 2,
+          "text": "The tenant pays the rent and the deposit before moving in."
+        },
+        {
+          "doc": "1",
+          "title": "Lease",
+          "page": 1,
+          "text": "The rent is due monthly. Rent, rent, rent: the rent goes up each year."
+        }
+      ],
+      [
+        {
+          "doc": "1",
+          "title": "Lease",
+          "page": 2,
+          "text": "The tenant pays the rent and the deposit before moving in."
+        },
+        {
+          "doc": "1",
+          "title": "Lease",
+          "page": 1,
+          "text": "The rent is due monthly. Rent, rent, rent: the rent goes up each year."
+        }
+      ],
+      [
+        {
+          "query": "rent deposit",
+          "candidates": [
+            {
+              "doc": "1",
+              "page": 2,
+              "text": "The tenant pays the rent and the deposit before moving in."
+            },
+            {
+              "doc": "1",
+              "page": 1,
+              "text": "The rent is due monthly. Rent, rent, rent: the rent goes up each year."
+            }
+          ],
+          "top_n": 2
+        }
+      ]
+    ]
+  }
+}

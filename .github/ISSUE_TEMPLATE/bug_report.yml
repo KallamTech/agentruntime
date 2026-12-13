@@ -1,0 +1,35 @@
+name: Bug report
+description: The engine did something other than the spec says.
+labels: [bug]
+body:
+  - type: dropdown
+    id: implementation
+    attributes:
+      label: Implementation
+      options: [Python, TypeScript, Both]
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      placeholder: "0.1.0"
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Reproduction
+      description: >
+        A minimal host, the scripted model replies (ScriptedChatModel) and the steps. A conformance
+        case that fails is the best reproduction.
+      render: python
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected and actual behaviour
+      description: What you expected (with the SPEC section, if you know it) and what happened.
+    validations:
+      required: true

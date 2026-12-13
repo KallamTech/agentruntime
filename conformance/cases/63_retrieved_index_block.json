@@ -1,0 +1,229 @@
+{
+  "name": "63_retrieved_index_block",
+  "description": "The engine renders the thread's retrieved index after the memory context, from the next turn on, byte for byte.",
+  "host": {
+    "tools": [
+      {
+        "name": "read",
+        "params": {
+          "doc": "string"
+        },
+        "result": "[Document 4, Page 2]\nRent is 4,250.",
+        "retrieve": {
+          "key": "document:4:p:2",
+          "kind": "document",
+          "label": "Document 4, Page 2"
+        }
+      }
+    ]
+  },
+  "model": [
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "read",
+          "id": "r1",
+          "args": {
+            "doc": "lease"
+          }
+        }
+      ]
+    },
+    {
+      "content": "4,250."
+    },
+    {
+      "content": "As above, 4,250."
+    }
+  ],
+  "steps": [
+    {
+      "user": "Rent?"
+    },
+    {
+      "user": "Rent again?"
+    }
+  ],
+  "expect": {
+    "model_calls": [
+      {
+        "tools": [
+          "read"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Rent?"
+          }
+        ]
+      },
+      {
+        "tools": [
+          "read"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Rent?"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "r1",
+                "name": "read",
+                "args": {
+                  "doc": "lease"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "[Document 4, Page 2]\nRent is 4,250.",
+            "name": "read",
+            "tool_call_id": "r1"
+          }
+        ]
+      },
+      {
+        "tools": [
+          "read"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Rent?"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "r1",
+                "name": "read",
+                "args": {
+                  "doc": "lease"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "[Document 4, Page 2]\nRent is 4,250.",
+            "name": "read",
+            "tool_call_id": "r1"
+          },
+          {
+            "role": "assistant",
+            "content": "4,250."
+          },
+          {
+            "role": "user",
+            "content": "Rent again?"
+          },
+          {
+            "role": "system",
+            "content": "## Already retrieved this session\n\nThis content has already been fetched and is in the conversation above.\nReference it directly; do NOT fetch it again:\n\n- document: Document 4, Page 2"
+          }
+        ]
+      }
+    ],
+    "messages": [
+      {
+        "role": "user",
+        "content": "Rent?"
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "r1",
+            "name": "read",
+            "args": {
+              "doc": "lease"
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "content": "[Document 4, Page 2]\nRent is 4,250.",
+        "name": "read",
+        "tool_call_id": "r1"
+      },
+      {
+        "role": "assistant",
+        "content": "4,250."
+      },
+      {
+        "role": "user",
+        "content": "Rent again?"
+      },
+      {
+        "role": "assistant",
+        "content": "As above, 4,250."
+      }
+    ],
+    "steps": [
+      {
+        "events": [
+          {
+            "type": "model_start",
+            "phase": "question"
+          },
+          {
+            "type": "tool_status",
+            "text": "⏳ read"
+          },
+          {
+            "type": "step_start",
+            "stepType": "tool",
+            "stepKey": "read",
+            "index": 0,
+            "label": "read"
+          },
+          {
+            "type": "step_end",
+            "stepType": "tool",
+            "status": "completed"
+          },
+          {
+            "type": "model_start",
+            "phase": "results"
+          }
+        ],
+        "pause": null,
+        "run": "done"
+      },
+      {
+        "events": [
+          {
+            "type": "model_start",
+            "phase": "question"
+          }
+        ],
+        "pause": null,
+        "run": "done"
+      }
+    ]
+  }
+}

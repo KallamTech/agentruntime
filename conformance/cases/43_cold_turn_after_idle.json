@@ -1,0 +1,229 @@
+{
+  "name": "43_cold_turn_after_idle",
+  "description": "A turn after the cache's time-to-live starts cold: earlier stored results reach the model as references.",
+  "host": {
+    "tools": [
+      {
+        "name": "search",
+        "description": "Search the documents.",
+        "params": {
+          "query": "string"
+        },
+        "result": "Found {query}."
+      }
+    ],
+    "results": true,
+    "limits": {
+      "store_results_from_chars": 10
+    }
+  },
+  "model": [
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "search",
+          "id": "c1",
+          "args": {
+            "query": "lease"
+          }
+        }
+      ]
+    },
+    {
+      "content": "The lease ends in May."
+    },
+    {
+      "content": "The deposit is two months."
+    }
+  ],
+  "steps": [
+    {
+      "user": "When does the lease end?"
+    },
+    {
+      "user": "And the deposit?",
+      "after_idle": 7200
+    }
+  ],
+  "expect": {
+    "model_calls": [
+      {
+        "tools": [
+          "search",
+          "recall_result"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "When does the lease end?"
+          }
+        ]
+      },
+      {
+        "tools": [
+          "search",
+          "recall_result"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "When does the lease end?"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "c1",
+                "name": "search",
+                "args": {
+                  "query": "lease"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Found lease.",
+            "name": "search",
+            "tool_call_id": "c1"
+          }
+        ]
+      },
+      {
+        "tools": [
+          "search",
+          "recall_result"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "When does the lease end?"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "c1",
+                "name": "search",
+                "args": {
+                  "query": "lease"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "[Stored result ref='c1': search, 12 characters, from an earlier turn]\nBegan: Found lease.…\nExact text: recall_result(ref=\"c1\"), pages=[…] for parts; faster than searching again.",
+            "name": "search",
+            "tool_call_id": "c1"
+          },
+          {
+            "role": "assistant",
+            "content": "The lease ends in May."
+          },
+          {
+            "role": "user",
+            "content": "And the deposit?"
+          }
+        ]
+      }
+    ],
+    "messages": [
+      {
+        "role": "user",
+        "content": "When does the lease end?"
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "c1",
+            "name": "search",
+            "args": {
+              "query": "lease"
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "content": "[Stored result ref='c1': search, 12 characters, from an earlier turn]\nBegan: Found lease.…\nExact text: recall_result(ref=\"c1\"), pages=[…] for parts; faster than searching again.",
+        "name": "search",
+        "tool_call_id": "c1"
+      },
+      {
+        "role": "assistant",
+        "content": "The lease ends in May."
+      },
+      {
+        "role": "user",
+        "content": "And the deposit?"
+      },
+      {
+        "role": "assistant",
+        "content": "The deposit is two months."
+      }
+    ],
+    "steps": [
+      {
+        "events": [
+          {
+            "type": "model_start",
+            "phase": "question"
+          },
+          {
+            "type": "tool_status",
+            "text": "⏳ search"
+          },
+          {
+            "type": "step_start",
+            "stepType": "tool",
+            "stepKey": "search",
+            "index": 0,
+            "label": "search"
+          },
+          {
+            "type": "step_end",
+            "stepType": "tool",
+            "status": "completed"
+          },
+          {
+            "type": "model_start",
+            "phase": "results"
+          }
+        ],
+        "pause": null,
+        "run": "done"
+      },
+      {
+        "events": [
+          {
+            "type": "model_start",
+            "phase": "question"
+          }
+        ],
+        "pause": null,
+        "run": "done"
+      }
+    ]
+  }
+}

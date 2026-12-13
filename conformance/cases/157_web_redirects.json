@@ -1,0 +1,333 @@
+{
+  "name": "157_web_redirects",
+  "description": "Redirects are followed within the site only (a relative location resolves against the page's folder); a redirect to another site, scheme-relative included, is not followed and names the new address, and one to another scheme is refused.",
+  "host": {
+    "web": {
+      "pages": {
+        "https://flour.example/docs/a": {
+          "status": 302,
+          "headers": {
+            "location": "b?v=2"
+          }
+        },
+        "https://flour.example/docs/b?v=2": {
+          "status": 200,
+          "headers": {
+            "content-type": "text/plain"
+          },
+          "body": "Moved here."
+        },
+        "https://flour.example/shop": {
+          "status": 302,
+          "headers": {
+            "location": "https://Shop.example/flour"
+          }
+        },
+        "https://flour.example/cdn": {
+          "status": 301,
+          "headers": {
+            "location": "//cdn.example/x"
+          }
+        },
+        "https://flour.example/mail": {
+          "status": 302,
+          "headers": {
+            "location": "mailto:mill@flour.example"
+          }
+        }
+      }
+    }
+  },
+  "model": [
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "read_web_page",
+          "id": "r1",
+          "args": {
+            "url": "https://flour.example/docs/a"
+          }
+        },
+        {
+          "name": "read_web_page",
+          "id": "r2",
+          "args": {
+            "url": "https://flour.example/shop"
+          }
+        },
+        {
+          "name": "read_web_page",
+          "id": "r3",
+          "args": {
+            "url": "https://flour.example/cdn"
+          }
+        },
+        {
+          "name": "read_web_page",
+          "id": "r4",
+          "args": {
+            "url": "https://flour.example/mail"
+          }
+        }
+      ]
+    },
+    {
+      "content": "Done."
+    }
+  ],
+  "steps": [
+    {
+      "user": "Read the flour pages."
+    }
+  ],
+  "expect": {
+    "model_calls": [
+      {
+        "tools": [
+          "read_web_page"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Read the flour pages."
+          }
+        ]
+      },
+      {
+        "tools": [
+          "read_web_page"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Read the flour pages."
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "r1",
+                "name": "read_web_page",
+                "args": {
+                  "url": "https://flour.example/docs/a"
+                }
+              },
+              {
+                "id": "r2",
+                "name": "read_web_page",
+                "args": {
+                  "url": "https://flour.example/shop"
+                }
+              },
+              {
+                "id": "r3",
+                "name": "read_web_page",
+                "args": {
+                  "url": "https://flour.example/cdn"
+                }
+              },
+              {
+                "id": "r4",
+                "name": "read_web_page",
+                "args": {
+                  "url": "https://flour.example/mail"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Address: https://flour.example/docs/b?v=2\n\nMoved here.",
+            "name": "read_web_page",
+            "tool_call_id": "r1"
+          },
+          {
+            "role": "tool",
+            "content": "The page has moved to another site: https://Shop.example/flour\nRead that address instead.",
+            "name": "read_web_page",
+            "tool_call_id": "r2"
+          },
+          {
+            "role": "tool",
+            "content": "The page has moved to another site: https://cdn.example/x\nRead that address instead.",
+            "name": "read_web_page",
+            "tool_call_id": "r3"
+          },
+          {
+            "role": "tool",
+            "content": "That address can't be read: the URL must be http or https.",
+            "name": "read_web_page",
+            "tool_call_id": "r4"
+          }
+        ]
+      }
+    ],
+    "messages": [
+      {
+        "role": "user",
+        "content": "Read the flour pages."
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "r1",
+            "name": "read_web_page",
+            "args": {
+              "url": "https://flour.example/docs/a"
+            }
+          },
+          {
+            "id": "r2",
+            "name": "read_web_page",
+            "args": {
+              "url": "https://flour.example/shop"
+            }
+          },
+          {
+            "id": "r3",
+            "name": "read_web_page",
+            "args": {
+              "url": "https://flour.example/cdn"
+            }
+          },
+          {
+            "id": "r4",
+            "name": "read_web_page",
+            "args": {
+              "url": "https://flour.example/mail"
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "content": "Address: https://flour.example/docs/b?v=2\n\nMoved here.",
+        "name": "read_web_page",
+        "tool_call_id": "r1"
+      },
+      {
+        "role": "tool",
+        "content": "The page has moved to another site: https://Shop.example/flour\nRead that address instead.",
+        "name": "read_web_page",
+        "tool_call_id": "r2"
+      },
+      {
+        "role": "tool",
+        "content": "The page has moved to another site: https://cdn.example/x\nRead that address instead.",
+        "name": "read_web_page",
+        "tool_call_id": "r3"
+      },
+      {
+        "role": "tool",
+        "content": "That address can't be read: the URL must be http or https.",
+        "name": "read_web_page",
+        "tool_call_id": "r4"
+      },
+      {
+        "role": "assistant",
+        "content": "Done."
+      }
+    ],
+    "steps": [
+      {
+        "events": [
+          {
+            "type": "model_start",
+            "phase": "question"
+          },
+          {
+            "type": "tool_status",
+            "text": "⏳ Reading flour.example"
+          },
+          {
+            "type": "step_start",
+            "stepType": "tool",
+            "stepKey": "read_web_page",
+            "index": 0,
+            "label": "Reading flour.example"
+          },
+          {
+            "type": "step_end",
+            "stepType": "tool",
+            "status": "completed"
+          },
+          {
+            "type": "tool_status",
+            "text": "⏳ Reading flour.example"
+          },
+          {
+            "type": "step_start",
+            "stepType": "tool",
+            "stepKey": "read_web_page",
+            "index": 1,
+            "label": "Reading flour.example"
+          },
+          {
+            "type": "step_end",
+            "stepType": "tool",
+            "status": "completed"
+          },
+          {
+            "type": "tool_status",
+            "text": "⏳ Reading flour.example"
+          },
+          {
+            "type": "step_start",
+            "stepType": "tool",
+            "stepKey": "read_web_page",
+            "index": 2,
+            "label": "Reading flour.example"
+          },
+          {
+            "type": "step_end",
+            "stepType": "tool",
+            "status": "completed"
+          },
+          {
+            "type": "tool_status",
+            "text": "⏳ Reading flour.example"
+          },
+          {
+            "type": "step_start",
+            "stepType": "tool",
+            "stepKey": "read_web_page",
+            "index": 3,
+            "label": "Reading flour.example"
+          },
+          {
+            "type": "step_end",
+            "stepType": "tool",
+            "status": "completed"
+          },
+          {
+            "type": "model_start",
+            "phase": "results"
+          }
+        ],
+        "pause": null,
+        "run": "done"
+      }
+    ],
+    "web_requests": [
+      "https://flour.example/docs/a",
+      "https://flour.example/docs/b?v=2",
+      "https://flour.example/shop",
+      "https://flour.example/cdn",
+      "https://flour.example/mail"
+    ]
+  }
+}

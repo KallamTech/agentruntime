@@ -1,0 +1,19 @@
+[project]
+name = "kare-examples"
+version = "0"
+requires-python = ">=3.11"
+dependencies = ["kare-ai>=0.19.0", "langchain-openai>=0.3"]
+
+[tool.uv]
+package = false
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "B", "I"]
+ignore = ["E501"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["kare"]

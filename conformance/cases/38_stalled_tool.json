@@ -1,0 +1,158 @@
+{
+  "name": "38_stalled_tool",
+  "description": "A tool call that shows no progress for tool_stall_seconds is stopped; its result is an error and the turn goes on.",
+  "host": {
+    "tools": [
+      {
+        "name": "slow",
+        "description": "A slow lookup.",
+        "params": {
+          "query": "string"
+        },
+        "result": "never",
+        "stall": true
+      }
+    ],
+    "limits": {
+      "tool_stall_seconds": 0.05
+    }
+  },
+  "model": [
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "slow",
+          "id": "c1",
+          "args": {
+            "query": "lease"
+          }
+        }
+      ]
+    },
+    {
+      "content": "The lookup stalled."
+    }
+  ],
+  "steps": [
+    {
+      "user": "Look up the lease."
+    }
+  ],
+  "expect": {
+    "model_calls": [
+      {
+        "tools": [
+          "slow"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Look up the lease."
+          }
+        ]
+      },
+      {
+        "tools": [
+          "slow"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Look up the lease."
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "c1",
+                "name": "slow",
+                "args": {
+                  "query": "lease"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Error executing slow: it showed no progress for 0 s and was stopped; try a narrower request or another way",
+            "name": "slow",
+            "tool_call_id": "c1"
+          }
+        ]
+      }
+    ],
+    "messages": [
+      {
+        "role": "user",
+        "content": "Look up the lease."
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "c1",
+            "name": "slow",
+            "args": {
+              "query": "lease"
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "content": "Error executing slow: it showed no progress for 0 s and was stopped; try a narrower request or another way",
+        "name": "slow",
+        "tool_call_id": "c1"
+      },
+      {
+        "role": "assistant",
+        "content": "The lookup stalled."
+      }
+    ],
+    "steps": [
+      {
+        "events": [
+          {
+            "type": "model_start",
+            "phase": "question"
+          },
+          {
+            "type": "tool_status",
+            "text": "⏳ slow"
+          },
+          {
+            "type": "step_start",
+            "stepType": "tool",
+            "stepKey": "slow",
+            "index": 0,
+            "label": "slow"
+          },
+          {
+            "type": "step_end",
+            "stepType": "tool",
+            "status": "failed"
+          },
+          {
+            "type": "model_start",
+            "phase": "results"
+          }
+        ],
+        "pause": null,
+        "run": "done"
+      }
+    ]
+  }
+}

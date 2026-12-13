@@ -1,0 +1,250 @@
+{
+  "name": "81_plan_approval_classifier_fails",
+  "description": "Typed answers to a plan approval go to the plan module's own classifier, not the host's; when it fails, the answer counts as changes, never as approval.",
+  "host": {
+    "tools": [
+      {
+        "name": "search",
+        "params": {
+          "query": "string"
+        },
+        "result": "Found {query}."
+      }
+    ],
+    "classifier": {
+      "answers": {
+        "decision": {
+          "choice": "approve",
+          "confidence": 1.0
+        }
+      }
+    },
+    "plan": {
+      "classifier": {
+        "error": "classifier down"
+      }
+    }
+  },
+  "model": [
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "propose_plan",
+          "id": "pp1",
+          "args": {
+            "steps": [
+              {
+                "step_key": "search",
+                "label": "Find the leases"
+              },
+              {
+                "step_key": "compare",
+                "label": "Compare the rent clauses"
+              },
+              {
+                "step_key": "answer",
+                "label": "Write the answer"
+              }
+            ],
+            "reasoning": "Plan."
+          }
+        }
+      ]
+    },
+    {
+      "content": "Tell me what to change."
+    }
+  ],
+  "steps": [
+    {
+      "user": "Compare the leases."
+    },
+    {
+      "resume": "Yes, go ahead."
+    }
+  ],
+  "expect": {
+    "model_calls": [
+      {
+        "tools": [
+          "search",
+          "propose_plan",
+          "add_step",
+          "complete_step",
+          "cancel_step"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Compare the leases."
+          }
+        ]
+      },
+      {
+        "tools": [
+          "search",
+          "propose_plan",
+          "add_step",
+          "complete_step",
+          "cancel_step"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Compare the leases."
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "pp1",
+                "name": "propose_plan",
+                "args": {
+                  "steps": [
+                    {
+                      "step_key": "search",
+                      "label": "Find the leases"
+                    },
+                    {
+                      "step_key": "compare",
+                      "label": "Compare the rent clauses"
+                    },
+                    {
+                      "step_key": "answer",
+                      "label": "Write the answer"
+                    }
+                  ],
+                  "reasoning": "Plan."
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "modified: Yes, go ahead.",
+            "name": "propose_plan",
+            "tool_call_id": "pp1"
+          }
+        ]
+      }
+    ],
+    "messages": [
+      {
+        "role": "user",
+        "content": "Compare the leases."
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "pp1",
+            "name": "propose_plan",
+            "args": {
+              "steps": [
+                {
+                  "step_key": "search",
+                  "label": "Find the leases"
+                },
+                {
+                  "step_key": "compare",
+                  "label": "Compare the rent clauses"
+                },
+                {
+                  "step_key": "answer",
+                  "label": "Write the answer"
+                }
+              ],
+              "reasoning": "Plan."
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "content": "modified: Yes, go ahead.",
+        "name": "propose_plan",
+        "tool_call_id": "pp1"
+      },
+      {
+        "role": "assistant",
+        "content": "Tell me what to change."
+      }
+    ],
+    "steps": [
+      {
+        "events": [
+          {
+            "type": "model_start",
+            "phase": "question"
+          },
+          {
+            "type": "tool_status",
+            "text": "⏳ propose_plan"
+          }
+        ],
+        "pause": {
+          "type": "plan_confirmation",
+          "title": "Approve plan",
+          "prompt": "Approve this plan before I run it, or tell me what to change.",
+          "tool_call_id": "pp1",
+          "plan": [
+            {
+              "step_key": "search",
+              "label": "Find the leases",
+              "index": 0
+            },
+            {
+              "step_key": "compare",
+              "label": "Compare the rent clauses",
+              "index": 1
+            },
+            {
+              "step_key": "answer",
+              "label": "Write the answer",
+              "index": 2
+            }
+          ],
+          "planSummary": "1. Find the leases\n2. Compare the rent clauses\n3. Write the answer",
+          "inputRequest": {
+            "type": "plan_confirmation",
+            "field": "notes",
+            "prompt": "Approve this plan before I run it, or tell me what to change.",
+            "confirmLabel": "Approve",
+            "modifyLabel": "Modify",
+            "modifyPlaceholder": "What should I change?"
+          }
+        },
+        "run": "paused"
+      },
+      {
+        "events": [
+          {
+            "type": "tool_status",
+            "text": "⏳ propose_plan"
+          },
+          {
+            "type": "model_start",
+            "phase": "user_answer"
+          }
+        ],
+        "pause": null,
+        "run": "done"
+      }
+    ],
+    "tool_steps": [],
+    "plan": []
+  }
+}

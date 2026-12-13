@@ -1,0 +1,254 @@
+{
+  "name": "29_task_follow_up",
+  "description": "A follow-up ask extends the same task conversation.",
+  "host": {
+    "tools": [
+      {
+        "name": "search",
+        "description": "Search the documents.",
+        "params": {
+          "query": "string"
+        },
+        "result": "Found {query}."
+      }
+    ]
+  },
+  "task": {
+    "instructions": "Summarize.",
+    "tools": [
+      "search"
+    ]
+  },
+  "model": [
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "search",
+          "id": "c1",
+          "args": {
+            "query": "lease"
+          }
+        }
+      ]
+    },
+    {
+      "content": "Short."
+    },
+    {
+      "content": "Longer."
+    }
+  ],
+  "steps": [
+    {
+      "ask": "The lease."
+    },
+    {
+      "ask": "Now longer."
+    }
+  ],
+  "expect": {
+    "model_calls": [
+      {
+        "tools": [
+          "search"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "Summarize."
+          },
+          {
+            "role": "user",
+            "content": "The lease."
+          }
+        ]
+      },
+      {
+        "tools": [
+          "search"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "Summarize."
+          },
+          {
+            "role": "user",
+            "content": "The lease."
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "c1",
+                "name": "search",
+                "args": {
+                  "query": "lease"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Found lease.",
+            "name": "search",
+            "tool_call_id": "c1"
+          }
+        ]
+      },
+      {
+        "tools": [
+          "search"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "Summarize."
+          },
+          {
+            "role": "user",
+            "content": "The lease."
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "c1",
+                "name": "search",
+                "args": {
+                  "query": "lease"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Found lease.",
+            "name": "search",
+            "tool_call_id": "c1"
+          },
+          {
+            "role": "assistant",
+            "content": "Short."
+          },
+          {
+            "role": "user",
+            "content": "Now longer."
+          }
+        ]
+      }
+    ],
+    "messages": [
+      {
+        "role": "user",
+        "content": "The lease."
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "c1",
+            "name": "search",
+            "args": {
+              "query": "lease"
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "content": "Found lease.",
+        "name": "search",
+        "tool_call_id": "c1"
+      },
+      {
+        "role": "assistant",
+        "content": "Short."
+      },
+      {
+        "role": "user",
+        "content": "Now longer."
+      },
+      {
+        "role": "assistant",
+        "content": "Longer."
+      }
+    ],
+    "steps": [
+      {
+        "events": [
+          {
+            "type": "model_start",
+            "phase": "question"
+          },
+          {
+            "type": "tool_status",
+            "text": "⏳ search"
+          },
+          {
+            "type": "step_start",
+            "stepType": "tool",
+            "stepKey": "search",
+            "index": 0,
+            "label": "search"
+          },
+          {
+            "type": "step_end",
+            "stepType": "tool",
+            "status": "completed"
+          },
+          {
+            "type": "model_start",
+            "phase": "results"
+          },
+          {
+            "model": "scripted",
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cached_tokens": 0,
+            "reasoning_tokens": 0,
+            "type": "usage",
+            "task": "task"
+          },
+          {
+            "model": "scripted",
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cached_tokens": 0,
+            "reasoning_tokens": 0,
+            "type": "usage",
+            "task": "task"
+          }
+        ],
+        "text": "Short.",
+        "output": null
+      },
+      {
+        "events": [
+          {
+            "type": "model_start",
+            "phase": "question"
+          },
+          {
+            "model": "scripted",
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cached_tokens": 0,
+            "reasoning_tokens": 0,
+            "type": "usage",
+            "task": "task"
+          }
+        ],
+        "text": "Longer.",
+        "output": null
+      }
+    ]
+  }
+}

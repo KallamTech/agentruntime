@@ -1,0 +1,157 @@
+{
+  "name": "112_followups_prose_around_array",
+  "description": "FollowUps reads the suggestions from the reply's first [ to its last ], so prose around the array, or an object wrapping it, doesn't lose them.",
+  "host": {
+    "followups": {
+      "model": "followups",
+      "count": 2
+    }
+  },
+  "model": [
+    {
+      "content": "The lease runs three years."
+    },
+    {
+      "content": "Rent is 3,500 a month."
+    }
+  ],
+  "models": {
+    "followups": [
+      {
+        "content": "Sure! Here are some follow-ups:\n[\"When does the lease end?\", \"Is there a renewal option?\"]\nHope this helps."
+      },
+      {
+        "content": "{\"suggestions\": [\"When is rent due?\"]}"
+      }
+    ]
+  },
+  "steps": [
+    {
+      "user": "How long is the lease?"
+    },
+    {
+      "user": "What is the rent?"
+    }
+  ],
+  "expect": {
+    "model_calls": [
+      {
+        "tools": [],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "How long is the lease?"
+          }
+        ]
+      },
+      {
+        "tools": [],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "How long is the lease?"
+          },
+          {
+            "role": "assistant",
+            "content": "The lease runs three years."
+          },
+          {
+            "role": "user",
+            "content": "What is the rent?"
+          }
+        ]
+      }
+    ],
+    "other_model_calls": {
+      "followups": [
+        {
+          "tools": [],
+          "tool_choice": null,
+          "messages": [
+            {
+              "role": "system",
+              "content": "You suggest what the user could ask an AI assistant next, after its answer. Write 2 short follow-up requests that build on the conversation: go deeper, check something, or take the next step. Each is one sentence, at most 100 characters, written as the user would type it, in the language of the conversation. Return only a JSON array of 2 strings."
+            },
+            {
+              "role": "user",
+              "content": "User: How long is the lease?\nAssistant: The lease runs three years.\n\nJSON array:"
+            }
+          ]
+        },
+        {
+          "tools": [],
+          "tool_choice": null,
+          "messages": [
+            {
+              "role": "system",
+              "content": "You suggest what the user could ask an AI assistant next, after its answer. Write 2 short follow-up requests that build on the conversation: go deeper, check something, or take the next step. Each is one sentence, at most 100 characters, written as the user would type it, in the language of the conversation. Return only a JSON array of 2 strings."
+            },
+            {
+              "role": "user",
+              "content": "User: What is the rent?\nAssistant: Rent is 3,500 a month.\n\nJSON array:"
+            }
+          ]
+        }
+      ]
+    },
+    "messages": [
+      {
+        "role": "user",
+        "content": "How long is the lease?"
+      },
+      {
+        "role": "assistant",
+        "content": "The lease runs three years."
+      },
+      {
+        "role": "user",
+        "content": "What is the rent?"
+      },
+      {
+        "role": "assistant",
+        "content": "Rent is 3,500 a month."
+      }
+    ],
+    "steps": [
+      {
+        "events": [
+          {
+            "type": "model_start",
+            "phase": "question"
+          }
+        ],
+        "pause": null,
+        "run": "done"
+      },
+      {
+        "events": [
+          {
+            "type": "model_start",
+            "phase": "question"
+          }
+        ],
+        "pause": null,
+        "run": "done"
+      }
+    ],
+    "followups": [
+      [
+        "When does the lease end?",
+        "Is there a renewal option?"
+      ],
+      [
+        "When is rent due?"
+      ]
+    ]
+  }
+}

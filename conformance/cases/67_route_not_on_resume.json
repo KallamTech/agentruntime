@@ -1,0 +1,178 @@
+{
+  "name": "67_route_not_on_resume",
+  "description": "The router runs once, on the turn's user message; a resumed run of the turn is not routed again and keeps the routed effort.",
+  "host": {
+    "tools": [
+      {
+        "name": "ask_user",
+        "params": {
+          "question": "string"
+        },
+        "pause": "{question}",
+        "result": "The user said: {answer}"
+      }
+    ],
+    "policy": {
+      "pausing": [
+        "ask_user"
+      ]
+    },
+    "router": {
+      "effort": "thinking"
+    },
+    "escalation": {
+      "criteria": "Defer this request to thinking mode when it needs drafting, wide synthesis or many changes."
+    }
+  },
+  "configurable": {
+    "effort": "fast"
+  },
+  "model": [
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "ask_user",
+          "id": "a1",
+          "args": {
+            "question": "Which lease?"
+          }
+        }
+      ]
+    },
+    {
+      "content": "The 2023 lease."
+    }
+  ],
+  "steps": [
+    {
+      "user": "Compare the leases."
+    },
+    {
+      "resume": "The 2023 one."
+    }
+  ],
+  "expect": {
+    "model_calls": [
+      {
+        "tools": [
+          "ask_user"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Compare the leases."
+          }
+        ]
+      },
+      {
+        "tools": [
+          "ask_user"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Compare the leases."
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "a1",
+                "name": "ask_user",
+                "args": {
+                  "question": "Which lease?"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "The user said: The 2023 one.",
+            "name": "ask_user",
+            "tool_call_id": "a1"
+          }
+        ]
+      }
+    ],
+    "messages": [
+      {
+        "role": "user",
+        "content": "Compare the leases."
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "a1",
+            "name": "ask_user",
+            "args": {
+              "question": "Which lease?"
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "content": "The user said: The 2023 one.",
+        "name": "ask_user",
+        "tool_call_id": "a1"
+      },
+      {
+        "role": "assistant",
+        "content": "The 2023 lease."
+      }
+    ],
+    "steps": [
+      {
+        "events": [
+          {
+            "type": "effort_routed",
+            "requested": "fast",
+            "effort": "thinking"
+          },
+          {
+            "type": "model_start",
+            "phase": "question"
+          },
+          {
+            "type": "tool_status",
+            "text": "⏳ ask_user"
+          }
+        ],
+        "pause": {
+          "type": "input_request",
+          "prompt": "Which lease?"
+        },
+        "run": "paused"
+      },
+      {
+        "events": [
+          {
+            "type": "tool_status",
+            "text": "⏳ ask_user"
+          },
+          {
+            "type": "model_start",
+            "phase": "user_answer"
+          }
+        ],
+        "pause": null,
+        "run": "done"
+      }
+    ],
+    "escalations": []
+  }
+}

@@ -1,0 +1,166 @@
+{
+  "name": "07_pause_and_resume",
+  "description": "A pausing tool stops the run with an input request; the resume value is its answer.",
+  "host": {
+    "tools": [
+      {
+        "name": "ask",
+        "params": {
+          "question": "string"
+        },
+        "pause": "{question}",
+        "result": "User said: {answer}"
+      }
+    ],
+    "policy": {
+      "pausing": [
+        "ask"
+      ],
+      "untracked": [
+        "ask"
+      ]
+    }
+  },
+  "model": [
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "ask",
+          "id": "q1",
+          "args": {
+            "question": "Which lease?"
+          }
+        }
+      ]
+    },
+    {
+      "content": "The 2023 lease."
+    }
+  ],
+  "steps": [
+    {
+      "user": "Q"
+    },
+    {
+      "resume": "2023"
+    }
+  ],
+  "expect": {
+    "model_calls": [
+      {
+        "tools": [
+          "ask"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Q"
+          }
+        ]
+      },
+      {
+        "tools": [
+          "ask"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Q"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "q1",
+                "name": "ask",
+                "args": {
+                  "question": "Which lease?"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "User said: 2023",
+            "name": "ask",
+            "tool_call_id": "q1"
+          }
+        ]
+      }
+    ],
+    "messages": [
+      {
+        "role": "user",
+        "content": "Q"
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "q1",
+            "name": "ask",
+            "args": {
+              "question": "Which lease?"
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "content": "User said: 2023",
+        "name": "ask",
+        "tool_call_id": "q1"
+      },
+      {
+        "role": "assistant",
+        "content": "The 2023 lease."
+      }
+    ],
+    "steps": [
+      {
+        "events": [
+          {
+            "type": "model_start",
+            "phase": "question"
+          },
+          {
+            "type": "tool_status",
+            "text": "⏳ ask"
+          }
+        ],
+        "pause": {
+          "type": "input_request",
+          "prompt": "Which lease?"
+        },
+        "run": "paused"
+      },
+      {
+        "events": [
+          {
+            "type": "tool_status",
+            "text": "⏳ ask"
+          },
+          {
+            "type": "model_start",
+            "phase": "user_answer"
+          }
+        ],
+        "pause": null,
+        "run": "done"
+      }
+    ]
+  }
+}

@@ -1,0 +1,626 @@
+{
+  "name": "74_plan_min_steps",
+  "description": "A plan of fewer than three steps is refused without asking; one of five steps or more always asks, even when the model says it needn't. In fast effort the plan tools are not offered.",
+  "host": {
+    "tools": [
+      {
+        "name": "search",
+        "params": {
+          "query": "string"
+        },
+        "result": "Found {query}."
+      }
+    ],
+    "plan": true
+  },
+  "model": [
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "propose_plan",
+          "id": "pp1",
+          "args": {
+            "steps": [
+              {
+                "step_key": "search",
+                "label": "Find the leases"
+              },
+              {
+                "step_key": "compare",
+                "label": "Compare the rent clauses"
+              }
+            ],
+            "reasoning": "Short."
+          }
+        }
+      ]
+    },
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "propose_plan",
+          "id": "pp2",
+          "args": {
+            "steps": [
+              {
+                "step_key": "search",
+                "label": "Find the leases"
+              },
+              {
+                "step_key": "compare",
+                "label": "Compare the rent clauses"
+              },
+              {
+                "step_key": "answer",
+                "label": "Write the answer"
+              },
+              {
+                "step_key": "check",
+                "label": "Check"
+              },
+              {
+                "step_key": "",
+                "label": ""
+              }
+            ],
+            "reasoning": "Long.",
+            "requires_approval": false
+          }
+        }
+      ]
+    },
+    {
+      "content": "Planned."
+    },
+    {
+      "content": "Quick answer."
+    }
+  ],
+  "steps": [
+    {
+      "user": "Review the leases."
+    },
+    {
+      "resume": {
+        "accepted": true
+      }
+    },
+    {
+      "user": "Quick one.",
+      "configurable": {
+        "effort": "fast"
+      }
+    }
+  ],
+  "expect": {
+    "model_calls": [
+      {
+        "tools": [
+          "search",
+          "propose_plan",
+          "add_step",
+          "complete_step",
+          "cancel_step"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Review the leases."
+          }
+        ]
+      },
+      {
+        "tools": [
+          "search",
+          "propose_plan",
+          "add_step",
+          "complete_step",
+          "cancel_step"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Review the leases."
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "pp1",
+                "name": "propose_plan",
+                "args": {
+                  "steps": [
+                    {
+                      "step_key": "search",
+                      "label": "Find the leases"
+                    },
+                    {
+                      "step_key": "compare",
+                      "label": "Compare the rent clauses"
+                    }
+                  ],
+                  "reasoning": "Short."
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Not planned: a plan is for 3 or more steps. Do the work and answer without one.",
+            "name": "propose_plan",
+            "tool_call_id": "pp1"
+          }
+        ]
+      },
+      {
+        "tools": [
+          "search",
+          "propose_plan",
+          "add_step",
+          "complete_step",
+          "cancel_step"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Review the leases."
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "pp1",
+                "name": "propose_plan",
+                "args": {
+                  "steps": [
+                    {
+                      "step_key": "search",
+                      "label": "Find the leases"
+                    },
+                    {
+                      "step_key": "compare",
+                      "label": "Compare the rent clauses"
+                    }
+                  ],
+                  "reasoning": "Short."
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Not planned: a plan is for 3 or more steps. Do the work and answer without one.",
+            "name": "propose_plan",
+            "tool_call_id": "pp1"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "pp2",
+                "name": "propose_plan",
+                "args": {
+                  "steps": [
+                    {
+                      "step_key": "search",
+                      "label": "Find the leases"
+                    },
+                    {
+                      "step_key": "compare",
+                      "label": "Compare the rent clauses"
+                    },
+                    {
+                      "step_key": "answer",
+                      "label": "Write the answer"
+                    },
+                    {
+                      "step_key": "check",
+                      "label": "Check"
+                    },
+                    {
+                      "step_key": "",
+                      "label": ""
+                    }
+                  ],
+                  "reasoning": "Long.",
+                  "requires_approval": false
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "approved (step_ids: p1, p2, p3, p4, p5)",
+            "name": "propose_plan",
+            "tool_call_id": "pp2"
+          },
+          {
+            "role": "system",
+            "content": "## Current plan\n\n- [pending] (p1) Find the leases\n- [pending] (p2) Compare the rent clauses\n- [pending] (p3) Write the answer\n- [pending] (p4) Check\n- [pending] (p5) Step\n\nUse the step ids above when calling ``complete_step`` or\n``cancel_step``. Work the pending rows in order unless something has\nchanged. Before the final answer every row is either completed or\ncancelled with a reason, and the answer covers what each completed\nstep found: a step left out is a missing finding, not a skipped\nline."
+          }
+        ]
+      },
+      {
+        "tools": [
+          "search"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Review the leases."
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "pp1",
+                "name": "propose_plan",
+                "args": {
+                  "steps": [
+                    {
+                      "step_key": "search",
+                      "label": "Find the leases"
+                    },
+                    {
+                      "step_key": "compare",
+                      "label": "Compare the rent clauses"
+                    }
+                  ],
+                  "reasoning": "Short."
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Not planned: a plan is for 3 or more steps. Do the work and answer without one.",
+            "name": "propose_plan",
+            "tool_call_id": "pp1"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "pp2",
+                "name": "propose_plan",
+                "args": {
+                  "steps": [
+                    {
+                      "step_key": "search",
+                      "label": "Find the leases"
+                    },
+                    {
+                      "step_key": "compare",
+                      "label": "Compare the rent clauses"
+                    },
+                    {
+                      "step_key": "answer",
+                      "label": "Write the answer"
+                    },
+                    {
+                      "step_key": "check",
+                      "label": "Check"
+                    },
+                    {
+                      "step_key": "",
+                      "label": ""
+                    }
+                  ],
+                  "reasoning": "Long.",
+                  "requires_approval": false
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "approved (step_ids: p1, p2, p3, p4, p5)",
+            "name": "propose_plan",
+            "tool_call_id": "pp2"
+          },
+          {
+            "role": "assistant",
+            "content": "Planned."
+          },
+          {
+            "role": "user",
+            "content": "Quick one."
+          }
+        ]
+      }
+    ],
+    "messages": [
+      {
+        "role": "user",
+        "content": "Review the leases."
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "pp1",
+            "name": "propose_plan",
+            "args": {
+              "steps": [
+                {
+                  "step_key": "search",
+                  "label": "Find the leases"
+                },
+                {
+                  "step_key": "compare",
+                  "label": "Compare the rent clauses"
+                }
+              ],
+              "reasoning": "Short."
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "content": "Not planned: a plan is for 3 or more steps. Do the work and answer without one.",
+        "name": "propose_plan",
+        "tool_call_id": "pp1"
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "pp2",
+            "name": "propose_plan",
+            "args": {
+              "steps": [
+                {
+                  "step_key": "search",
+                  "label": "Find the leases"
+                },
+                {
+                  "step_key": "compare",
+                  "label": "Compare the rent clauses"
+                },
+                {
+                  "step_key": "answer",
+                  "label": "Write the answer"
+                },
+                {
+                  "step_key": "check",
+                  "label": "Check"
+                },
+                {
+                  "step_key": "",
+                  "label": ""
+                }
+              ],
+              "reasoning": "Long.",
+              "requires_approval": false
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "content": "approved (step_ids: p1, p2, p3, p4, p5)",
+        "name": "propose_plan",
+        "tool_call_id": "pp2"
+      },
+      {
+        "role": "assistant",
+        "content": "Planned."
+      },
+      {
+        "role": "user",
+        "content": "Quick one."
+      },
+      {
+        "role": "assistant",
+        "content": "Quick answer."
+      }
+    ],
+    "steps": [
+      {
+        "events": [
+          {
+            "type": "model_start",
+            "phase": "question"
+          },
+          {
+            "type": "tool_status",
+            "text": "⏳ propose_plan"
+          },
+          {
+            "type": "model_start",
+            "phase": "results"
+          },
+          {
+            "type": "tool_status",
+            "text": "⏳ propose_plan"
+          }
+        ],
+        "pause": {
+          "type": "plan_confirmation",
+          "title": "Approve plan",
+          "prompt": "Approve this plan before I run it, or tell me what to change.",
+          "tool_call_id": "pp2",
+          "plan": [
+            {
+              "step_key": "search",
+              "label": "Find the leases",
+              "index": 0
+            },
+            {
+              "step_key": "compare",
+              "label": "Compare the rent clauses",
+              "index": 1
+            },
+            {
+              "step_key": "answer",
+              "label": "Write the answer",
+              "index": 2
+            },
+            {
+              "step_key": "check",
+              "label": "Check",
+              "index": 3
+            },
+            {
+              "step_key": "step",
+              "label": "Step",
+              "index": 4
+            }
+          ],
+          "planSummary": "1. Find the leases\n2. Compare the rent clauses\n3. Write the answer\n4. Check\n5. Step",
+          "inputRequest": {
+            "type": "plan_confirmation",
+            "field": "notes",
+            "prompt": "Approve this plan before I run it, or tell me what to change.",
+            "confirmLabel": "Approve",
+            "modifyLabel": "Modify",
+            "modifyPlaceholder": "What should I change?"
+          }
+        },
+        "run": "paused"
+      },
+      {
+        "events": [
+          {
+            "type": "tool_status",
+            "text": "⏳ propose_plan"
+          },
+          {
+            "type": "plan_created",
+            "steps": [
+              {
+                "id": "p1",
+                "step_key": "search",
+                "label": "Find the leases",
+                "index": 0,
+                "stepType": "plan"
+              },
+              {
+                "id": "p2",
+                "step_key": "compare",
+                "label": "Compare the rent clauses",
+                "index": 1,
+                "stepType": "plan"
+              },
+              {
+                "id": "p3",
+                "step_key": "answer",
+                "label": "Write the answer",
+                "index": 2,
+                "stepType": "plan"
+              },
+              {
+                "id": "p4",
+                "step_key": "check",
+                "label": "Check",
+                "index": 3,
+                "stepType": "plan"
+              },
+              {
+                "id": "p5",
+                "step_key": "step",
+                "label": "Step",
+                "index": 4,
+                "stepType": "plan"
+              }
+            ]
+          },
+          {
+            "type": "model_start",
+            "phase": "user_answer"
+          }
+        ],
+        "pause": null,
+        "run": "done"
+      },
+      {
+        "events": [
+          {
+            "type": "model_start",
+            "phase": "question"
+          }
+        ],
+        "pause": null,
+        "run": "done"
+      }
+    ],
+    "tool_steps": [],
+    "plan": [
+      {
+        "run_id": "r2",
+        "id": "p1",
+        "step_key": "search",
+        "label": "Find the leases",
+        "step_index": 0,
+        "status": "pending",
+        "notes": ""
+      },
+      {
+        "run_id": "r2",
+        "id": "p2",
+        "step_key": "compare",
+        "label": "Compare the rent clauses",
+        "step_index": 1,
+        "status": "pending",
+        "notes": ""
+      },
+      {
+        "run_id": "r2",
+        "id": "p3",
+        "step_key": "answer",
+        "label": "Write the answer",
+        "step_index": 2,
+        "status": "pending",
+        "notes": ""
+      },
+      {
+        "run_id": "r2",
+        "id": "p4",
+        "step_key": "check",
+        "label": "Check",
+        "step_index": 3,
+        "status": "pending",
+        "notes": ""
+      },
+      {
+        "run_id": "r2",
+        "id": "p5",
+        "step_key": "step",
+        "label": "Step",
+        "step_index": 4,
+        "status": "pending",
+        "notes": ""
+      }
+    ]
+  }
+}

@@ -1,0 +1,223 @@
+{
+  "name": "192_vision_store",
+  "description": "VisualStore keeps a page's text and caption: a put with one of them keeps the other, and the latest model replaces the stored one. pages lists a document's stored pages, pending gives the pages without text (or caption) in order, an empty text counting as read; remove deletes a document's pages. Bad documents, pages, models and kinds fail with a VisionError.",
+  "helper": "vision",
+  "args": {
+    "ops": [
+      {
+        "op": "put",
+        "doc": "1",
+        "page": 2,
+        "text": "Rent: 1,000",
+        "model": "ocr-a"
+      },
+      {
+        "op": "put",
+        "doc": "1",
+        "page": 2,
+        "caption": "A rent table.",
+        "model": "vision-b"
+      },
+      {
+        "op": "get",
+        "doc": "1",
+        "page": 2
+      },
+      {
+        "op": "put",
+        "doc": "1",
+        "page": 2,
+        "text": "Rent: 1,200",
+        "model": "ocr-c"
+      },
+      {
+        "op": "get",
+        "doc": "1",
+        "page": 2
+      },
+      {
+        "op": "put",
+        "doc": "1",
+        "page": 4,
+        "text": "",
+        "model": "ocr-a"
+      },
+      {
+        "op": "put",
+        "doc": "2",
+        "page": 1,
+        "caption": "A map.",
+        "model": "vision-b"
+      },
+      {
+        "op": "get",
+        "doc": "1",
+        "page": 3
+      },
+      {
+        "op": "pages",
+        "doc": "1"
+      },
+      {
+        "op": "pending",
+        "docs": [
+          {
+            "doc": "1",
+            "pages": 5
+          },
+          {
+            "doc": "2",
+            "pages": 2
+          }
+        ],
+        "what": "text"
+      },
+      {
+        "op": "pending",
+        "docs": [
+          {
+            "doc": "1",
+            "pages": 3
+          },
+          {
+            "doc": "2",
+            "pages": 1
+          }
+        ],
+        "what": "caption"
+      },
+      {
+        "op": "pending",
+        "docs": [
+          {
+            "doc": "1",
+            "pages": 1
+          }
+        ],
+        "what": "summary"
+      },
+      {
+        "op": "put",
+        "doc": "  ",
+        "page": 1,
+        "text": "x",
+        "model": "m"
+      },
+      {
+        "op": "put",
+        "doc": "1",
+        "page": 0,
+        "text": "x",
+        "model": "m"
+      },
+      {
+        "op": "put",
+        "doc": "1",
+        "page": 1.5,
+        "text": "x",
+        "model": "m"
+      },
+      {
+        "op": "put",
+        "doc": "1",
+        "page": 1,
+        "text": "x",
+        "model": " "
+      },
+      {
+        "op": "remove",
+        "doc": "1"
+      },
+      {
+        "op": "remove",
+        "doc": "1"
+      },
+      {
+        "op": "pages",
+        "doc": "1"
+      },
+      {
+        "op": "pages",
+        "doc": "2"
+      }
+    ]
+  },
+  "expect": {
+    "other_model_calls": {},
+    "output": [
+      null,
+      null,
+      {
+        "text": "Rent: 1,000",
+        "caption": "A rent table.",
+        "model": "vision-b"
+      },
+      null,
+      {
+        "text": "Rent: 1,200",
+        "caption": "A rent table.",
+        "model": "ocr-c"
+      },
+      null,
+      null,
+      null,
+      [
+        2,
+        4
+      ],
+      [
+        {
+          "doc": "1",
+          "page": 1
+        },
+        {
+          "doc": "1",
+          "page": 3
+        },
+        {
+          "doc": "1",
+          "page": 5
+        },
+        {
+          "doc": "2",
+          "page": 1
+        },
+        {
+          "doc": "2",
+          "page": 2
+        }
+      ],
+      [
+        {
+          "doc": "1",
+          "page": 1
+        },
+        {
+          "doc": "1",
+          "page": 3
+        }
+      ],
+      {
+        "error": "what is text or caption."
+      },
+      {
+        "error": "A page needs a document."
+      },
+      {
+        "error": "Pages are numbered from 1."
+      },
+      {
+        "error": "Pages are numbered from 1."
+      },
+      {
+        "error": "A page needs the model that read it."
+      },
+      2,
+      0,
+      [],
+      [
+        1
+      ]
+    ]
+  }
+}

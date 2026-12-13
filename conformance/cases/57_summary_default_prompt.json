@@ -1,0 +1,404 @@
+{
+  "name": "57_summary_default_prompt",
+  "description": "ModelSummarizer sends its default prompt, with the previous summary and the dropped messages as a transcript; its reply becomes the summary.",
+  "host": {
+    "tools": [
+      {
+        "name": "read",
+        "params": {
+          "doc": "string"
+        },
+        "result": "[Document 1, Page 1]\nThe lease runs three years. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text."
+      }
+    ],
+    "summarizer": {
+      "model": "summary"
+    },
+    "limits": {
+      "compact_threshold_tokens": 1000,
+      "keep_tokens": 400
+    }
+  },
+  "model": [
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "read",
+          "id": "r1",
+          "args": {
+            "doc": "lease"
+          }
+        }
+      ]
+    },
+    {
+      "content": "Three years."
+    },
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "read",
+          "id": "r2",
+          "args": {
+            "doc": "rent"
+          }
+        }
+      ]
+    },
+    {
+      "content": "4,250."
+    },
+    {
+      "content": "Done."
+    }
+  ],
+  "models": {
+    "summary": [
+      {
+        "content": "The user asked how long the lease runs; reading it showed three years."
+      }
+    ]
+  },
+  "steps": [
+    {
+      "user": "How long?"
+    },
+    {
+      "user": "Rent?"
+    },
+    {
+      "user": "Thanks."
+    }
+  ],
+  "expect": {
+    "model_calls": [
+      {
+        "tools": [
+          "read"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "How long?"
+          }
+        ]
+      },
+      {
+        "tools": [
+          "read"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "How long?"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "r1",
+                "name": "read",
+                "args": {
+                  "doc": "lease"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "[Document 1, Page 1]\nThe lease runs three years. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text.",
+            "name": "read",
+            "tool_call_id": "r1"
+          }
+        ]
+      },
+      {
+        "tools": [
+          "read"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "How long?"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "r1",
+                "name": "read",
+                "args": {
+                  "doc": "lease"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "[Document 1, Page 1]\nThe lease runs three years. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text.",
+            "name": "read",
+            "tool_call_id": "r1"
+          },
+          {
+            "role": "assistant",
+            "content": "Three years."
+          },
+          {
+            "role": "user",
+            "content": "Rent?"
+          }
+        ]
+      },
+      {
+        "tools": [
+          "read"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Rent?"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "r2",
+                "name": "read",
+                "args": {
+                  "doc": "rent"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "[Document 1, Page 1]\nThe lease runs three years. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text.",
+            "name": "read",
+            "tool_call_id": "r2"
+          },
+          {
+            "role": "system",
+            "content": "## Earlier in this conversation\nThe user asked how long the lease runs; reading it showed three years."
+          }
+        ]
+      },
+      {
+        "tools": [
+          "read"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Rent?"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "r2",
+                "name": "read",
+                "args": {
+                  "doc": "rent"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "[Document 1, Page 1]\nThe lease runs three years. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text.",
+            "name": "read",
+            "tool_call_id": "r2"
+          },
+          {
+            "role": "assistant",
+            "content": "4,250."
+          },
+          {
+            "role": "user",
+            "content": "Thanks."
+          },
+          {
+            "role": "system",
+            "content": "## Earlier in this conversation\nThe user asked how long the lease runs; reading it showed three years."
+          }
+        ]
+      }
+    ],
+    "other_model_calls": {
+      "summary": [
+        {
+          "tools": [],
+          "tool_choice": null,
+          "messages": [
+            {
+              "role": "system",
+              "content": "You maintain a running summary of an ongoing conversation between a user and an AI assistant. The conversation just exceeded its message-window budget, so the messages you are given are about to be removed from the live history. Your job is to absorb their gist into the running summary BEFORE they are dropped.\n\nPreserve every fact, decision, citation, and pending question that mattered; these messages will not be visible to the assistant on its next turn. Tool results contain the substance: capture the findings, not just \"ran tool X\". Keep the existing summary intact; this is an additive update, not a rewrite.\n\nStay under 25000 tokens. If the result would exceed that, compress the OLDER portions of the previous summary first, since the messages you are absorbing now are the most relevant new content.\n\nReply with the updated summary only, as plain text, with no preamble."
+            },
+            {
+              "role": "user",
+              "content": "PREVIOUS SUMMARY:\nNone yet.\n\nMESSAGES BEING DROPPED (in order):\nUSER: How long?\n  → tool_call: read({\"doc\": \"lease\"})\nTOOL[read]: [Document 1, Page 1]\nThe lease runs three years. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text.\nASSISTANT: Three years."
+            }
+          ]
+        }
+      ]
+    },
+    "messages": [
+      {
+        "role": "user",
+        "content": "Rent?"
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "r2",
+            "name": "read",
+            "args": {
+              "doc": "rent"
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "content": "[Document 1, Page 1]\nThe lease runs three years. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text.",
+        "name": "read",
+        "tool_call_id": "r2"
+      },
+      {
+        "role": "assistant",
+        "content": "4,250."
+      },
+      {
+        "role": "user",
+        "content": "Thanks."
+      },
+      {
+        "role": "assistant",
+        "content": "Done."
+      }
+    ],
+    "steps": [
+      {
+        "events": [
+          {
+            "type": "model_start",
+            "phase": "question"
+          },
+          {
+            "type": "tool_status",
+            "text": "⏳ read"
+          },
+          {
+            "type": "step_start",
+            "stepType": "tool",
+            "stepKey": "read",
+            "index": 0,
+            "label": "read"
+          },
+          {
+            "type": "step_end",
+            "stepType": "tool",
+            "status": "completed"
+          },
+          {
+            "type": "model_start",
+            "phase": "results"
+          }
+        ],
+        "pause": null,
+        "run": "done"
+      },
+      {
+        "events": [
+          {
+            "type": "model_start",
+            "phase": "question"
+          },
+          {
+            "type": "tool_status",
+            "text": "⏳ read"
+          },
+          {
+            "type": "step_start",
+            "stepType": "tool",
+            "stepKey": "read",
+            "index": 0,
+            "label": "read"
+          },
+          {
+            "type": "step_end",
+            "stepType": "tool",
+            "status": "completed"
+          },
+          {
+            "type": "live_progress",
+            "current": 0,
+            "total": 4,
+            "text": "Compacting earlier turns (4 messages)…",
+            "canCancel": false
+          },
+          {
+            "type": "live_progress_done"
+          },
+          {
+            "type": "model_start",
+            "phase": "results"
+          },
+          {
+            "type": "number_verify",
+            "unverified": [
+              "4,250"
+            ],
+            "total": 1
+          }
+        ],
+        "pause": null,
+        "run": "done"
+      },
+      {
+        "events": [
+          {
+            "type": "model_start",
+            "phase": "question"
+          }
+        ],
+        "pause": null,
+        "run": "done"
+      }
+    ],
+    "summary": "The user asked how long the lease runs; reading it showed three years."
+  }
+}

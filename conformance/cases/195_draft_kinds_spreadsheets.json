@@ -1,0 +1,674 @@
+{
+  "name": "195_draft_kinds_spreadsheets",
+  "description": "A draft of kind spreadsheet holds sheets, each a name and rows of cells from column A; text that starts with = is a formula, and text that starts with ' is the text after it. Sheet names follow Excel's rules and are distinct regardless of ASCII case. set_cells addresses cells as B4 on a sheet (the first by default) and grows the sheet; append_rows adds rows to a sheet. A spreadsheet exports as an xlsx workbook with the formulas live (computed when the file is opened): read back with §23's read_sheets, its values, headers and each column's formulas are there.",
+  "helper": "drafting",
+  "args": {
+    "ops": [
+      {
+        "op": "create",
+        "title": "Costs",
+        "by": "agent",
+        "kind": "spreadsheet",
+        "content": {
+          "sheets": [
+            {
+              "name": "Summary",
+              "rows": [
+                [
+                  "Item",
+                  "Amount",
+                  "Share"
+                ],
+                [
+                  "Rent",
+                  1200,
+                  "=B2/B4"
+                ],
+                [
+                  "Food",
+                  300.5,
+                  "=B3/B4"
+                ],
+                [
+                  "Total",
+                  "=SUM(B2:B3)"
+                ]
+              ]
+            },
+            {
+              "name": "Notes",
+              "rows": [
+                [
+                  "'=not a formula"
+                ],
+                [],
+                [
+                  "Checked",
+                  true
+                ]
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "op": "create",
+        "title": "Bad",
+        "by": "agent",
+        "kind": "spreadsheet",
+        "content": {
+          "sheets": []
+        }
+      },
+      {
+        "op": "create",
+        "title": "Bad",
+        "by": "agent",
+        "kind": "spreadsheet",
+        "content": {
+          "sheets": [
+            {
+              "name": "a/b",
+              "rows": []
+            }
+          ]
+        }
+      },
+      {
+        "op": "create",
+        "title": "Bad",
+        "by": "agent",
+        "kind": "spreadsheet",
+        "content": {
+          "sheets": [
+            {
+              "name": "'x",
+              "rows": []
+            }
+          ]
+        }
+      },
+      {
+        "op": "create",
+        "title": "Bad",
+        "by": "agent",
+        "kind": "spreadsheet",
+        "content": {
+          "sheets": [
+            {
+              "name": "Data",
+              "rows": []
+            },
+            {
+              "name": "DATA",
+              "rows": []
+            }
+          ]
+        }
+      },
+      {
+        "op": "create",
+        "title": "Bad",
+        "by": "agent",
+        "kind": "spreadsheet",
+        "content": {
+          "sheets": [
+            {
+              "name": "Data",
+              "rows": [
+                [
+                  "= "
+                ]
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "op": "create",
+        "title": "Bad",
+        "by": "agent",
+        "kind": "spreadsheet",
+        "content": {
+          "sheets": [
+            {
+              "name": "Data",
+              "rows": [
+                [
+                  "a\u0007b"
+                ]
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "op": "apply",
+        "id": "1",
+        "edit": {
+          "operation": "set_cells",
+          "cells": [
+            {
+              "cell": "c5",
+              "value": "=SUM(C2:C3)"
+            },
+            {
+              "cell": " A5 ",
+              "value": "Check"
+            }
+          ],
+          "description": "check share"
+        },
+        "by": "agent"
+      },
+      {
+        "op": "apply",
+        "id": "1",
+        "edit": {
+          "operation": "append_rows",
+          "sheet": "notes",
+          "rows": [
+            [
+              "Reviewed",
+              false
+            ]
+          ]
+        },
+        "by": "agent"
+      },
+      {
+        "op": "apply",
+        "id": "1",
+        "edit": {
+          "operation": "set_cells",
+          "sheet": "Plan",
+          "cells": [
+            {
+              "cell": "A1",
+              "value": 1
+            }
+          ]
+        },
+        "by": "agent"
+      },
+      {
+        "op": "apply",
+        "id": "1",
+        "edit": {
+          "operation": "set_cells",
+          "cells": [
+            {
+              "cell": "B0",
+              "value": 1
+            }
+          ]
+        },
+        "by": "agent"
+      },
+      {
+        "op": "apply",
+        "id": "1",
+        "edit": {
+          "operation": "set_cells",
+          "cells": [
+            {
+              "cell": "XFE1",
+              "value": 1
+            }
+          ]
+        },
+        "by": "agent"
+      },
+      {
+        "op": "apply",
+        "id": "1",
+        "edit": {
+          "operation": "set_cells",
+          "cells": [
+            {
+              "row": 1,
+              "column": "A",
+              "value": 1
+            }
+          ]
+        },
+        "by": "agent"
+      },
+      {
+        "op": "apply",
+        "id": "1",
+        "edit": {
+          "operation": "replace_selection",
+          "content": "x"
+        },
+        "by": "agent"
+      },
+      {
+        "op": "get",
+        "id": "1"
+      },
+      {
+        "op": "export",
+        "id": "1"
+      },
+      {
+        "op": "call",
+        "tool": "read_draft",
+        "args": {
+          "draft": "1"
+        }
+      },
+      {
+        "op": "apply",
+        "id": "1",
+        "edit": {
+          "operation": "replace",
+          "sheets": [
+            {
+              "name": "Only",
+              "rows": [
+                [
+                  1,
+                  2,
+                  "=A1+B1"
+                ]
+              ]
+            }
+          ]
+        },
+        "by": "agent"
+      },
+      {
+        "op": "call",
+        "tool": "read_draft",
+        "args": {
+          "draft": "1"
+        }
+      },
+      {
+        "op": "call",
+        "tool": "read_draft",
+        "args": {
+          "draft": "1",
+          "version": 2
+        }
+      }
+    ]
+  },
+  "expect": {
+    "other_model_calls": {},
+    "output": [
+      {
+        "draft": "1",
+        "version": 1,
+        "title": "Costs",
+        "content": {
+          "sheets": [
+            {
+              "name": "Summary",
+              "rows": [
+                [
+                  "Item",
+                  "Amount",
+                  "Share"
+                ],
+                [
+                  "Rent",
+                  1200,
+                  "=B2/B4"
+                ],
+                [
+                  "Food",
+                  300.5,
+                  "=B3/B4"
+                ],
+                [
+                  "Total",
+                  "=SUM(B2:B3)"
+                ]
+              ]
+            },
+            {
+              "name": "Notes",
+              "rows": [
+                [
+                  "'=not a formula"
+                ],
+                [],
+                [
+                  "Checked",
+                  true
+                ]
+              ]
+            }
+          ]
+        },
+        "description": "",
+        "by": "agent",
+        "at": "2026-01-01T00:00:00.000Z",
+        "kind": "spreadsheet",
+        "language": null
+      },
+      {
+        "error": "A spreadsheet needs a sheet."
+      },
+      {
+        "error": "\"a/b\" can't name a sheet: use 1 to 31 characters, none of : \\ / ? * [ ], not starting or ending with '."
+      },
+      {
+        "error": "\"'x\" can't name a sheet: use 1 to 31 characters, none of : \\ / ? * [ ], not starting or ending with '."
+      },
+      {
+        "error": "Two sheets are named \"DATA\"."
+      },
+      {
+        "error": "A formula needs something after =."
+      },
+      {
+        "error": "A spreadsheet cell can't hold control characters other than tab and line breaks."
+      },
+      {
+        "draft": "1",
+        "version": 2,
+        "title": "Costs",
+        "content": {
+          "sheets": [
+            {
+              "name": "Summary",
+              "rows": [
+                [
+                  "Item",
+                  "Amount",
+                  "Share"
+                ],
+                [
+                  "Rent",
+                  1200,
+                  "=B2/B4"
+                ],
+                [
+                  "Food",
+                  300.5,
+                  "=B3/B4"
+                ],
+                [
+                  "Total",
+                  "=SUM(B2:B3)"
+                ],
+                [
+                  "Check",
+                  null,
+                  "=SUM(C2:C3)"
+                ]
+              ]
+            },
+            {
+              "name": "Notes",
+              "rows": [
+                [
+                  "'=not a formula"
+                ],
+                [],
+                [
+                  "Checked",
+                  true
+                ]
+              ]
+            }
+          ]
+        },
+        "description": "check share",
+        "by": "agent",
+        "at": "2026-01-01T00:00:01.000Z",
+        "kind": "spreadsheet",
+        "language": null
+      },
+      {
+        "draft": "1",
+        "version": 3,
+        "title": "Costs",
+        "content": {
+          "sheets": [
+            {
+              "name": "Summary",
+              "rows": [
+                [
+                  "Item",
+                  "Amount",
+                  "Share"
+                ],
+                [
+                  "Rent",
+                  1200,
+                  "=B2/B4"
+                ],
+                [
+                  "Food",
+                  300.5,
+                  "=B3/B4"
+                ],
+                [
+                  "Total",
+                  "=SUM(B2:B3)"
+                ],
+                [
+                  "Check",
+                  null,
+                  "=SUM(C2:C3)"
+                ]
+              ]
+            },
+            {
+              "name": "Notes",
+              "rows": [
+                [
+                  "'=not a formula"
+                ],
+                [],
+                [
+                  "Checked",
+                  true
+                ],
+                [
+                  "Reviewed",
+                  false
+                ]
+              ]
+            }
+          ]
+        },
+        "description": "",
+        "by": "agent",
+        "at": "2026-01-01T00:00:02.000Z",
+        "kind": "spreadsheet",
+        "language": null
+      },
+      {
+        "error": "No sheet \"Plan\"; the sheets are \"Summary\", \"Notes\"."
+      },
+      {
+        "error": "B0 is not a cell reference such as B4."
+      },
+      {
+        "error": "XFE1 is not a cell reference such as B4."
+      },
+      {
+        "error": "A spreadsheet cell is given by its reference, such as B4."
+      },
+      {
+        "error": "Unknown operation replace_selection: use replace, append_rows, set_cells or format."
+      },
+      {
+        "draft": "1",
+        "version": 3,
+        "title": "Costs",
+        "content": {
+          "sheets": [
+            {
+              "name": "Summary",
+              "rows": [
+                [
+                  "Item",
+                  "Amount",
+                  "Share"
+                ],
+                [
+                  "Rent",
+                  1200,
+                  "=B2/B4"
+                ],
+                [
+                  "Food",
+                  300.5,
+                  "=B3/B4"
+                ],
+                [
+                  "Total",
+                  "=SUM(B2:B3)"
+                ],
+                [
+                  "Check",
+                  null,
+                  "=SUM(C2:C3)"
+                ]
+              ]
+            },
+            {
+              "name": "Notes",
+              "rows": [
+                [
+                  "'=not a formula"
+                ],
+                [],
+                [
+                  "Checked",
+                  true
+                ],
+                [
+                  "Reviewed",
+                  false
+                ]
+              ]
+            }
+          ]
+        },
+        "description": "",
+        "by": "agent",
+        "at": "2026-01-01T00:00:02.000Z",
+        "kind": "spreadsheet",
+        "language": null
+      },
+      {
+        "media_type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        "extension": "xlsx",
+        "sheets": [
+          {
+            "name": "Summary",
+            "index": 1,
+            "header": [
+              "Item",
+              "Amount",
+              "Share"
+            ],
+            "preamble": [],
+            "display": [
+              [
+                "Rent",
+                "1200",
+                ""
+              ],
+              [
+                "Food",
+                "300.5",
+                ""
+              ],
+              [
+                "Total",
+                "",
+                ""
+              ],
+              [
+                "Check",
+                "",
+                ""
+              ]
+            ],
+            "first_data_row": 1,
+            "column_formulas": [
+              {
+                "role": "value",
+                "formula_preview": null,
+                "depends_on_columns": []
+              },
+              {
+                "role": "mixed",
+                "formula_preview": "=SUM(B2:B3)",
+                "depends_on_columns": [
+                  "B"
+                ]
+              },
+              {
+                "role": "formula",
+                "formula_preview": "=B2/B4",
+                "depends_on_columns": [
+                  "B"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Notes",
+            "index": 2,
+            "header": [
+              "=not a formula"
+            ],
+            "preamble": [],
+            "display": [
+              [
+                "Checked"
+              ],
+              [
+                "Reviewed"
+              ]
+            ],
+            "first_data_row": 1,
+            "column_formulas": [
+              {
+                "role": "value",
+                "formula_preview": null,
+                "depends_on_columns": []
+              }
+            ]
+          }
+        ]
+      },
+      "Draft 1: Costs (spreadsheet, version 3 of 3)\n\nSheet \"Summary\":\n|  | A | B | C |\n| --- | --- | --- | --- |\n| 1 | Item | Amount | Share |\n| 2 | Rent | 1200 | =B2/B4 |\n| 3 | Food | 300.5 | =B3/B4 |\n| 4 | Total | =SUM(B2:B3) |  |\n| 5 | Check |  | =SUM(C2:C3) |\n\nSheet \"Notes\":\n|  | A | B |\n| --- | --- | --- |\n| 1 | '=not a formula |  |\n| 2 |  |  |\n| 3 | Checked | TRUE |\n| 4 | Reviewed | FALSE |",
+      {
+        "draft": "1",
+        "version": 4,
+        "title": "Costs",
+        "content": {
+          "sheets": [
+            {
+              "name": "Only",
+              "rows": [
+                [
+                  1,
+                  2,
+                  "=A1+B1"
+                ]
+              ]
+            }
+          ]
+        },
+        "description": "",
+        "by": "agent",
+        "at": "2026-01-01T00:00:03.000Z",
+        "kind": "spreadsheet",
+        "language": null
+      },
+      "Draft 1: Costs (spreadsheet, version 4 of 4)\n\nSheet \"Only\":\n|  | A | B | C |\n| --- | --- | --- | --- |\n| 1 | 1 | 2 | =A1+B1 |",
+      "Draft 1: Costs (spreadsheet, version 2 of 4)\n\nSheet \"Summary\":\n|  | A | B | C |\n| --- | --- | --- | --- |\n| 1 | Item | Amount | Share |\n| 2 | Rent | 1200 | =B2/B4 |\n| 3 | Food | 300.5 | =B3/B4 |\n| 4 | Total | =SUM(B2:B3) |  |\n| 5 | Check |  | =SUM(C2:C3) |\n\nSheet \"Notes\":\n|  | A | B |\n| --- | --- | --- |\n| 1 | '=not a formula |  |\n| 2 |  |  |\n| 3 | Checked | TRUE |"
+    ]
+  }
+}

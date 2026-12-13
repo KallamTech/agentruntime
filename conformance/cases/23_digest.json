@@ -1,0 +1,236 @@
+{
+  "name": "23_digest",
+  "description": "The host's digest of a stored result appears in its reference.",
+  "host": {
+    "tools": [
+      {
+        "name": "read",
+        "params": {
+          "doc": "string"
+        },
+        "result": "[Document 1, Page 1]\nThe lease runs three years. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. \n[Document 1, Page 2]\nRent is 4,250 a month. More text. More text. More text. More text. More text. More text. More text. More text. More text. More text. More text. More text. More text. More text. More text. More text. More text. More text. More text. More text. More text. More text. More text. More text. More text. More text. More text. More text. More text. More text. "
+      }
+    ],
+    "results": true,
+    "digester": true,
+    "limits": {
+      "store_results_from_chars": 100,
+      "result_window_turns": 1
+    }
+  },
+  "model": [
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "read",
+          "id": "r1",
+          "args": {
+            "doc": "lease"
+          }
+        }
+      ]
+    },
+    {
+      "content": "Three years."
+    },
+    {
+      "content": "4,250, from before."
+    }
+  ],
+  "steps": [
+    {
+      "user": "How long is the lease?"
+    },
+    {
+      "user": "And the rent?"
+    }
+  ],
+  "expect": {
+    "model_calls": [
+      {
+        "tools": [
+          "read",
+          "recall_result"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "How long is the lease?"
+          }
+        ]
+      },
+      {
+        "tools": [
+          "read",
+          "recall_result"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "How long is the lease?"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "r1",
+                "name": "read",
+                "args": {
+                  "doc": "lease"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "[Document 1, Page 1]\nThe lease runs three years. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. \n[Document 1, Page 2]\nRent is 4,250 a month. More text. More text. More text. More text. More text. More text. More text. More text. More text. More text. More text. More text. More text. More text. More text. More text. More text. More text. More text. More text. More text. More text. More text. More text. More text. More text. More text. More text. More text. More text. ",
+            "name": "read",
+            "tool_call_id": "r1"
+          }
+        ]
+      },
+      {
+        "tools": [
+          "read",
+          "recall_result"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "How long is the lease?"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "r1",
+                "name": "read",
+                "args": {
+                  "doc": "lease"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "[Stored result ref='r1': read, 814 characters, from an earlier turn]\nCovered: [Document 1, Page 1], [Document 1, Page 2].\nDigest: Digest of read for: How long is the lease?\nExact text: recall_result(ref=\"r1\"), pages=[…] for parts; faster than searching again.",
+            "name": "read",
+            "tool_call_id": "r1"
+          },
+          {
+            "role": "assistant",
+            "content": "Three years."
+          },
+          {
+            "role": "user",
+            "content": "And the rent?"
+          }
+        ]
+      }
+    ],
+    "messages": [
+      {
+        "role": "user",
+        "content": "How long is the lease?"
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "r1",
+            "name": "read",
+            "args": {
+              "doc": "lease"
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "content": "[Stored result ref='r1': read, 814 characters, from an earlier turn]\nCovered: [Document 1, Page 1], [Document 1, Page 2].\nDigest: Digest of read for: How long is the lease?\nExact text: recall_result(ref=\"r1\"), pages=[…] for parts; faster than searching again.",
+        "name": "read",
+        "tool_call_id": "r1"
+      },
+      {
+        "role": "assistant",
+        "content": "Three years."
+      },
+      {
+        "role": "user",
+        "content": "And the rent?"
+      },
+      {
+        "role": "assistant",
+        "content": "4,250, from before."
+      }
+    ],
+    "steps": [
+      {
+        "events": [
+          {
+            "type": "model_start",
+            "phase": "question"
+          },
+          {
+            "type": "tool_status",
+            "text": "⏳ read"
+          },
+          {
+            "type": "step_start",
+            "stepType": "tool",
+            "stepKey": "read",
+            "index": 0,
+            "label": "read"
+          },
+          {
+            "type": "step_end",
+            "stepType": "tool",
+            "status": "completed"
+          },
+          {
+            "type": "model_start",
+            "phase": "results"
+          }
+        ],
+        "pause": null,
+        "run": "done"
+      },
+      {
+        "events": [
+          {
+            "type": "model_start",
+            "phase": "question"
+          },
+          {
+            "type": "number_verify",
+            "unverified": [
+              "4,250"
+            ],
+            "total": 1
+          }
+        ],
+        "pause": null,
+        "run": "done"
+      }
+    ]
+  }
+}

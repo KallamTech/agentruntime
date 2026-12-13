@@ -1,0 +1,225 @@
+{
+  "name": "09_pausing_call_runs_last",
+  "description": "In a batch, pausing calls run after their siblings.",
+  "host": {
+    "tools": [
+      {
+        "name": "search",
+        "description": "Search the documents.",
+        "params": {
+          "query": "string"
+        },
+        "result": "Found {query}."
+      },
+      {
+        "name": "ask",
+        "params": {
+          "question": "string"
+        },
+        "pause": "{question}",
+        "result": "User said: {answer}"
+      }
+    ],
+    "policy": {
+      "pausing": [
+        "ask"
+      ],
+      "untracked": [
+        "ask"
+      ]
+    }
+  },
+  "model": [
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "ask",
+          "id": "q1",
+          "args": {
+            "question": "Which?"
+          }
+        },
+        {
+          "name": "search",
+          "id": "c1",
+          "args": {
+            "query": "lease"
+          }
+        }
+      ]
+    },
+    {
+      "content": "Done."
+    }
+  ],
+  "steps": [
+    {
+      "user": "Q"
+    },
+    {
+      "resume": "first"
+    }
+  ],
+  "expect": {
+    "model_calls": [
+      {
+        "tools": [
+          "search",
+          "ask"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Q"
+          }
+        ]
+      },
+      {
+        "tools": [
+          "search",
+          "ask"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Q"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "q1",
+                "name": "ask",
+                "args": {
+                  "question": "Which?"
+                }
+              },
+              {
+                "id": "c1",
+                "name": "search",
+                "args": {
+                  "query": "lease"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Found lease.",
+            "name": "search",
+            "tool_call_id": "c1"
+          },
+          {
+            "role": "tool",
+            "content": "User said: first",
+            "name": "ask",
+            "tool_call_id": "q1"
+          }
+        ]
+      }
+    ],
+    "messages": [
+      {
+        "role": "user",
+        "content": "Q"
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "q1",
+            "name": "ask",
+            "args": {
+              "question": "Which?"
+            }
+          },
+          {
+            "id": "c1",
+            "name": "search",
+            "args": {
+              "query": "lease"
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "content": "Found lease.",
+        "name": "search",
+        "tool_call_id": "c1"
+      },
+      {
+        "role": "tool",
+        "content": "User said: first",
+        "name": "ask",
+        "tool_call_id": "q1"
+      },
+      {
+        "role": "assistant",
+        "content": "Done."
+      }
+    ],
+    "steps": [
+      {
+        "events": [
+          {
+            "type": "model_start",
+            "phase": "question"
+          },
+          {
+            "type": "tool_status",
+            "text": "⏳ search"
+          },
+          {
+            "type": "step_start",
+            "stepType": "tool",
+            "stepKey": "search",
+            "index": 0,
+            "label": "search"
+          },
+          {
+            "type": "step_end",
+            "stepType": "tool",
+            "status": "completed"
+          },
+          {
+            "type": "tool_status",
+            "text": "⏳ ask"
+          }
+        ],
+        "pause": {
+          "type": "input_request",
+          "prompt": "Which?"
+        },
+        "run": "paused"
+      },
+      {
+        "events": [
+          {
+            "type": "tool_status",
+            "text": "⏳ ask"
+          },
+          {
+            "type": "model_start",
+            "phase": "user_answer"
+          }
+        ],
+        "pause": null,
+        "run": "done"
+      }
+    ]
+  }
+}

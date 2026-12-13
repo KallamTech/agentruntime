@@ -1,0 +1,345 @@
+{
+  "name": "176_search_memories",
+  "description": "SqliteMemoryStore with an embedder (§31, §26): a rewritten key becomes the newest, listing and blank or wordless queries go newest first, types and scopes filter, search is hybrid, a model switch leaves entries stale until reembed, delete and delete_scope.",
+  "helper": "search",
+  "args": {
+    "ops": [
+      {
+        "op": "memory_put",
+        "scope": "s1",
+        "memories": [
+          {
+            "key": "k1",
+            "type": "fact",
+            "content": "The client prefers email"
+          },
+          {
+            "key": "k2",
+            "type": "decision",
+            "content": "We settle the dispute"
+          },
+          {
+            "key": "k3",
+            "type": "fact",
+            "content": "The hearing is on Monday"
+          }
+        ]
+      },
+      {
+        "op": "memory_list",
+        "scope": "s1"
+      },
+      {
+        "op": "memory_put",
+        "scope": "s1",
+        "memories": [
+          {
+            "key": "k1",
+            "type": "preference",
+            "content": "The client prefers phone calls"
+          }
+        ]
+      },
+      {
+        "op": "memory_list",
+        "scope": "s1"
+      },
+      {
+        "op": "memory_list",
+        "scope": "s1",
+        "limit": 1,
+        "offset": 1
+      },
+      {
+        "op": "memory_search",
+        "scope": "s1",
+        "query": "  ",
+        "limit": 2
+      },
+      {
+        "op": "memory_search",
+        "scope": "s1",
+        "query": "?!"
+      },
+      {
+        "op": "memory_search",
+        "scope": "s1",
+        "query": "client phone",
+        "limit": 2
+      },
+      {
+        "op": "memory_search",
+        "scope": "s1",
+        "query": "client",
+        "types": [
+          "decision"
+        ]
+      },
+      {
+        "op": "memory_search",
+        "scope": "s1",
+        "query": "",
+        "types": [
+          "fact",
+          "decision"
+        ]
+      },
+      {
+        "op": "memory_put",
+        "scope": "s2",
+        "memories": [
+          {
+            "key": "k1",
+            "type": "fact",
+            "content": "Another client entirely"
+          }
+        ]
+      },
+      {
+        "op": "memory_search",
+        "scope": "s2",
+        "query": "client"
+      },
+      {
+        "op": "memory_get",
+        "scope": "s1",
+        "key": "k1"
+      },
+      {
+        "op": "memory_get",
+        "scope": "s1",
+        "key": "nope"
+      },
+      {
+        "op": "embedded"
+      },
+      {
+        "op": "memory_stale"
+      },
+      {
+        "op": "model",
+        "name": "m2"
+      },
+      {
+        "op": "memory_stale"
+      },
+      {
+        "op": "memory_search",
+        "scope": "s1",
+        "query": "monday hearing"
+      },
+      {
+        "op": "memory_reembed",
+        "batch": 3
+      },
+      {
+        "op": "memory_stale"
+      },
+      {
+        "op": "embedded"
+      },
+      {
+        "op": "memory_delete",
+        "scope": "s1",
+        "key": "k2"
+      },
+      {
+        "op": "memory_delete",
+        "scope": "s1",
+        "key": "k2"
+      },
+      {
+        "op": "memory_delete_scope",
+        "scope": "s1"
+      },
+      {
+        "op": "memory_list",
+        "scope": "s1"
+      },
+      {
+        "op": "memory_list",
+        "scope": "s2"
+      }
+    ]
+  },
+  "expect": {
+    "other_model_calls": {},
+    "output": [
+      null,
+      [
+        {
+          "key": "k3",
+          "type": "fact",
+          "content": "The hearing is on Monday"
+        },
+        {
+          "key": "k2",
+          "type": "decision",
+          "content": "We settle the dispute"
+        },
+        {
+          "key": "k1",
+          "type": "fact",
+          "content": "The client prefers email"
+        }
+      ],
+      null,
+      [
+        {
+          "key": "k1",
+          "type": "preference",
+          "content": "The client prefers phone calls"
+        },
+        {
+          "key": "k3",
+          "type": "fact",
+          "content": "The hearing is on Monday"
+        },
+        {
+          "key": "k2",
+          "type": "decision",
+          "content": "We settle the dispute"
+        }
+      ],
+      [
+        {
+          "key": "k3",
+          "type": "fact",
+          "content": "The hearing is on Monday"
+        }
+      ],
+      [
+        {
+          "key": "k1",
+          "type": "preference",
+          "content": "The client prefers phone calls"
+        },
+        {
+          "key": "k3",
+          "type": "fact",
+          "content": "The hearing is on Monday"
+        }
+      ],
+      [
+        {
+          "key": "k1",
+          "type": "preference",
+          "content": "The client prefers phone calls"
+        },
+        {
+          "key": "k3",
+          "type": "fact",
+          "content": "The hearing is on Monday"
+        },
+        {
+          "key": "k2",
+          "type": "decision",
+          "content": "We settle the dispute"
+        }
+      ],
+      [
+        {
+          "key": "k1",
+          "type": "preference",
+          "content": "The client prefers phone calls"
+        },
+        {
+          "key": "k3",
+          "type": "fact",
+          "content": "The hearing is on Monday"
+        }
+      ],
+      [
+        {
+          "key": "k2",
+          "type": "decision",
+          "content": "We settle the dispute"
+        }
+      ],
+      [
+        {
+          "key": "k3",
+          "type": "fact",
+          "content": "The hearing is on Monday"
+        },
+        {
+          "key": "k2",
+          "type": "decision",
+          "content": "We settle the dispute"
+        }
+      ],
+      null,
+      [
+        {
+          "key": "k1",
+          "type": "fact",
+          "content": "Another client entirely"
+        }
+      ],
+      {
+        "key": "k1",
+        "type": "preference",
+        "content": "The client prefers phone calls"
+      },
+      null,
+      [
+        [
+          "The client prefers email",
+          "We settle the dispute",
+          "The hearing is on Monday"
+        ],
+        [
+          "The client prefers phone calls"
+        ],
+        [
+          "client phone"
+        ],
+        [
+          "client"
+        ],
+        [
+          "Another client entirely"
+        ],
+        [
+          "client"
+        ]
+      ],
+      0,
+      null,
+      4,
+      [
+        {
+          "key": "k3",
+          "type": "fact",
+          "content": "The hearing is on Monday"
+        }
+      ],
+      4,
+      0,
+      [
+        [
+          "monday hearing"
+        ],
+        [
+          "We settle the dispute",
+          "The hearing is on Monday",
+          "The client prefers phone calls"
+        ],
+        [
+          "Another client entirely"
+        ]
+      ],
+      true,
+      false,
+      2,
+      [],
+      [
+        {
+          "key": "k1",
+          "type": "fact",
+          "content": "Another client entirely"
+        }
+      ]
+    ]
+  }
+}

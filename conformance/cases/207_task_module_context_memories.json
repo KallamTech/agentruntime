@@ -1,0 +1,121 @@
+{
+  "name": "207_task_module_context_memories",
+  "description": "A task with module_context and a read-only memory module (a peer granted the memories) shows, in its trailing note, the memories that best match its prompt under ## What you remember; the answer uses them without calling recall_memory.",
+  "host": {
+    "tools": [
+      {
+        "name": "list_documents",
+        "params": {},
+        "result": "No documents."
+      }
+    ],
+    "memories": {
+      "entries": [
+        {
+          "type": "fact",
+          "content": "The owner's dentist is Dr. Lund."
+        },
+        {
+          "type": "fact",
+          "content": "The oven repair is booked with Ovenfix for Thursday at 10:00; reference OF-2291."
+        },
+        {
+          "type": "preference",
+          "content": "Prefers mornings for appointments."
+        }
+      ],
+      "writable": false
+    }
+  },
+  "task": {
+    "instructions": "Answer the colleague's request.",
+    "tools": [
+      "list_documents"
+    ],
+    "memory": true,
+    "module_context": true
+  },
+  "model": [
+    {
+      "content": "Thursday at 10:00 with Ovenfix, reference OF-2291."
+    }
+  ],
+  "steps": [
+    {
+      "ask": "When is the oven repair booked and its reference?"
+    }
+  ],
+  "expect": {
+    "model_calls": [
+      {
+        "tools": [
+          "list_documents",
+          "recall_memory"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "Answer the colleague's request."
+          },
+          {
+            "role": "user",
+            "content": "When is the oven repair booked and its reference?"
+          },
+          {
+            "role": "system",
+            "content": "## What you remember\n\n- [fact] The oven repair is booked with Ovenfix for Thursday at 10:00; reference OF-2291.\n- [fact] The owner's dentist is Dr. Lund."
+          }
+        ]
+      }
+    ],
+    "messages": [
+      {
+        "role": "user",
+        "content": "When is the oven repair booked and its reference?"
+      },
+      {
+        "role": "assistant",
+        "content": "Thursday at 10:00 with Ovenfix, reference OF-2291."
+      }
+    ],
+    "steps": [
+      {
+        "events": [
+          {
+            "type": "model_start",
+            "phase": "question"
+          },
+          {
+            "model": "scripted",
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cached_tokens": 0,
+            "reasoning_tokens": 0,
+            "type": "usage",
+            "task": "task"
+          }
+        ],
+        "text": "Thursday at 10:00 with Ovenfix, reference OF-2291.",
+        "output": null
+      }
+    ],
+    "memory_store": [
+      {
+        "key": "64201d5d824f7b76494a3deef663317a8f7bc16ade8ecea188e90161b2bdcb51",
+        "type": "preference",
+        "content": "Prefers mornings for appointments."
+      },
+      {
+        "key": "79b0aed855541724b9790cf76ad2aaad6f809165ed093d45b64b1bd8ac145a4f",
+        "type": "fact",
+        "content": "The oven repair is booked with Ovenfix for Thursday at 10:00; reference OF-2291."
+      },
+      {
+        "key": "a0ad15213c86d4ae9083cfba31e6f130dd7a61dbd1f1b43fd467faa47eeded2a",
+        "type": "fact",
+        "content": "The owner's dentist is Dr. Lund."
+      }
+    ]
+  }
+}

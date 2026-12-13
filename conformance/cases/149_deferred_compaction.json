@@ -1,0 +1,482 @@
+{
+  "name": "149_deferred_compaction",
+  "description": "Compaction keeps an opened module open when a call in the kept messages or the current turn uses one of its tools, or an open_tools call in the current turn names it; it closes the others. The first compaction, in the turn that opened both, keeps both; the second, in the next turn, closes graph.",
+  "host": {
+    "tools": [
+      {
+        "name": "build_sheet",
+        "params": {
+          "title": "string"
+        },
+        "result": "Built {title}. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. "
+      },
+      {
+        "name": "graph_find",
+        "params": {
+          "name": "string"
+        },
+        "result": "{name}: Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. "
+      }
+    ],
+    "deferred": {
+      "sheets": {
+        "summary": "Spreadsheets.",
+        "tools": [
+          "build_sheet"
+        ]
+      },
+      "graph": {
+        "summary": "The case graph.",
+        "tools": [
+          "graph_find"
+        ]
+      }
+    },
+    "memory": true,
+    "limits": {
+      "compact_threshold_tokens": 1000,
+      "keep_tokens": 400
+    }
+  },
+  "model": [
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "open_tools",
+          "id": "o1",
+          "args": {
+            "groups": [
+              "sheets",
+              "graph"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "graph_find",
+          "id": "g1",
+          "args": {
+            "name": "Ada"
+          }
+        }
+      ]
+    },
+    {
+      "content": "Ada is a party."
+    },
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "build_sheet",
+          "id": "b1",
+          "args": {
+            "title": "Rent"
+          }
+        }
+      ]
+    },
+    {
+      "content": "Made it."
+    },
+    {
+      "content": "Done."
+    }
+  ],
+  "steps": [
+    {
+      "user": "Who is Ada?"
+    },
+    {
+      "user": "Rent sheet?"
+    },
+    {
+      "user": "Thanks."
+    }
+  ],
+  "expect": {
+    "model_calls": [
+      {
+        "tools": [
+          "open_tools"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Who is Ada?"
+          }
+        ]
+      },
+      {
+        "tools": [
+          "build_sheet",
+          "graph_find",
+          "open_tools"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Who is Ada?"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "o1",
+                "name": "open_tools",
+                "args": {
+                  "groups": [
+                    "sheets",
+                    "graph"
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Opened sheets: build_sheet.\nOpened graph: graph_find.",
+            "name": "open_tools",
+            "tool_call_id": "o1"
+          }
+        ]
+      },
+      {
+        "tools": [
+          "build_sheet",
+          "graph_find",
+          "open_tools"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Who is Ada?"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "g1",
+                "name": "graph_find",
+                "args": {
+                  "name": "Ada"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Ada: Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. ",
+            "name": "graph_find",
+            "tool_call_id": "g1"
+          },
+          {
+            "role": "system",
+            "content": "Memory: 2 earlier messages folded."
+          }
+        ]
+      },
+      {
+        "tools": [
+          "build_sheet",
+          "graph_find",
+          "open_tools"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Who is Ada?"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "g1",
+                "name": "graph_find",
+                "args": {
+                  "name": "Ada"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Ada: Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. Fact. ",
+            "name": "graph_find",
+            "tool_call_id": "g1"
+          },
+          {
+            "role": "assistant",
+            "content": "Ada is a party."
+          },
+          {
+            "role": "user",
+            "content": "Rent sheet?"
+          },
+          {
+            "role": "system",
+            "content": "Memory: 2 earlier messages folded."
+          }
+        ]
+      },
+      {
+        "tools": [
+          "build_sheet",
+          "open_tools"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Rent sheet?"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "b1",
+                "name": "build_sheet",
+                "args": {
+                  "title": "Rent"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Built Rent. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. ",
+            "name": "build_sheet",
+            "tool_call_id": "b1"
+          },
+          {
+            "role": "system",
+            "content": "Memory: 6 earlier messages folded."
+          }
+        ]
+      },
+      {
+        "tools": [
+          "build_sheet",
+          "open_tools"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Rent sheet?"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "b1",
+                "name": "build_sheet",
+                "args": {
+                  "title": "Rent"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Built Rent. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. ",
+            "name": "build_sheet",
+            "tool_call_id": "b1"
+          },
+          {
+            "role": "assistant",
+            "content": "Made it."
+          },
+          {
+            "role": "user",
+            "content": "Thanks."
+          },
+          {
+            "role": "system",
+            "content": "Memory: 6 earlier messages folded."
+          }
+        ]
+      }
+    ],
+    "messages": [
+      {
+        "role": "user",
+        "content": "Rent sheet?"
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "b1",
+            "name": "build_sheet",
+            "args": {
+              "title": "Rent"
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "content": "Built Rent. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. Row. ",
+        "name": "build_sheet",
+        "tool_call_id": "b1"
+      },
+      {
+        "role": "assistant",
+        "content": "Made it."
+      },
+      {
+        "role": "user",
+        "content": "Thanks."
+      },
+      {
+        "role": "assistant",
+        "content": "Done."
+      }
+    ],
+    "steps": [
+      {
+        "events": [
+          {
+            "type": "model_start",
+            "phase": "question"
+          },
+          {
+            "type": "tool_status",
+            "text": "⏳ open_tools"
+          },
+          {
+            "type": "model_start",
+            "phase": "results"
+          },
+          {
+            "type": "tool_status",
+            "text": "⏳ graph_find"
+          },
+          {
+            "type": "step_start",
+            "stepType": "tool",
+            "stepKey": "graph_find",
+            "index": 0,
+            "label": "graph_find"
+          },
+          {
+            "type": "step_end",
+            "stepType": "tool",
+            "status": "completed"
+          },
+          {
+            "type": "live_progress",
+            "current": 0,
+            "total": 2,
+            "text": "Compacting earlier turns (2 messages)…",
+            "canCancel": false
+          },
+          {
+            "type": "live_progress_done"
+          },
+          {
+            "type": "model_start",
+            "phase": "results"
+          }
+        ],
+        "pause": null,
+        "run": "done"
+      },
+      {
+        "events": [
+          {
+            "type": "model_start",
+            "phase": "question"
+          },
+          {
+            "type": "tool_status",
+            "text": "⏳ build_sheet"
+          },
+          {
+            "type": "step_start",
+            "stepType": "tool",
+            "stepKey": "build_sheet",
+            "index": 0,
+            "label": "build_sheet"
+          },
+          {
+            "type": "step_end",
+            "stepType": "tool",
+            "status": "completed"
+          },
+          {
+            "type": "live_progress",
+            "current": 0,
+            "total": 4,
+            "text": "Compacting earlier turns (4 messages)…",
+            "canCancel": false
+          },
+          {
+            "type": "live_progress_done"
+          },
+          {
+            "type": "model_start",
+            "phase": "results"
+          }
+        ],
+        "pause": null,
+        "run": "done"
+      },
+      {
+        "events": [
+          {
+            "type": "model_start",
+            "phase": "question"
+          }
+        ],
+        "pause": null,
+        "run": "done"
+      }
+    ],
+    "open_modules": {
+      "sheets": [
+        "build_sheet"
+      ]
+    }
+  }
+}

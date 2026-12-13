@@ -1,0 +1,7 @@
+dist
+coverage
+node_modules
+package-lock.json
+test/fixtures/*.json
+src/code/scripts.generated.ts
+build

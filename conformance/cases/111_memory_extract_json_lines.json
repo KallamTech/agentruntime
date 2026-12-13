@@ -1,0 +1,169 @@
+{
+  "name": "111_memory_extract_json_lines",
+  "description": "MemoryExtractor reads memories written as JSON objects one after another, one per line or comma-separated, when the reply has no JSON array of objects: a stray [1] inside a memory doesn't count as one, braces and escaped quotes inside strings don't end an object, and a { that doesn't start one is skipped.",
+  "host": {
+    "memory_extract": {
+      "model": "memory"
+    }
+  },
+  "model": [
+    {
+      "content": "Noted: short bullet points, and we act for the tenant."
+    },
+    {
+      "content": "Clause 4 makes rent due monthly; we will dispute the deposit deduction."
+    }
+  ],
+  "models": {
+    "memory": [
+      {
+        "content": "{\"type\": \"preference\", \"content\": \"Answers should always be provided in short bullet points for this case.\"}\n{\"type\": \"fact\", \"content\": \"The client in this case is the tenant.\"}"
+      },
+      {
+        "content": "Memories:\n{\"type\": \"fact\", \"content\": \"Clause {4} of the lease says \\\"rent [1]\\\" is due monthly.\"},\n{oops}\n{\"type\": \"decision\", \"content\": \"We will dispute the deposit deduction.\"}"
+      }
+    ]
+  },
+  "steps": [
+    {
+      "user": "Answer in short bullet points. We act for the tenant."
+    },
+    {
+      "user": "When is rent due under clause 4? We'll dispute the deposit deduction."
+    }
+  ],
+  "expect": {
+    "model_calls": [
+      {
+        "tools": [],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Answer in short bullet points. We act for the tenant."
+          }
+        ]
+      },
+      {
+        "tools": [],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Answer in short bullet points. We act for the tenant."
+          },
+          {
+            "role": "assistant",
+            "content": "Noted: short bullet points, and we act for the tenant."
+          },
+          {
+            "role": "user",
+            "content": "When is rent due under clause 4? We'll dispute the deposit deduction."
+          }
+        ]
+      }
+    ],
+    "other_model_calls": {
+      "memory": [
+        {
+          "tools": [],
+          "tool_choice": null,
+          "messages": [
+            {
+              "role": "system",
+              "content": "You review a conversation exchange and extract the information worth remembering in later conversations.\n\nKinds of memory:\n- fact: key facts about the subject at hand (dates, names, amounts)\n- decision: decisions or conclusions reached\n- finding: important findings from documents or tool results\n- preference: preferences the user expressed\n\nOnly extract genuinely important information. Skip greetings, small talk, questions without answers, and repetition of already-known information. Write each memory in one or two sentences.\n\nReply with a JSON array only, one object per memory: [{\"type\": \"<kind>\", \"content\": \"<the memory>\"}]. Reply [] when nothing is worth remembering."
+            },
+            {
+              "role": "user",
+              "content": "Review this exchange and extract what is worth remembering.\n\nUser: Answer in short bullet points. We act for the tenant.\nAssistant: Noted: short bullet points, and we act for the tenant."
+            }
+          ]
+        },
+        {
+          "tools": [],
+          "tool_choice": null,
+          "messages": [
+            {
+              "role": "system",
+              "content": "You review a conversation exchange and extract the information worth remembering in later conversations.\n\nKinds of memory:\n- fact: key facts about the subject at hand (dates, names, amounts)\n- decision: decisions or conclusions reached\n- finding: important findings from documents or tool results\n- preference: preferences the user expressed\n\nOnly extract genuinely important information. Skip greetings, small talk, questions without answers, and repetition of already-known information. Write each memory in one or two sentences.\n\nReply with a JSON array only, one object per memory: [{\"type\": \"<kind>\", \"content\": \"<the memory>\"}]. Reply [] when nothing is worth remembering."
+            },
+            {
+              "role": "user",
+              "content": "Review this exchange and extract what is worth remembering.\n\nUser: When is rent due under clause 4? We'll dispute the deposit deduction.\nAssistant: Clause 4 makes rent due monthly; we will dispute the deposit deduction."
+            }
+          ]
+        }
+      ]
+    },
+    "messages": [
+      {
+        "role": "user",
+        "content": "Answer in short bullet points. We act for the tenant."
+      },
+      {
+        "role": "assistant",
+        "content": "Noted: short bullet points, and we act for the tenant."
+      },
+      {
+        "role": "user",
+        "content": "When is rent due under clause 4? We'll dispute the deposit deduction."
+      },
+      {
+        "role": "assistant",
+        "content": "Clause 4 makes rent due monthly; we will dispute the deposit deduction."
+      }
+    ],
+    "steps": [
+      {
+        "events": [
+          {
+            "type": "model_start",
+            "phase": "question"
+          }
+        ],
+        "pause": null,
+        "run": "done"
+      },
+      {
+        "events": [
+          {
+            "type": "model_start",
+            "phase": "question"
+          }
+        ],
+        "pause": null,
+        "run": "done"
+      }
+    ],
+    "memories": [
+      {
+        "key": "e944e29e9dbfc2f30907272985fe74d1cb8991a7b885aecc1921a146e9ba85be",
+        "type": "preference",
+        "content": "Answers should always be provided in short bullet points for this case."
+      },
+      {
+        "key": "0e6155a65b506b44a6ded863181936f80c5f49b42c59aff2acf4ef281fa6e283",
+        "type": "fact",
+        "content": "The client in this case is the tenant."
+      },
+      {
+        "key": "c03c2a37c9e07ccf5a396168892f9a6621e5bac2c72b8197772db88409e9b323",
+        "type": "fact",
+        "content": "Clause {4} of the lease says \"rent [1]\" is due monthly."
+      },
+      {
+        "key": "4e655ac144d6233c144beef467e1501e389634509a43acb96484be789a5a0ccf",
+        "type": "decision",
+        "content": "We will dispute the deposit deduction."
+      }
+    ]
+  }
+}

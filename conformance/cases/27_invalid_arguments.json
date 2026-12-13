@@ -1,0 +1,241 @@
+{
+  "name": "27_invalid_arguments",
+  "description": "A call whose arguments did not parse gets an error result the model can correct.",
+  "host": {
+    "tools": [
+      {
+        "name": "search",
+        "description": "Search the documents.",
+        "params": {
+          "query": "string"
+        },
+        "result": "Found {query}."
+      }
+    ]
+  },
+  "model": [
+    {
+      "content": "",
+      "invalid_tool_calls": [
+        {
+          "name": "search",
+          "id": "c1",
+          "args": "{\"query\": "
+        }
+      ]
+    },
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "search",
+          "id": "c2",
+          "args": {
+            "query": "lease"
+          }
+        }
+      ]
+    },
+    {
+      "content": "Found it."
+    }
+  ],
+  "steps": [
+    {
+      "user": "Q"
+    }
+  ],
+  "expect": {
+    "model_calls": [
+      {
+        "tools": [
+          "search"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Q"
+          }
+        ]
+      },
+      {
+        "tools": [
+          "search"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Q"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "invalid_tool_calls": [
+              {
+                "id": "c1",
+                "name": "search",
+                "args": "{\"query\": ",
+                "error": "bad JSON"
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Could not run `search`: its arguments were not valid JSON (bad JSON). Call it again with valid arguments.",
+            "name": "search",
+            "tool_call_id": "c1",
+            "status": "error"
+          }
+        ]
+      },
+      {
+        "tools": [
+          "search"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Q"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "invalid_tool_calls": [
+              {
+                "id": "c1",
+                "name": "search",
+                "args": "{\"query\": ",
+                "error": "bad JSON"
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Could not run `search`: its arguments were not valid JSON (bad JSON). Call it again with valid arguments.",
+            "name": "search",
+            "tool_call_id": "c1",
+            "status": "error"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "c2",
+                "name": "search",
+                "args": {
+                  "query": "lease"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Found lease.",
+            "name": "search",
+            "tool_call_id": "c2"
+          }
+        ]
+      }
+    ],
+    "messages": [
+      {
+        "role": "user",
+        "content": "Q"
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "invalid_tool_calls": [
+          {
+            "id": "c1",
+            "name": "search",
+            "args": "{\"query\": ",
+            "error": "bad JSON"
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "content": "Could not run `search`: its arguments were not valid JSON (bad JSON). Call it again with valid arguments.",
+        "name": "search",
+        "tool_call_id": "c1",
+        "status": "error"
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "c2",
+            "name": "search",
+            "args": {
+              "query": "lease"
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "content": "Found lease.",
+        "name": "search",
+        "tool_call_id": "c2"
+      },
+      {
+        "role": "assistant",
+        "content": "Found it."
+      }
+    ],
+    "steps": [
+      {
+        "events": [
+          {
+            "type": "model_start",
+            "phase": "question"
+          },
+          {
+            "type": "model_start",
+            "phase": "results"
+          },
+          {
+            "type": "tool_status",
+            "text": "⏳ search"
+          },
+          {
+            "type": "step_start",
+            "stepType": "tool",
+            "stepKey": "search",
+            "index": 0,
+            "label": "search"
+          },
+          {
+            "type": "step_end",
+            "stepType": "tool",
+            "status": "completed"
+          },
+          {
+            "type": "model_start",
+            "phase": "results"
+          }
+        ],
+        "pause": null,
+        "run": "done"
+      }
+    ]
+  }
+}

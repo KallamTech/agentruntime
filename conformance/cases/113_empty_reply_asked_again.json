@@ -1,0 +1,282 @@
+{
+  "name": "113_empty_reply_asked_again",
+  "description": "A reply with no text and no tool calls, in a turn that has shown no text yet, is asked for once more, with the empty-reply note last in the trailing system message; the empty reply isn't saved. The second try counts as it comes, even when it is empty too: there is no third.",
+  "host": {
+    "tools": [
+      {
+        "name": "lookup",
+        "params": {
+          "q": "string"
+        },
+        "result": "{q}: 7,000"
+      }
+    ]
+  },
+  "model": [
+    {
+      "content": ""
+    },
+    {
+      "content": "The rent is 3,500."
+    },
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "lookup",
+          "id": "c1",
+          "args": {
+            "q": "deposit"
+          }
+        }
+      ]
+    },
+    {
+      "content": ""
+    },
+    {
+      "content": ""
+    }
+  ],
+  "steps": [
+    {
+      "user": "What is the rent?"
+    },
+    {
+      "user": "And the deposit?"
+    }
+  ],
+  "expect": {
+    "model_calls": [
+      {
+        "tools": [
+          "lookup"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "What is the rent?"
+          }
+        ]
+      },
+      {
+        "tools": [
+          "lookup"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "What is the rent?"
+          },
+          {
+            "role": "system",
+            "content": "[System] Your last reply came back empty: no text and no tool call. Reply now: answer the user, or call a tool in the exact tool-call format."
+          }
+        ]
+      },
+      {
+        "tools": [
+          "lookup"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "What is the rent?"
+          },
+          {
+            "role": "assistant",
+            "content": "The rent is 3,500."
+          },
+          {
+            "role": "user",
+            "content": "And the deposit?"
+          }
+        ]
+      },
+      {
+        "tools": [
+          "lookup"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "What is the rent?"
+          },
+          {
+            "role": "assistant",
+            "content": "The rent is 3,500."
+          },
+          {
+            "role": "user",
+            "content": "And the deposit?"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "c1",
+                "name": "lookup",
+                "args": {
+                  "q": "deposit"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "deposit: 7,000",
+            "name": "lookup",
+            "tool_call_id": "c1"
+          }
+        ]
+      },
+      {
+        "tools": [
+          "lookup"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "What is the rent?"
+          },
+          {
+            "role": "assistant",
+            "content": "The rent is 3,500."
+          },
+          {
+            "role": "user",
+            "content": "And the deposit?"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "c1",
+                "name": "lookup",
+                "args": {
+                  "q": "deposit"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "deposit: 7,000",
+            "name": "lookup",
+            "tool_call_id": "c1"
+          },
+          {
+            "role": "system",
+            "content": "[System] Your last reply came back empty: no text and no tool call. Reply now: answer the user, or call a tool in the exact tool-call format."
+          }
+        ]
+      }
+    ],
+    "messages": [
+      {
+        "role": "user",
+        "content": "What is the rent?"
+      },
+      {
+        "role": "assistant",
+        "content": "The rent is 3,500."
+      },
+      {
+        "role": "user",
+        "content": "And the deposit?"
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "c1",
+            "name": "lookup",
+            "args": {
+              "q": "deposit"
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "content": "deposit: 7,000",
+        "name": "lookup",
+        "tool_call_id": "c1"
+      },
+      {
+        "role": "assistant",
+        "content": ""
+      }
+    ],
+    "steps": [
+      {
+        "events": [
+          {
+            "type": "model_start",
+            "phase": "question"
+          }
+        ],
+        "pause": null,
+        "run": "done"
+      },
+      {
+        "events": [
+          {
+            "type": "model_start",
+            "phase": "question"
+          },
+          {
+            "type": "tool_status",
+            "text": "⏳ lookup"
+          },
+          {
+            "type": "step_start",
+            "stepType": "tool",
+            "stepKey": "lookup",
+            "index": 0,
+            "label": "lookup"
+          },
+          {
+            "type": "step_end",
+            "stepType": "tool",
+            "status": "completed"
+          },
+          {
+            "type": "model_start",
+            "phase": "results"
+          }
+        ],
+        "pause": null,
+        "run": "done"
+      }
+    ]
+  }
+}

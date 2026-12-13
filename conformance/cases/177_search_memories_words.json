@@ -1,0 +1,90 @@
+{
+  "name": "177_search_memories_words",
+  "description": "SqliteMemoryStore without an embedder (§31): ranked by bm25 alone, entries that score the same newest first, entries without the query's words left out.",
+  "helper": "search",
+  "args": {
+    "embedder": false,
+    "ops": [
+      {
+        "op": "memory_put",
+        "scope": "s1",
+        "memories": [
+          {
+            "key": "a",
+            "type": "fact",
+            "content": "budget approved"
+          },
+          {
+            "key": "b",
+            "type": "fact",
+            "content": "budget approved"
+          },
+          {
+            "key": "c",
+            "type": "fact",
+            "content": "the budget was approved after a long budget meeting"
+          },
+          {
+            "key": "d",
+            "type": "fact",
+            "content": "nothing related"
+          }
+        ]
+      },
+      {
+        "op": "memory_search",
+        "scope": "s1",
+        "query": "budget"
+      },
+      {
+        "op": "memory_search",
+        "scope": "s1",
+        "query": "approved meeting",
+        "limit": 2
+      },
+      {
+        "op": "memory_stale"
+      },
+      {
+        "op": "memory_reembed"
+      }
+    ]
+  },
+  "expect": {
+    "other_model_calls": {},
+    "output": [
+      null,
+      [
+        {
+          "key": "b",
+          "type": "fact",
+          "content": "budget approved"
+        },
+        {
+          "key": "a",
+          "type": "fact",
+          "content": "budget approved"
+        },
+        {
+          "key": "c",
+          "type": "fact",
+          "content": "the budget was approved after a long budget meeting"
+        }
+      ],
+      [
+        {
+          "key": "c",
+          "type": "fact",
+          "content": "the budget was approved after a long budget meeting"
+        },
+        {
+          "key": "b",
+          "type": "fact",
+          "content": "budget approved"
+        }
+      ],
+      0,
+      0
+    ]
+  }
+}

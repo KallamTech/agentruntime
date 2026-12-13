@@ -1,0 +1,292 @@
+{
+  "name": "197_draft_kinds_tools",
+  "description": "write_draft takes a kind with its content's shape: a table's columns and rows, a spreadsheet's sheets, code's content and language. edit_draft changes a table or spreadsheet with replace, append_rows or set_cells and applies the edit at once even while the user has it open, saying what changed; replace_selection and append are refused for them, and the grid operations for documents. on_create is told each draft's kind.",
+  "helper": "drafting",
+  "args": {
+    "ops": [
+      {
+        "op": "call",
+        "tool": "write_draft",
+        "args": {
+          "title": "Leads",
+          "kind": "table",
+          "columns": [
+            "Name",
+            "Stage"
+          ],
+          "rows": [
+            [
+              "Acme",
+              "Won"
+            ]
+          ]
+        }
+      },
+      {
+        "op": "call",
+        "tool": "write_draft",
+        "args": {
+          "title": "Forecast",
+          "kind": "spreadsheet",
+          "sheets": [
+            {
+              "name": "Q1",
+              "rows": [
+                [
+                  "Month",
+                  "Sales"
+                ],
+                [
+                  "Jan",
+                  10
+                ],
+                [
+                  "Feb",
+                  12
+                ],
+                [
+                  "Total",
+                  "=SUM(B2:B3)"
+                ]
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "op": "call",
+        "tool": "write_draft",
+        "args": {
+          "title": "Script",
+          "kind": "code",
+          "content": "console.log(1)",
+          "language": "javascript"
+        }
+      },
+      {
+        "op": "call",
+        "tool": "write_draft",
+        "args": {
+          "title": "Nothing",
+          "kind": "table"
+        }
+      },
+      {
+        "op": "call",
+        "tool": "write_draft",
+        "args": {
+          "title": "Nothing",
+          "kind": "spreadsheet"
+        }
+      },
+      {
+        "op": "call",
+        "tool": "write_draft",
+        "args": {
+          "title": "Nothing",
+          "kind": "code",
+          "content": "x"
+        }
+      },
+      {
+        "op": "created"
+      },
+      {
+        "op": "call",
+        "tool": "edit_draft",
+        "args": {
+          "draft": "1",
+          "operation": "append_rows",
+          "rows": [
+            [
+              "Bolt",
+              "Lead"
+            ],
+            [
+              "Cog",
+              "Lost"
+            ]
+          ]
+        },
+        "configurable": {
+          "compose": {
+            "draft": "1"
+          }
+        }
+      },
+      {
+        "op": "call",
+        "tool": "edit_draft",
+        "args": {
+          "draft": "1",
+          "operation": "set_cells",
+          "cells": [
+            {
+              "row": 2,
+              "column": "Stage",
+              "value": "Won"
+            }
+          ]
+        }
+      },
+      {
+        "op": "call",
+        "tool": "edit_draft",
+        "args": {
+          "draft": "1",
+          "operation": "replace",
+          "columns": [
+            "Name"
+          ],
+          "rows": [
+            [
+              "Acme"
+            ],
+            [
+              "Bolt"
+            ]
+          ]
+        }
+      },
+      {
+        "op": "call",
+        "tool": "edit_draft",
+        "args": {
+          "draft": "1",
+          "operation": "replace_selection",
+          "content": "x"
+        },
+        "configurable": {
+          "compose": {
+            "draft": "1",
+            "selection": {
+              "start": 0,
+              "end": 1,
+              "text": "x"
+            }
+          }
+        }
+      },
+      {
+        "op": "call",
+        "tool": "edit_draft",
+        "args": {
+          "draft": "2",
+          "operation": "set_cells",
+          "sheet": "q1",
+          "cells": [
+            {
+              "cell": "B4",
+              "value": 11
+            },
+            {
+              "cell": "C1",
+              "value": "Note"
+            }
+          ]
+        }
+      },
+      {
+        "op": "call",
+        "tool": "edit_draft",
+        "args": {
+          "draft": "2",
+          "operation": "append",
+          "content": "x"
+        }
+      },
+      {
+        "op": "call",
+        "tool": "edit_draft",
+        "args": {
+          "draft": "3",
+          "operation": "set_cells",
+          "cells": [
+            {
+              "cell": "A1",
+              "value": 1
+            }
+          ]
+        }
+      },
+      {
+        "op": "call",
+        "tool": "read_draft",
+        "args": {
+          "draft": "1"
+        }
+      },
+      {
+        "op": "call",
+        "tool": "read_draft",
+        "args": {
+          "draft": "2"
+        }
+      },
+      {
+        "op": "call",
+        "tool": "list_drafts",
+        "args": {}
+      },
+      {
+        "op": "tools"
+      }
+    ]
+  },
+  "expect": {
+    "other_model_calls": {},
+    "output": [
+      "Draft 1 created: Leads (version 1).",
+      "Draft 2 created: Forecast (version 1).",
+      "Draft 3 created: Script (version 1).",
+      "A table needs columns.",
+      "A spreadsheet needs a sheet.",
+      "A code draft needs a language, such as python.",
+      [
+        {
+          "id": "1",
+          "title": "Leads",
+          "version": 1,
+          "updated": "2026-01-01T00:00:00.000Z",
+          "by": "agent",
+          "kind": "table",
+          "language": null
+        },
+        {
+          "id": "2",
+          "title": "Forecast",
+          "version": 1,
+          "updated": "2026-01-01T00:00:01.000Z",
+          "by": "agent",
+          "kind": "spreadsheet",
+          "language": null
+        },
+        {
+          "id": "3",
+          "title": "Script",
+          "version": 1,
+          "updated": "2026-01-01T00:00:02.000Z",
+          "by": "agent",
+          "kind": "code",
+          "language": "javascript"
+        }
+      ],
+      "Draft 1 updated to version 2 (2 rows added).",
+      "Draft 1 updated to version 3 (1 cell set).",
+      "Draft 1 updated to version 4 (whole table replaced).",
+      "Unknown operation replace_selection: use replace, append_rows or set_cells.",
+      "Draft 2 updated to version 2 (2 cells set).",
+      "Unknown operation append: use replace, append_rows, set_cells or format.",
+      "Unknown operation set_cells: use replace, append or replace_selection.",
+      "Draft 1: Leads (table, version 4 of 4)\n\n| # | Name |\n| --- | --- |\n| 1 | Acme |\n| 2 | Bolt |",
+      "Draft 2: Forecast (spreadsheet, version 2 of 2)\n\nSheet \"Q1\":\n|  | A | B | C |\n| --- | --- | --- | --- |\n| 1 | Month | Sales | Note |\n| 2 | Jan | 10 |  |\n| 3 | Feb | 12 |  |\n| 4 | Total | 11 |  |",
+      "2: Forecast (spreadsheet, version 2)\n1: Leads (table, version 4)\n3: Script (javascript code, version 1)",
+      [
+        "write_draft",
+        "edit_draft",
+        "read_draft",
+        "list_drafts"
+      ]
+    ]
+  }
+}

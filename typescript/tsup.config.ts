@@ -1,0 +1,37 @@
+import { defineConfig } from "tsup";
+
+export default defineConfig({
+  entry: {
+    index: "src/index.ts",
+    testing: "src/testing.ts",
+    "conformance/index": "src/conformance/index.ts",
+    "conformance/cli": "src/conformance/cli.ts",
+    "peers/index": "src/peers/index.ts",
+    "files/index": "src/files/index.ts",
+    "files/worker": "src/files/worker.ts",
+    "code/index": "src/code/index.ts",
+    "code/cli": "src/code/cli.ts",
+    "chrome/index": "src/chrome/index.ts",
+  },
+  format: ["esm", "cjs"],
+  dts: true,
+  sourcemap: true,
+  clean: true,
+  shims: true,
+  target: "node22",
+  splitting: true,
+  treeshake: true,
+  external: [
+    "@langchain/core",
+    "zod",
+    "pg",
+    "js-tiktoken",
+    "multicast-dns",
+    "ws",
+    "unpdf",
+    "@napi-rs/canvas",
+    "fflate",
+    "sqlite-vec",
+    "playwright-core",
+  ],
+});

@@ -1,0 +1,201 @@
+{
+  "name": "25_concurrent_batch",
+  "description": "Calls of concurrent tools start together; their results keep the model's order.",
+  "events": false,
+  "host": {
+    "tools": [
+      {
+        "name": "search",
+        "description": "Search the documents.",
+        "params": {
+          "query": "string"
+        },
+        "result": "Found {query}."
+      }
+    ],
+    "policy": {
+      "concurrent": [
+        "search"
+      ]
+    }
+  },
+  "model": [
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "search",
+          "id": "c1",
+          "args": {
+            "query": "a"
+          }
+        },
+        {
+          "name": "search",
+          "id": "c2",
+          "args": {
+            "query": "b"
+          }
+        },
+        {
+          "name": "search",
+          "id": "c3",
+          "args": {
+            "query": "c"
+          }
+        }
+      ]
+    },
+    {
+      "content": "All three."
+    }
+  ],
+  "steps": [
+    {
+      "user": "Q"
+    }
+  ],
+  "expect": {
+    "model_calls": [
+      {
+        "tools": [
+          "search"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Q"
+          }
+        ]
+      },
+      {
+        "tools": [
+          "search"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Q"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "c1",
+                "name": "search",
+                "args": {
+                  "query": "a"
+                }
+              },
+              {
+                "id": "c2",
+                "name": "search",
+                "args": {
+                  "query": "b"
+                }
+              },
+              {
+                "id": "c3",
+                "name": "search",
+                "args": {
+                  "query": "c"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Found a.",
+            "name": "search",
+            "tool_call_id": "c1"
+          },
+          {
+            "role": "tool",
+            "content": "Found b.",
+            "name": "search",
+            "tool_call_id": "c2"
+          },
+          {
+            "role": "tool",
+            "content": "Found c.",
+            "name": "search",
+            "tool_call_id": "c3"
+          }
+        ]
+      }
+    ],
+    "messages": [
+      {
+        "role": "user",
+        "content": "Q"
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "c1",
+            "name": "search",
+            "args": {
+              "query": "a"
+            }
+          },
+          {
+            "id": "c2",
+            "name": "search",
+            "args": {
+              "query": "b"
+            }
+          },
+          {
+            "id": "c3",
+            "name": "search",
+            "args": {
+              "query": "c"
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "content": "Found a.",
+        "name": "search",
+        "tool_call_id": "c1"
+      },
+      {
+        "role": "tool",
+        "content": "Found b.",
+        "name": "search",
+        "tool_call_id": "c2"
+      },
+      {
+        "role": "tool",
+        "content": "Found c.",
+        "name": "search",
+        "tool_call_id": "c3"
+      },
+      {
+        "role": "assistant",
+        "content": "All three."
+      }
+    ],
+    "steps": [
+      {
+        "events": null,
+        "pause": null,
+        "run": "done"
+      }
+    ]
+  }
+}

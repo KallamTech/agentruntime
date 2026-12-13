@@ -1,0 +1,590 @@
+{
+  "name": "232_spreadsheets_read",
+  "description": "read_spreadsheet (§34) shows an Excel workbook cell by cell. source is a file's id, or a table alias, which shows that sheet. Each sheet shown starts with its own totals (aggregate formulas, grand totals first, then column subtotals and row totals, by row and column), then its section headings (a lone text in column A opening a block of rows), then its cells row by row: formulas with their cached results in brackets, a number format when it isn't the one of the cell above, text that looks like a formula after a '. An overview shares 400 cells among the sheets; a sheet asked for by name is shown in full. Defined names come last. A CSV has no formulas; an unknown source, a source the run may not read, a sheet that isn't there and a file that can't be read are answered.",
+  "helper": "spreadsheets",
+  "args": {
+    "ops": [
+      {
+        "op": "tools"
+      },
+      {
+        "op": "label",
+        "tool": "read_spreadsheet",
+        "args": {
+          "source": "budget"
+        }
+      },
+      {
+        "op": "call",
+        "tool": "read_spreadsheet",
+        "args": {
+          "source": "budget"
+        },
+        "configurable": {
+          "listed": [
+            {
+              "id": "budget",
+              "title": "Budget 2026.xlsx",
+              "file": "budget.xlsx"
+            },
+            {
+              "id": "model",
+              "title": "Model.xlsx",
+              "file": "model.xlsx"
+            },
+            {
+              "id": "grid",
+              "file": "grid.xlsx"
+            },
+            {
+              "id": "Q1 ledger",
+              "title": "ledger.csv",
+              "file": "ledger.csv"
+            },
+            {
+              "id": "broken",
+              "title": "Broken.xlsx",
+              "file": "corrupt.xlsx"
+            },
+            {
+              "id": "report",
+              "file": "report.xlsx"
+            }
+          ]
+        }
+      },
+      {
+        "op": "call",
+        "tool": "read_spreadsheet",
+        "args": {
+          "source": " T_BUDGET_2 "
+        },
+        "configurable": {
+          "listed": [
+            {
+              "id": "budget",
+              "title": "Budget 2026.xlsx",
+              "file": "budget.xlsx"
+            },
+            {
+              "id": "model",
+              "title": "Model.xlsx",
+              "file": "model.xlsx"
+            },
+            {
+              "id": "grid",
+              "file": "grid.xlsx"
+            },
+            {
+              "id": "Q1 ledger",
+              "title": "ledger.csv",
+              "file": "ledger.csv"
+            },
+            {
+              "id": "broken",
+              "title": "Broken.xlsx",
+              "file": "corrupt.xlsx"
+            }
+          ]
+        }
+      },
+      {
+        "op": "call",
+        "tool": "read_spreadsheet",
+        "args": {
+          "source": "model",
+          "sheet": " model "
+        },
+        "configurable": {
+          "listed": [
+            {
+              "id": "budget",
+              "title": "Budget 2026.xlsx",
+              "file": "budget.xlsx"
+            },
+            {
+              "id": "model",
+              "title": "Model.xlsx",
+              "file": "model.xlsx"
+            },
+            {
+              "id": "grid",
+              "file": "grid.xlsx"
+            },
+            {
+              "id": "Q1 ledger",
+              "title": "ledger.csv",
+              "file": "ledger.csv"
+            },
+            {
+              "id": "broken",
+              "title": "Broken.xlsx",
+              "file": "corrupt.xlsx"
+            }
+          ]
+        }
+      },
+      {
+        "op": "call",
+        "tool": "read_spreadsheet",
+        "args": {
+          "source": "t_model_1",
+          "sheet": "other SHEET"
+        },
+        "configurable": {
+          "listed": [
+            {
+              "id": "budget",
+              "title": "Budget 2026.xlsx",
+              "file": "budget.xlsx"
+            },
+            {
+              "id": "model",
+              "title": "Model.xlsx",
+              "file": "model.xlsx"
+            },
+            {
+              "id": "grid",
+              "file": "grid.xlsx"
+            },
+            {
+              "id": "Q1 ledger",
+              "title": "ledger.csv",
+              "file": "ledger.csv"
+            },
+            {
+              "id": "broken",
+              "title": "Broken.xlsx",
+              "file": "corrupt.xlsx"
+            }
+          ]
+        }
+      },
+      {
+        "op": "call",
+        "tool": "read_spreadsheet",
+        "args": {
+          "source": "grid"
+        },
+        "configurable": {
+          "listed": [
+            {
+              "id": "budget",
+              "title": "Budget 2026.xlsx",
+              "file": "budget.xlsx"
+            },
+            {
+              "id": "model",
+              "title": "Model.xlsx",
+              "file": "model.xlsx"
+            },
+            {
+              "id": "grid",
+              "file": "grid.xlsx"
+            },
+            {
+              "id": "Q1 ledger",
+              "title": "ledger.csv",
+              "file": "ledger.csv"
+            },
+            {
+              "id": "broken",
+              "title": "Broken.xlsx",
+              "file": "corrupt.xlsx"
+            }
+          ]
+        }
+      },
+      {
+        "op": "call",
+        "tool": "read_spreadsheet",
+        "args": {
+          "source": "grid",
+          "sheet": "Big"
+        },
+        "configurable": {
+          "listed": [
+            {
+              "id": "budget",
+              "title": "Budget 2026.xlsx",
+              "file": "budget.xlsx"
+            },
+            {
+              "id": "model",
+              "title": "Model.xlsx",
+              "file": "model.xlsx"
+            },
+            {
+              "id": "grid",
+              "file": "grid.xlsx"
+            },
+            {
+              "id": "Q1 ledger",
+              "title": "ledger.csv",
+              "file": "ledger.csv"
+            },
+            {
+              "id": "broken",
+              "title": "Broken.xlsx",
+              "file": "corrupt.xlsx"
+            }
+          ]
+        }
+      },
+      {
+        "op": "call",
+        "tool": "read_spreadsheet",
+        "args": {
+          "source": "report"
+        },
+        "configurable": {
+          "listed": [
+            {
+              "id": "budget",
+              "title": "Budget 2026.xlsx",
+              "file": "budget.xlsx"
+            },
+            {
+              "id": "model",
+              "title": "Model.xlsx",
+              "file": "model.xlsx"
+            },
+            {
+              "id": "grid",
+              "file": "grid.xlsx"
+            },
+            {
+              "id": "Q1 ledger",
+              "title": "ledger.csv",
+              "file": "ledger.csv"
+            },
+            {
+              "id": "broken",
+              "title": "Broken.xlsx",
+              "file": "corrupt.xlsx"
+            },
+            {
+              "id": "report",
+              "file": "report.xlsx"
+            }
+          ]
+        }
+      },
+      {
+        "op": "call",
+        "tool": "read_spreadsheet",
+        "args": {
+          "source": "report",
+          "sheet": "empty"
+        },
+        "configurable": {
+          "listed": [
+            {
+              "id": "budget",
+              "title": "Budget 2026.xlsx",
+              "file": "budget.xlsx"
+            },
+            {
+              "id": "model",
+              "title": "Model.xlsx",
+              "file": "model.xlsx"
+            },
+            {
+              "id": "grid",
+              "file": "grid.xlsx"
+            },
+            {
+              "id": "Q1 ledger",
+              "title": "ledger.csv",
+              "file": "ledger.csv"
+            },
+            {
+              "id": "broken",
+              "title": "Broken.xlsx",
+              "file": "corrupt.xlsx"
+            },
+            {
+              "id": "report",
+              "file": "report.xlsx"
+            }
+          ]
+        }
+      },
+      {
+        "op": "call",
+        "tool": "read_spreadsheet",
+        "args": {
+          "source": "Q1 ledger"
+        },
+        "configurable": {
+          "listed": [
+            {
+              "id": "budget",
+              "title": "Budget 2026.xlsx",
+              "file": "budget.xlsx"
+            },
+            {
+              "id": "model",
+              "title": "Model.xlsx",
+              "file": "model.xlsx"
+            },
+            {
+              "id": "grid",
+              "file": "grid.xlsx"
+            },
+            {
+              "id": "Q1 ledger",
+              "title": "ledger.csv",
+              "file": "ledger.csv"
+            },
+            {
+              "id": "broken",
+              "title": "Broken.xlsx",
+              "file": "corrupt.xlsx"
+            }
+          ]
+        }
+      },
+      {
+        "op": "call",
+        "tool": "read_spreadsheet",
+        "args": {
+          "source": "broken"
+        },
+        "configurable": {
+          "listed": [
+            {
+              "id": "budget",
+              "title": "Budget 2026.xlsx",
+              "file": "budget.xlsx"
+            },
+            {
+              "id": "model",
+              "title": "Model.xlsx",
+              "file": "model.xlsx"
+            },
+            {
+              "id": "grid",
+              "file": "grid.xlsx"
+            },
+            {
+              "id": "Q1 ledger",
+              "title": "ledger.csv",
+              "file": "ledger.csv"
+            },
+            {
+              "id": "broken",
+              "title": "Broken.xlsx",
+              "file": "corrupt.xlsx"
+            }
+          ]
+        }
+      },
+      {
+        "op": "call",
+        "tool": "read_spreadsheet",
+        "args": {
+          "source": "nothing"
+        },
+        "configurable": {
+          "listed": [
+            {
+              "id": "budget",
+              "title": "Budget 2026.xlsx",
+              "file": "budget.xlsx"
+            },
+            {
+              "id": "model",
+              "title": "Model.xlsx",
+              "file": "model.xlsx"
+            },
+            {
+              "id": "grid",
+              "file": "grid.xlsx"
+            },
+            {
+              "id": "Q1 ledger",
+              "title": "ledger.csv",
+              "file": "ledger.csv"
+            },
+            {
+              "id": "broken",
+              "title": "Broken.xlsx",
+              "file": "corrupt.xlsx"
+            }
+          ]
+        }
+      },
+      {
+        "op": "call",
+        "tool": "read_spreadsheet",
+        "args": {
+          "source": "model",
+          "sheet": "Missing"
+        },
+        "configurable": {
+          "listed": [
+            {
+              "id": "budget",
+              "title": "Budget 2026.xlsx",
+              "file": "budget.xlsx"
+            },
+            {
+              "id": "model",
+              "title": "Model.xlsx",
+              "file": "model.xlsx"
+            },
+            {
+              "id": "grid",
+              "file": "grid.xlsx"
+            },
+            {
+              "id": "Q1 ledger",
+              "title": "ledger.csv",
+              "file": "ledger.csv"
+            },
+            {
+              "id": "broken",
+              "title": "Broken.xlsx",
+              "file": "corrupt.xlsx"
+            }
+          ]
+        }
+      },
+      {
+        "op": "call",
+        "tool": "read_spreadsheet",
+        "args": {
+          "source": "budget"
+        },
+        "configurable": {
+          "listed": [
+            {
+              "id": "budget",
+              "title": "Budget 2026.xlsx",
+              "file": "budget.xlsx"
+            },
+            {
+              "id": "model",
+              "title": "Model.xlsx",
+              "file": "model.xlsx"
+            },
+            {
+              "id": "grid",
+              "file": "grid.xlsx"
+            },
+            {
+              "id": "Q1 ledger",
+              "title": "ledger.csv",
+              "file": "ledger.csv"
+            },
+            {
+              "id": "broken",
+              "title": "Broken.xlsx",
+              "file": "corrupt.xlsx"
+            }
+          ],
+          "sources": [
+            "model"
+          ]
+        }
+      },
+      {
+        "op": "call",
+        "tool": "read_spreadsheet",
+        "args": {
+          "source": "t_budget_9"
+        },
+        "configurable": {
+          "listed": [
+            {
+              "id": "budget",
+              "title": "Budget 2026.xlsx",
+              "file": "budget.xlsx"
+            },
+            {
+              "id": "model",
+              "title": "Model.xlsx",
+              "file": "model.xlsx"
+            },
+            {
+              "id": "grid",
+              "file": "grid.xlsx"
+            },
+            {
+              "id": "Q1 ledger",
+              "title": "ledger.csv",
+              "file": "ledger.csv"
+            },
+            {
+              "id": "broken",
+              "title": "Broken.xlsx",
+              "file": "corrupt.xlsx"
+            }
+          ]
+        }
+      },
+      {
+        "op": "call",
+        "tool": "read_spreadsheet",
+        "args": {
+          "source": "t_budget_"
+        },
+        "configurable": {
+          "listed": [
+            {
+              "id": "budget",
+              "title": "Budget 2026.xlsx",
+              "file": "budget.xlsx"
+            },
+            {
+              "id": "model",
+              "title": "Model.xlsx",
+              "file": "model.xlsx"
+            },
+            {
+              "id": "grid",
+              "file": "grid.xlsx"
+            },
+            {
+              "id": "Q1 ledger",
+              "title": "ledger.csv",
+              "file": "ledger.csv"
+            },
+            {
+              "id": "broken",
+              "title": "Broken.xlsx",
+              "file": "corrupt.xlsx"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "expect": {
+    "other_model_calls": {},
+    "output": [
+      [
+        "list_spreadsheet_tables",
+        "query_spreadsheets",
+        "read_spreadsheet"
+      ],
+      "Reading spreadsheet budget",
+      "\"Budget 2026.xlsx\": 2 sheets.\n\nSheet \"Budget\" (table t_budget_1), 36 cells.\nTotals:\n- D12 =SUM(D7,D11) [213]: grand total\n- E12 =SUM(Other!B2:B3) [12]: grand total\n- C7 =SUM(C5:C6) [150]: column subtotal\n- D7 =SUBTOTAL(9,D5:D6) [180]: column subtotal\n- E7 =sum (E5:E6) [330]: column subtotal\n- D10 =AVERAGE(C9:C10) [16]: column subtotal\n- C11 =SUM(C9:C10) [32]: column subtotal\n- D11 =MAX(D9,D10) [33]: column subtotal\n- E11 =COUNTA(B9:B10) [2]: column subtotal\n- E5 =SUM(C5:D5) [220]: row total\n- E6 =SUM(C6:D6) [110]: row total\n- E9 =SUM(C9:D9) [63]: row total\nSections: A4 Shell works | A8 Fit-out\nCells:\nA1 Cost plan 2026\nB3 Item | C3 Q1 | D3 Q2 | E3 Total\nA4 Shell  works\nB5 Walls | C5 100 (#,##0) | D5 120 (#,##0) | E5 =SUM(C5:D5) [220] (#,##0.00)\nB6 Roof | C6 50 | D6 60 | E6 =SUM(C6:D6) [110]\nB7 Subtotal | C7 =SUM(C5:C6) [150] | D7 =SUBTOTAL(9,D5:D6) [180] | E7 =sum (E5:E6) [330]\nA8 Fit-out\nB9 Floors | C9 30 | D9 =C9*1.1 [33] | E9 =SUM(C9:D9) [63] (#,##0.00)\nB10 Paint | C10 =LOG10(100) [2] | D10 =AVERAGE(C9:C10) [16] | E10 =\"SUM(x)\" [SUM(x)]\nB11 Subtotal | C11 =SUM(C9:C10) [32] | D11 =MAX(D9,D10) [33] | E11 =COUNTA(B9:B10) [2]\nA12 Total | C12 =C7+C11 [182] | D12 =SUM(D7,D11) [213] | E12 =SUM(Other!B2:B3) [12] | F12 =_xlfn.SUM(A1) [5]\n\nSheet \"Other\" (table t_budget_2), 3 cells.\nSections: A1 x\nCells:\nA1 x\nB2 5\nB3 7",
+      "\"Budget 2026.xlsx\": 2 sheets.\n\nSheet \"Other\" (table t_budget_2), 3 cells.\nSections: A1 x\nCells:\nA1 x\nB2 5\nB3 7",
+      "\"Model.xlsx\": 2 sheets.\n\nSheet \"Model\" (table t_model_1), 18 cells.\nTotals:\n- C3 =SUM($A3:B3,'Other sheet'!B3,\"B3\",Rates[[#This Row],[B3]],A:B,$A:B,3:4,$3:4,LOG10(B3),Q1_rate) [0]: row total\n- D4 =SUM($A4:C4,'Other sheet'!C4,\"B3\",Rates[[#This Row],[B3]],B:C,$A:C,4:5,$3:5,LOG10(C4),Q1_rate) [0]: row total\nCells:\nA1 Growth | B1 0.1 (0.0%)\nA2 Base | B2 1000 (#,##0)\nA3 Year 1 | B3 =B2*(1+$B$1) [1100] | C3 =SUM($A3:B3,'Other sheet'!B3,\"B3\",Rates[[#This Row],[B3]],A:B,$A:B,3:4,$3:4,LOG10(B3),Q1_rate) [0]\nB4 =B3*(1+$B$1) [1210] | D4 =SUM($A4:C4,'Other sheet'!C4,\"B3\",Rates[[#This Row],[B3]],B:C,$A:C,4:5,$3:5,LOG10(C4),Q1_rate) [0]\nB5 =B4*(1+$B$1) [1331]\nC6 =XFD1+C1048576 [#REF!]\nA7 2023-03-15 (yyyy-mm-dd) | D7 =#REF!+#REF! [#REF!]\nA8 '=not a formula | B8 ''quoted\nA9 bell ring | D9 4\nA10 #N/A\n\nNames:\n- growth = Model!$B$1\n- local_rate (sheet \"Other sheet\") = 'Other sheet'!$B$2\n- B4 = Model!$A$1\n- Growth = Model!$B$2\n- tax_rate = =0.19",
+      "\"Model.xlsx\": 2 sheets.\n\nSheet \"Other sheet\" (table t_model_2), 2 cells.\nCells:\nB2 5\nB3 7\n\nNames:\n- growth = Model!$B$1\n- local_rate (sheet \"Other sheet\") = 'Other sheet'!$B$2\n- B4 = Model!$A$1\n- Growth = Model!$B$2\n- tax_rate = =0.19",
+      "\"grid.xlsx\": 2 sheets.\n\nSheet \"Big\" (table t_grid_1), 450 cells.\nCells:\nA1 101 | B1 102 | C1 103 | D1 104 | E1 105 | F1 106 | G1 107 | H1 108 | I1 109 | J1 110 | K1 111 | L1 112 | M1 113 | N1 114 | O1 115\nA2 201 | B2 202 | C2 203 | D2 204 | E2 205 | F2 206 | G2 207 | H2 208 | I2 209 | J2 210 | K2 211 | L2 212 | M2 213 | N2 214 | O2 215\nA3 301 | B3 302 | C3 303 | D3 304 | E3 305 | F3 306 | G3 307 | H3 308 | I3 309 | J3 310 | K3 311 | L3 312 | M3 313 | N3 314 | O3 315\nA4 401 | B4 402 | C4 403 | D4 404 | E4 405 | F4 406 | G4 407 | H4 408 | I4 409 | J4 410 | K4 411 | L4 412 | M4 413 | N4 414 | O4 415\nA5 501 | B5 502 | C5 503 | D5 504 | E5 505 | F5 506 | G5 507 | H5 508 | I5 509 | J5 510 | K5 511 | L5 512 | M5 513 | N5 514 | O5 515\nA6 601 | B6 602 | C6 603 | D6 604 | E6 605 | F6 606 | G6 607 | H6 608 | I6 609 | J6 610 | K6 611 | L6 612 | M6 613 | N6 614 | O6 615\nA7 701 | B7 702 | C7 703 | D7 704 | E7 705 | F7 706 | G7 707 | H7 708 | I7 709 | J7 710 | K7 711 | L7 712 | M7 713 | N7 714 | O7 715\nA8 801 | B8 802 | C8 803 | D8 804 | E8 805 | F8 806 | G8 807 | H8 808 | I8 809 | J8 810 | K8 811 | L8 812 | M8 813 | N8 814 | O8 815\nA9 901 | B9 902 | C9 903 | D9 904 | E9 905 | F9 906 | G9 907 | H9 908 | I9 909 | J9 910 | K9 911 | L9 912 | M9 913 | N9 914 | O9 915\nA10 1001 | B10 1002 | C10 1003 | D10 1004 | E10 1005 | F10 1006 | G10 1007 | H10 1008 | I10 1009 | J10 1010 | K10 1011 | L10 1012 | M10 1013 | N10 1014 | O10 1015\nA11 1101 | B11 1102 | C11 1103 | D11 1104 | E11 1105 | F11 1106 | G11 1107 | H11 1108 | I11 1109 | J11 1110 | K11 1111 | L11 1112 | M11 1113 | N11 1114 | O11 1115\nA12 1201 | B12 1202 | C12 1203 | D12 1204 | E12 1205 | F12 1206 | G12 1207 | H12 1208 | I12 1209 | J12 1210 | K12 1211 | L12 1212 | M12 1213 | N12 1214 | O12 1215\nA13 1301 | B13 1302 | C13 1303 | D13 1304 | E13 1305 | F13 1306 | G13 1307 | H13 1308 | I13 1309 | J13 1310 | K13 1311 | L13 1312 | M13 1313 | N13 1314 | O13 1315\nA14 1401 | B14 1402 | C14 1403 | D14 1404 | E14 1405 | F14 1406 | G14 1407 | H14 1408 | I14 1409 | J14 1410 | K14 1411 | L14 1412 | M14 1413 | N14 1414 | O14 1415\nA15 1501 | B15 1502 | C15 1503 | D15 1504 | E15 1505 | F15 1506 | G15 1507 | H15 1508 | I15 1509 | J15 1510 | K15 1511 | L15 1512 | M15 1513 | N15 1514 | O15 1515\nA16 1601 | B16 1602 | C16 1603 | D16 1604 | E16 1605 | F16 1606 | G16 1607 | H16 1608 | I16 1609 | J16 1610 | K16 1611 | L16 1612 | M16 1613 | N16 1614 | O16 1615\nA17 1701 | B17 1702 | C17 1703 | D17 1704 | E17 1705 | F17 1706 | G17 1707 | H17 1708 | I17 1709 | J17 1710 | K17 1711 | L17 1712 | M17 1713 | N17 1714 | O17 1715\nA18 1801 | B18 1802 | C18 1803 | D18 1804 | E18 1805 | F18 1806 | G18 1807 | H18 1808 | I18 1809 | J18 1810 | K18 1811 | L18 1812 | M18 1813 | N18 1814 | O18 1815\nA19 1901 | B19 1902 | C19 1903 | D19 1904 | E19 1905 | F19 1906 | G19 1907 | H19 1908 | I19 1909 | J19 1910 | K19 1911 | L19 1912 | M19 1913 | N19 1914 | O19 1915\nA20 2001 | B20 2002 | C20 2003 | D20 2004 | E20 2005 | F20 2006 | G20 2007 | H20 2008 | I20 2009 | J20 2010 | K20 2011 | L20 2012 | M20 2013 | N20 2014 | O20 2015\nA21 2101 | B21 2102 | C21 2103 | D21 2104 | E21 2105 | F21 2106 | G21 2107 | H21 2108 | I21 2109 | J21 2110 | K21 2111 | L21 2112 | M21 2113 | N21 2114 | O21 2115\nA22 2201 | B22 2202 | C22 2203 | D22 2204 | E22 2205 | F22 2206 | G22 2207 | H22 2208 | I22 2209 | J22 2210 | K22 2211 | L22 2212 | M22 2213 | N22 2214 | O22 2215\nA23 2301 | B23 2302 | C23 2303 | D23 2304 | E23 2305 | F23 2306 | G23 2307 | H23 2308 | I23 2309 | J23 2310 | K23 2311 | L23 2312 | M23 2313 | N23 2314 | O23 2315\nA24 2401 | B24 2402 | C24 2403 | D24 2404 | E24 2405 | F24 2406 | G24 2407 | H24 2408 | I24 2409 | J24 2410 | K24 2411 | L24 2412 | M24 2413 | N24 2414 | O24 2415\nA25 2501 | B25 2502 | C25 2503 | D25 2504 | E25 2505 | F25 2506 | G25 2507 | H25 2508 | I25 2509 | J25 2510 | K25 2511 | L25 2512 | M25 2513 | N25 2514 | O25 2515\nA26 2601 | B26 2602 | C26 2603 | D26 2604 | E26 2605 | F26 2606 | G26 2607 | H26 2608 | I26 2609 | J26 2610 | K26 2611 | L26 2612 | M26 2613 | N26 2614 | O26 2615\nA27 2701 | B27 2702 | C27 2703 | D27 2704 | E27 2705 | F27 2706 | G27 2707 | H27 2708 | I27 2709 | J27 2710\n(50 cells not shown: read_spreadsheet with sheet \"Big\")\n\nSheet \"Small\" (table t_grid_2), 3 cells.\n(3 cells not shown: read_spreadsheet with sheet \"Small\")",
+      "\"grid.xlsx\": 2 sheets.\n\nSheet \"Big\" (table t_grid_1), 450 cells.\nCells:\nA1 101 | B1 102 | C1 103 | D1 104 | E1 105 | F1 106 | G1 107 | H1 108 | I1 109 | J1 110 | K1 111 | L1 112 | M1 113 | N1 114 | O1 115\nA2 201 | B2 202 | C2 203 | D2 204 | E2 205 | F2 206 | G2 207 | H2 208 | I2 209 | J2 210 | K2 211 | L2 212 | M2 213 | N2 214 | O2 215\nA3 301 | B3 302 | C3 303 | D3 304 | E3 305 | F3 306 | G3 307 | H3 308 | I3 309 | J3 310 | K3 311 | L3 312 | M3 313 | N3 314 | O3 315\nA4 401 | B4 402 | C4 403 | D4 404 | E4 405 | F4 406 | G4 407 | H4 408 | I4 409 | J4 410 | K4 411 | L4 412 | M4 413 | N4 414 | O4 415\nA5 501 | B5 502 | C5 503 | D5 504 | E5 505 | F5 506 | G5 507 | H5 508 | I5 509 | J5 510 | K5 511 | L5 512 | M5 513 | N5 514 | O5 515\nA6 601 | B6 602 | C6 603 | D6 604 | E6 605 | F6 606 | G6 607 | H6 608 | I6 609 | J6 610 | K6 611 | L6 612 | M6 613 | N6 614 | O6 615\nA7 701 | B7 702 | C7 703 | D7 704 | E7 705 | F7 706 | G7 707 | H7 708 | I7 709 | J7 710 | K7 711 | L7 712 | M7 713 | N7 714 | O7 715\nA8 801 | B8 802 | C8 803 | D8 804 | E8 805 | F8 806 | G8 807 | H8 808 | I8 809 | J8 810 | K8 811 | L8 812 | M8 813 | N8 814 | O8 815\nA9 901 | B9 902 | C9 903 | D9 904 | E9 905 | F9 906 | G9 907 | H9 908 | I9 909 | J9 910 | K9 911 | L9 912 | M9 913 | N9 914 | O9 915\nA10 1001 | B10 1002 | C10 1003 | D10 1004 | E10 1005 | F10 1006 | G10 1007 | H10 1008 | I10 1009 | J10 1010 | K10 1011 | L10 1012 | M10 1013 | N10 1014 | O10 1015\nA11 1101 | B11 1102 | C11 1103 | D11 1104 | E11 1105 | F11 1106 | G11 1107 | H11 1108 | I11 1109 | J11 1110 | K11 1111 | L11 1112 | M11 1113 | N11 1114 | O11 1115\nA12 1201 | B12 1202 | C12 1203 | D12 1204 | E12 1205 | F12 1206 | G12 1207 | H12 1208 | I12 1209 | J12 1210 | K12 1211 | L12 1212 | M12 1213 | N12 1214 | O12 1215\nA13 1301 | B13 1302 | C13 1303 | D13 1304 | E13 1305 | F13 1306 | G13 1307 | H13 1308 | I13 1309 | J13 1310 | K13 1311 | L13 1312 | M13 1313 | N13 1314 | O13 1315\nA14 1401 | B14 1402 | C14 1403 | D14 1404 | E14 1405 | F14 1406 | G14 1407 | H14 1408 | I14 1409 | J14 1410 | K14 1411 | L14 1412 | M14 1413 | N14 1414 | O14 1415\nA15 1501 | B15 1502 | C15 1503 | D15 1504 | E15 1505 | F15 1506 | G15 1507 | H15 1508 | I15 1509 | J15 1510 | K15 1511 | L15 1512 | M15 1513 | N15 1514 | O15 1515\nA16 1601 | B16 1602 | C16 1603 | D16 1604 | E16 1605 | F16 1606 | G16 1607 | H16 1608 | I16 1609 | J16 1610 | K16 1611 | L16 1612 | M16 1613 | N16 1614 | O16 1615\nA17 1701 | B17 1702 | C17 1703 | D17 1704 | E17 1705 | F17 1706 | G17 1707 | H17 1708 | I17 1709 | J17 1710 | K17 1711 | L17 1712 | M17 1713 | N17 1714 | O17 1715\nA18 1801 | B18 1802 | C18 1803 | D18 1804 | E18 1805 | F18 1806 | G18 1807 | H18 1808 | I18 1809 | J18 1810 | K18 1811 | L18 1812 | M18 1813 | N18 1814 | O18 1815\nA19 1901 | B19 1902 | C19 1903 | D19 1904 | E19 1905 | F19 1906 | G19 1907 | H19 1908 | I19 1909 | J19 1910 | K19 1911 | L19 1912 | M19 1913 | N19 1914 | O19 1915\nA20 2001 | B20 2002 | C20 2003 | D20 2004 | E20 2005 | F20 2006 | G20 2007 | H20 2008 | I20 2009 | J20 2010 | K20 2011 | L20 2012 | M20 2013 | N20 2014 | O20 2015\nA21 2101 | B21 2102 | C21 2103 | D21 2104 | E21 2105 | F21 2106 | G21 2107 | H21 2108 | I21 2109 | J21 2110 | K21 2111 | L21 2112 | M21 2113 | N21 2114 | O21 2115\nA22 2201 | B22 2202 | C22 2203 | D22 2204 | E22 2205 | F22 2206 | G22 2207 | H22 2208 | I22 2209 | J22 2210 | K22 2211 | L22 2212 | M22 2213 | N22 2214 | O22 2215\nA23 2301 | B23 2302 | C23 2303 | D23 2304 | E23 2305 | F23 2306 | G23 2307 | H23 2308 | I23 2309 | J23 2310 | K23 2311 | L23 2312 | M23 2313 | N23 2314 | O23 2315\nA24 2401 | B24 2402 | C24 2403 | D24 2404 | E24 2405 | F24 2406 | G24 2407 | H24 2408 | I24 2409 | J24 2410 | K24 2411 | L24 2412 | M24 2413 | N24 2414 | O24 2415\nA25 2501 | B25 2502 | C25 2503 | D25 2504 | E25 2505 | F25 2506 | G25 2507 | H25 2508 | I25 2509 | J25 2510 | K25 2511 | L25 2512 | M25 2513 | N25 2514 | O25 2515\nA26 2601 | B26 2602 | C26 2603 | D26 2604 | E26 2605 | F26 2606 | G26 2607 | H26 2608 | I26 2609 | J26 2610 | K26 2611 | L26 2612 | M26 2613 | N26 2614 | O26 2615\nA27 2701 | B27 2702 | C27 2703 | D27 2704 | E27 2705 | F27 2706 | G27 2707 | H27 2708 | I27 2709 | J27 2710 | K27 2711 | L27 2712 | M27 2713 | N27 2714 | O27 2715\nA28 2801 | B28 2802 | C28 2803 | D28 2804 | E28 2805 | F28 2806 | G28 2807 | H28 2808 | I28 2809 | J28 2810 | K28 2811 | L28 2812 | M28 2813 | N28 2814 | O28 2815\nA29 2901 | B29 2902 | C29 2903 | D29 2904 | E29 2905 | F29 2906 | G29 2907 | H29 2908 | I29 2909 | J29 2910 | K29 2911 | L29 2912 | M29 2913 | N29 2914 | O29 2915\nA30 3001 | B30 3002 | C30 3003 | D30 3004 | E30 3005 | F30 3006 | G30 3007 | H30 3008 | I30 3009 | J30 3010 | K30 3011 | L30 3012 | M30 3013 | N30 3014 | O30 3015",
+      "\"report.xlsx\": 3 sheets.\n\nSheet \"Costs\" (table t_report_1), 53 cells.\nCells:\nA1 ACME Ltd — Cost report\nB3 Budget | D3 Actual\nA4 Item | B4 Planned | C4 Share | D4 Spent | E4 Share | F4 Date | G4 Done | H4 Total\nA5 Rent | B5 1200 (#,##0.00) | C5 0.256 (0.0%) | D5 1180.5 | E5 0.2512 (0%) | F5 2026-01-31 (yyyy-mm-dd) | G5 TRUE | H5 =B5+D5 [2380.5]\nA6 Fees | B6 0.125 | C6 0.5 | D6 2.675 | E6 1 | F6 2026-02-01 14:30 (yyyy-mm-dd h:mm:ss) | G6 FALSE | H6 =B6+D6 [2.8]\nA7 Big | B7 1e+22 | C7 0.0001234 | D7 1234567.891 | E7 -0.333333 | F7 2026-03-01 | H7 =B7+D7 [1e+22]\nA8 Item | B8 Planned | C8 Share | D8 Spent | E8 Share | F8 Date | G8 Done | H8 Total | I8 =B8+D8\nA9 Odd | B9 #DIV/0! | C9   spaced   text  | D9 0 | E9 3 | F9 09:15:00 (h:mm:ss) | G9 yes | H9 =B9+D9 [#VALUE!]\nA10 Rich text | B10 7\n\nSheet \"Numbers\" (table t_report_2), 20 cells.\nCells:\nA1 1 | B1 1.5 | C1 0 | E1 42\nA2 2 | B2 3 | C2 0 | E2 42\nA3 3 | B3 4.5 | C3 0 | E3 42\nA4 4 | B4 6 | C4 0 | E4 42\nA5 5 | B5 7.5 | C5 0 | E5 42\n\nSheet \"Empty\": no cells.",
+      "\"report.xlsx\": 3 sheets.\n\nSheet \"Empty\": no cells.",
+      "\"ledger.csv\" is a CSV file, so it has no formulas. Query t_q1_ledger_1 with query_spreadsheets.",
+      "No spreadsheet \"broken\". Tables: t_budget_1, t_budget_2, t_model_1, t_model_2, t_grid_1, t_grid_2, t_q1_ledger_1.",
+      "No spreadsheet \"nothing\". Tables: t_budget_1, t_budget_2, t_model_1, t_model_2, t_grid_1, t_grid_2, t_q1_ledger_1.",
+      "No sheet \"Missing\" in \"Model.xlsx\"; the sheets are \"Model\", \"Other sheet\".",
+      "No spreadsheet \"budget\". Tables: t_model_1, t_model_2.",
+      "\"Budget 2026.xlsx\": 2 sheets.\n\nSheet \"Budget\" (table t_budget_1), 36 cells.\nTotals:\n- D12 =SUM(D7,D11) [213]: grand total\n- E12 =SUM(Other!B2:B3) [12]: grand total\n- C7 =SUM(C5:C6) [150]: column subtotal\n- D7 =SUBTOTAL(9,D5:D6) [180]: column subtotal\n- E7 =sum (E5:E6) [330]: column subtotal\n- D10 =AVERAGE(C9:C10) [16]: column subtotal\n- C11 =SUM(C9:C10) [32]: column subtotal\n- D11 =MAX(D9,D10) [33]: column subtotal\n- E11 =COUNTA(B9:B10) [2]: column subtotal\n- E5 =SUM(C5:D5) [220]: row total\n- E6 =SUM(C6:D6) [110]: row total\n- E9 =SUM(C9:D9) [63]: row total\nSections: A4 Shell works | A8 Fit-out\nCells:\nA1 Cost plan 2026\nB3 Item | C3 Q1 | D3 Q2 | E3 Total\nA4 Shell  works\nB5 Walls | C5 100 (#,##0) | D5 120 (#,##0) | E5 =SUM(C5:D5) [220] (#,##0.00)\nB6 Roof | C6 50 | D6 60 | E6 =SUM(C6:D6) [110]\nB7 Subtotal | C7 =SUM(C5:C6) [150] | D7 =SUBTOTAL(9,D5:D6) [180] | E7 =sum (E5:E6) [330]\nA8 Fit-out\nB9 Floors | C9 30 | D9 =C9*1.1 [33] | E9 =SUM(C9:D9) [63] (#,##0.00)\nB10 Paint | C10 =LOG10(100) [2] | D10 =AVERAGE(C9:C10) [16] | E10 =\"SUM(x)\" [SUM(x)]\nB11 Subtotal | C11 =SUM(C9:C10) [32] | D11 =MAX(D9,D10) [33] | E11 =COUNTA(B9:B10) [2]\nA12 Total | C12 =C7+C11 [182] | D12 =SUM(D7,D11) [213] | E12 =SUM(Other!B2:B3) [12] | F12 =_xlfn.SUM(A1) [5]\n\nSheet \"Other\" (table t_budget_2), 3 cells.\nSections: A1 x\nCells:\nA1 x\nB2 5\nB3 7",
+      "No spreadsheet \"t_budget_\". Tables: t_budget_1, t_budget_2, t_model_1, t_model_2, t_grid_1, t_grid_2, t_q1_ledger_1."
+    ]
+  }
+}

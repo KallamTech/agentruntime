@@ -1,0 +1,540 @@
+{
+  "name": "211_web_model_search_gemini",
+  "description": "ModelSearch (gemini): POST <url>/v1beta/models/<model>:streamGenerateContent?alt=sse with google_search grounding. Text parts are the summary; grounding chunks are the results, each with the text of the first support that cites it; usage from usageMetadata and the number of webSearchQueries. Frames split across lines with CRLF. Then an error frame, and a 404 whose error is a string.",
+  "host": {
+    "web": {
+      "model_search": {
+        "kind": "gemini",
+        "model": "gemini/flash (x)",
+        "replies": [
+          {
+            "frames": [
+              "data: {\"candidates\": [{\"content\": {\"parts\": [{\"text\": \"Rye flour \"}]}}]}\r\n\r\n",
+              {
+                "candidates": [
+                  {
+                    "content": {
+                      "parts": [
+                        {
+                          "text": "costs EUR 0.95 per kg."
+                        },
+                        {
+                          "text": "hidden thought",
+                          "thought": true
+                        }
+                      ]
+                    }
+                  }
+                ]
+              },
+              "data: {\"candidates\": [{\"content\": {\"parts\": [{\"text\": \"\"}]},\ndata: \"groundingMetadata\": {\"webSearchQueries\": [\"rye flour price\", \"rye kg\"], \"groundingChunks\": [{\"web\": {\"uri\": \"https://g.example/a\", \"title\": \"mill.example\"}}, {\"web\": {\"uri\": \"https://g.example/b\"}}, {\"retrievedContext\": {}}, {\"web\": {\"uri\": \"https://g.example/a\", \"title\": \"dup\"}}], \"groundingSupports\": [{\"segment\": {\"text\": \"Rye flour costs EUR 0.95 per kg.\"}, \"groundingChunkIndices\": [1, 0]}, {\"segment\": {\"text\": \"later\"}, \"groundingChunkIndices\": [0]}]}}], \"usageMetadata\": {\"promptTokenCount\": 40, \"candidatesTokenCount\": 12, \"thoughtsTokenCount\": 5}}"
+            ]
+          },
+          {
+            "frames": [
+              {
+                "error": {
+                  "code": 500,
+                  "message": "Internal error"
+                }
+              }
+            ]
+          },
+          {
+            "status": 404,
+            "body": {
+              "error": "no such model"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "model": [
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "web_search",
+          "id": "w1",
+          "args": {
+            "query": "rye flour price"
+          }
+        }
+      ]
+    },
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "web_search",
+          "id": "w2",
+          "args": {
+            "query": "again"
+          }
+        }
+      ]
+    },
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "web_search",
+          "id": "w3",
+          "args": {
+            "query": "missing"
+          }
+        }
+      ]
+    },
+    {
+      "content": "EUR 0.95 per kg."
+    }
+  ],
+  "steps": [
+    {
+      "user": "What does rye flour cost?"
+    }
+  ],
+  "expect": {
+    "model_calls": [
+      {
+        "tools": [
+          "web_search",
+          "read_web_page"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "What does rye flour cost?"
+          }
+        ]
+      },
+      {
+        "tools": [
+          "web_search",
+          "read_web_page"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "What does rye flour cost?"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "w1",
+                "name": "web_search",
+                "args": {
+                  "query": "rye flour price"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Summary: Rye flour costs EUR 0.95 per kg.\n\n[1] mill.example\nhttps://g.example/a\nRye flour costs EUR 0.95 per kg.\n\n[2] https://g.example/b\nhttps://g.example/b\nRye flour costs EUR 0.95 per kg.",
+            "name": "web_search",
+            "tool_call_id": "w1"
+          }
+        ]
+      },
+      {
+        "tools": [
+          "web_search",
+          "read_web_page"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "What does rye flour cost?"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "w1",
+                "name": "web_search",
+                "args": {
+                  "query": "rye flour price"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Summary: Rye flour costs EUR 0.95 per kg.\n\n[1] mill.example\nhttps://g.example/a\nRye flour costs EUR 0.95 per kg.\n\n[2] https://g.example/b\nhttps://g.example/b\nRye flour costs EUR 0.95 per kg.",
+            "name": "web_search",
+            "tool_call_id": "w1"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "w2",
+                "name": "web_search",
+                "args": {
+                  "query": "again"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "The search failed: the model failed: Internal error.",
+            "name": "web_search",
+            "tool_call_id": "w2"
+          }
+        ]
+      },
+      {
+        "tools": [
+          "web_search",
+          "read_web_page"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "What does rye flour cost?"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "w1",
+                "name": "web_search",
+                "args": {
+                  "query": "rye flour price"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Summary: Rye flour costs EUR 0.95 per kg.\n\n[1] mill.example\nhttps://g.example/a\nRye flour costs EUR 0.95 per kg.\n\n[2] https://g.example/b\nhttps://g.example/b\nRye flour costs EUR 0.95 per kg.",
+            "name": "web_search",
+            "tool_call_id": "w1"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "w2",
+                "name": "web_search",
+                "args": {
+                  "query": "again"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "The search failed: the model failed: Internal error.",
+            "name": "web_search",
+            "tool_call_id": "w2"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "w3",
+                "name": "web_search",
+                "args": {
+                  "query": "missing"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "The search failed: the model service answered 404: no such model.",
+            "name": "web_search",
+            "tool_call_id": "w3"
+          }
+        ]
+      }
+    ],
+    "messages": [
+      {
+        "role": "user",
+        "content": "What does rye flour cost?"
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "w1",
+            "name": "web_search",
+            "args": {
+              "query": "rye flour price"
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "content": "Summary: Rye flour costs EUR 0.95 per kg.\n\n[1] mill.example\nhttps://g.example/a\nRye flour costs EUR 0.95 per kg.\n\n[2] https://g.example/b\nhttps://g.example/b\nRye flour costs EUR 0.95 per kg.",
+        "name": "web_search",
+        "tool_call_id": "w1"
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "w2",
+            "name": "web_search",
+            "args": {
+              "query": "again"
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "content": "The search failed: the model failed: Internal error.",
+        "name": "web_search",
+        "tool_call_id": "w2"
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "w3",
+            "name": "web_search",
+            "args": {
+              "query": "missing"
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "content": "The search failed: the model service answered 404: no such model.",
+        "name": "web_search",
+        "tool_call_id": "w3"
+      },
+      {
+        "role": "assistant",
+        "content": "EUR 0.95 per kg."
+      }
+    ],
+    "steps": [
+      {
+        "events": [
+          {
+            "type": "model_start",
+            "phase": "question"
+          },
+          {
+            "type": "tool_status",
+            "text": "⏳ Searching the web: rye flour price"
+          },
+          {
+            "type": "step_start",
+            "stepType": "tool",
+            "stepKey": "web_search",
+            "index": 0,
+            "label": "Searching the web: rye flour price"
+          },
+          {
+            "type": "step_end",
+            "stepType": "tool",
+            "status": "completed"
+          },
+          {
+            "type": "model_start",
+            "phase": "results"
+          },
+          {
+            "type": "tool_status",
+            "text": "⏳ Searching the web: again"
+          },
+          {
+            "type": "step_start",
+            "stepType": "tool",
+            "stepKey": "web_search",
+            "index": 0,
+            "label": "Searching the web: again"
+          },
+          {
+            "type": "step_end",
+            "stepType": "tool",
+            "status": "completed"
+          },
+          {
+            "type": "model_start",
+            "phase": "results"
+          },
+          {
+            "type": "tool_status",
+            "text": "⏳ Searching the web: missing"
+          },
+          {
+            "type": "step_start",
+            "stepType": "tool",
+            "stepKey": "web_search",
+            "index": 0,
+            "label": "Searching the web: missing"
+          },
+          {
+            "type": "step_end",
+            "stepType": "tool",
+            "status": "completed"
+          },
+          {
+            "type": "model_start",
+            "phase": "results"
+          }
+        ],
+        "pause": null,
+        "run": "done"
+      }
+    ],
+    "web_requests": [],
+    "model_search_requests": [
+      {
+        "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini%2Fflash%20(x):streamGenerateContent?alt=sse",
+        "headers": {
+          "content-type": "application/json",
+          "accept": "text/event-stream",
+          "x-goog-api-key": "test-key"
+        },
+        "body": {
+          "systemInstruction": {
+            "parts": [
+              {
+                "text": "Search the web to answer this. Answer briefly from what you find and cite the pages you used."
+              }
+            ]
+          },
+          "contents": [
+            {
+              "role": "user",
+              "parts": [
+                {
+                  "text": "rye flour price"
+                }
+              ]
+            }
+          ],
+          "tools": [
+            {
+              "google_search": {}
+            }
+          ]
+        }
+      },
+      {
+        "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini%2Fflash%20(x):streamGenerateContent?alt=sse",
+        "headers": {
+          "content-type": "application/json",
+          "accept": "text/event-stream",
+          "x-goog-api-key": "test-key"
+        },
+        "body": {
+          "systemInstruction": {
+            "parts": [
+              {
+                "text": "Search the web to answer this. Answer briefly from what you find and cite the pages you used."
+              }
+            ]
+          },
+          "contents": [
+            {
+              "role": "user",
+              "parts": [
+                {
+                  "text": "again"
+                }
+              ]
+            }
+          ],
+          "tools": [
+            {
+              "google_search": {}
+            }
+          ]
+        }
+      },
+      {
+        "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini%2Fflash%20(x):streamGenerateContent?alt=sse",
+        "headers": {
+          "content-type": "application/json",
+          "accept": "text/event-stream",
+          "x-goog-api-key": "test-key"
+        },
+        "body": {
+          "systemInstruction": {
+            "parts": [
+              {
+                "text": "Search the web to answer this. Answer briefly from what you find and cite the pages you used."
+              }
+            ]
+          },
+          "contents": [
+            {
+              "role": "user",
+              "parts": [
+                {
+                  "text": "missing"
+                }
+              ]
+            }
+          ],
+          "tools": [
+            {
+              "google_search": {}
+            }
+          ]
+        }
+      }
+    ],
+    "web_progress": [
+      {
+        "type": "writing",
+        "chars": 10
+      },
+      {
+        "type": "writing",
+        "chars": 32
+      }
+    ],
+    "web_usage": [
+      {
+        "input_tokens": 40,
+        "output_tokens": 17,
+        "searches": 2
+      }
+    ]
+  }
+}

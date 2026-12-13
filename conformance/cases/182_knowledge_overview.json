@@ -1,0 +1,328 @@
+{
+  "name": "182_knowledge_overview",
+  "description": "overview() gives the most mentioned visible entities (then by name), each with the kind most of its visible mentions give and how many visible pages mention it, and the visible relations whose both ends are among them, each with its support (pages that state it plus authors who added it), most supported first. Added relations are always visible; an entity only an added relation holds has no mentions.",
+  "helper": "knowledge",
+  "args": {
+    "ops": [
+      {
+        "op": "put",
+        "doc": "1",
+        "page": 1,
+        "entities": [
+          {
+            "name": "Acme Corp",
+            "kind": "organization"
+          },
+          {
+            "name": "Globex Ltd",
+            "kind": "organization"
+          },
+          {
+            "name": "Jane Doe",
+            "kind": "person"
+          }
+        ],
+        "relations": [
+          {
+            "source": "Jane Doe",
+            "relation": "works for",
+            "target": "Acme Corp"
+          },
+          {
+            "source": "Acme Corp",
+            "relation": "supplies",
+            "target": "Globex Ltd"
+          }
+        ]
+      },
+      {
+        "op": "put",
+        "doc": "1",
+        "page": 2,
+        "entities": [
+          {
+            "name": "ACME CORP",
+            "kind": "organization"
+          },
+          {
+            "name": "Globex Ltd",
+            "kind": "organization"
+          },
+          {
+            "name": "Bern",
+            "kind": "place"
+          }
+        ],
+        "relations": [
+          {
+            "source": "acme corp",
+            "relation": "supplies",
+            "target": "globex ltd"
+          },
+          {
+            "source": "Globex Ltd",
+            "relation": "located in",
+            "target": "Bern"
+          }
+        ]
+      },
+      {
+        "op": "put",
+        "doc": "2",
+        "page": 1,
+        "entities": [
+          {
+            "name": "Acme Corp",
+            "kind": "person"
+          },
+          {
+            "name": "Initech",
+            "kind": "organization"
+          }
+        ],
+        "relations": [
+          {
+            "source": "Initech",
+            "relation": "competes with",
+            "target": "Acme Corp"
+          }
+        ]
+      },
+      {
+        "op": "add",
+        "source": "Jane Doe",
+        "relation": "is married to",
+        "target": "John Doe",
+        "by": "researcher"
+      },
+      {
+        "op": "add",
+        "source": "Acme Corp",
+        "relation": "supplies",
+        "target": "Globex Ltd",
+        "by": "researcher"
+      },
+      {
+        "op": "overview"
+      },
+      {
+        "op": "overview",
+        "docs": [
+          "2"
+        ]
+      },
+      {
+        "op": "overview",
+        "docs": []
+      },
+      {
+        "op": "overview",
+        "limit": 3
+      },
+      {
+        "op": "overview",
+        "limit": 0
+      }
+    ]
+  },
+  "expect": {
+    "other_model_calls": {},
+    "output": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      {
+        "entities": [
+          {
+            "name": "Acme Corp",
+            "kind": "organization",
+            "mentions": 3
+          },
+          {
+            "name": "Globex Ltd",
+            "kind": "organization",
+            "mentions": 2
+          },
+          {
+            "name": "Bern",
+            "kind": "place",
+            "mentions": 1
+          },
+          {
+            "name": "Initech",
+            "kind": "organization",
+            "mentions": 1
+          },
+          {
+            "name": "Jane Doe",
+            "kind": "person",
+            "mentions": 1
+          },
+          {
+            "name": "John Doe",
+            "kind": "other",
+            "mentions": 0
+          }
+        ],
+        "relations": [
+          {
+            "source": "Acme Corp",
+            "relation": "supplies",
+            "target": "Globex Ltd",
+            "support": 3
+          },
+          {
+            "source": "Jane Doe",
+            "relation": "works for",
+            "target": "Acme Corp",
+            "support": 1
+          },
+          {
+            "source": "Globex Ltd",
+            "relation": "located in",
+            "target": "Bern",
+            "support": 1
+          },
+          {
+            "source": "Initech",
+            "relation": "competes with",
+            "target": "Acme Corp",
+            "support": 1
+          },
+          {
+            "source": "Jane Doe",
+            "relation": "is married to",
+            "target": "John Doe",
+            "support": 1
+          }
+        ]
+      },
+      {
+        "entities": [
+          {
+            "name": "Acme Corp",
+            "kind": "person",
+            "mentions": 1
+          },
+          {
+            "name": "Initech",
+            "kind": "organization",
+            "mentions": 1
+          },
+          {
+            "name": "Globex Ltd",
+            "kind": "other",
+            "mentions": 0
+          },
+          {
+            "name": "Jane Doe",
+            "kind": "other",
+            "mentions": 0
+          },
+          {
+            "name": "John Doe",
+            "kind": "other",
+            "mentions": 0
+          }
+        ],
+        "relations": [
+          {
+            "source": "Initech",
+            "relation": "competes with",
+            "target": "Acme Corp",
+            "support": 1
+          },
+          {
+            "source": "Jane Doe",
+            "relation": "is married to",
+            "target": "John Doe",
+            "support": 1
+          },
+          {
+            "source": "Acme Corp",
+            "relation": "supplies",
+            "target": "Globex Ltd",
+            "support": 1
+          }
+        ]
+      },
+      {
+        "entities": [
+          {
+            "name": "Acme Corp",
+            "kind": "other",
+            "mentions": 0
+          },
+          {
+            "name": "Globex Ltd",
+            "kind": "other",
+            "mentions": 0
+          },
+          {
+            "name": "Jane Doe",
+            "kind": "other",
+            "mentions": 0
+          },
+          {
+            "name": "John Doe",
+            "kind": "other",
+            "mentions": 0
+          }
+        ],
+        "relations": [
+          {
+            "source": "Jane Doe",
+            "relation": "is married to",
+            "target": "John Doe",
+            "support": 1
+          },
+          {
+            "source": "Acme Corp",
+            "relation": "supplies",
+            "target": "Globex Ltd",
+            "support": 1
+          }
+        ]
+      },
+      {
+        "entities": [
+          {
+            "name": "Acme Corp",
+            "kind": "organization",
+            "mentions": 3
+          },
+          {
+            "name": "Globex Ltd",
+            "kind": "organization",
+            "mentions": 2
+          },
+          {
+            "name": "Bern",
+            "kind": "place",
+            "mentions": 1
+          }
+        ],
+        "relations": [
+          {
+            "source": "Acme Corp",
+            "relation": "supplies",
+            "target": "Globex Ltd",
+            "support": 3
+          },
+          {
+            "source": "Globex Ltd",
+            "relation": "located in",
+            "target": "Bern",
+            "support": 1
+          }
+        ]
+      },
+      {
+        "entities": [],
+        "relations": []
+      }
+    ]
+  }
+}

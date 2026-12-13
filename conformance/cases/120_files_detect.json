@@ -1,0 +1,115 @@
+{
+  "name": "120_files_detect",
+  "description": "A file's kind comes from a known MIME type first; text/plain defers to the extension; a MIME that disagrees with the extension is refused (images may disagree among themselves); nothing known is unsupported.",
+  "helper": "files",
+  "args": {
+    "checks": [
+      {
+        "op": "detect",
+        "filename": "Lease.PDF"
+      },
+      {
+        "op": "detect",
+        "filename": "x.bin",
+        "mime": "application/pdf"
+      },
+      {
+        "op": "detect",
+        "filename": "data.csv",
+        "mime": "text/plain; charset=utf-8"
+      },
+      {
+        "op": "detect",
+        "filename": "notes.txt",
+        "mime": "text/plain"
+      },
+      {
+        "op": "detect",
+        "filename": "book.xlsx",
+        "mime": "application/octet-stream"
+      },
+      {
+        "op": "detect",
+        "filename": "memo.docx"
+      },
+      {
+        "op": "detect",
+        "filename": "photo.jpg",
+        "mime": "image/png"
+      },
+      {
+        "op": "detect",
+        "filename": "photo.jpeg"
+      },
+      {
+        "op": "detect",
+        "filename": "report.pdf",
+        "mime": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+      },
+      {
+        "op": "detect",
+        "filename": "archive.zip"
+      },
+      {
+        "op": "detect",
+        "filename": "",
+        "mime": "image/webp"
+      },
+      {
+        "op": "detect",
+        "filename": null,
+        "mime": null
+      }
+    ]
+  },
+  "expect": {
+    "other_model_calls": {},
+    "output": [
+      {
+        "kind": "pdf",
+        "mime": "application/pdf"
+      },
+      {
+        "kind": "pdf",
+        "mime": "application/pdf"
+      },
+      {
+        "kind": "csv",
+        "mime": "text/csv"
+      },
+      {
+        "kind": "text",
+        "mime": "text/plain"
+      },
+      {
+        "kind": "xlsx",
+        "mime": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+      },
+      {
+        "kind": "docx",
+        "mime": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+      },
+      {
+        "kind": "image",
+        "mime": "image/png"
+      },
+      {
+        "kind": "image",
+        "mime": "image/jpeg"
+      },
+      {
+        "error": "unsupported"
+      },
+      {
+        "error": "unsupported"
+      },
+      {
+        "kind": "image",
+        "mime": "image/webp"
+      },
+      {
+        "error": "unsupported"
+      }
+    ]
+  }
+}

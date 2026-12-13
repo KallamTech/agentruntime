@@ -1,0 +1,425 @@
+{
+  "name": "168_made_tool_fails",
+  "description": "A made tool whose program fails returns its result like run_code, and its step completes; an input that isn't a JSON object fails the call before the sandbox. A make_tool whose trial doesn't end normally keeps nothing and doesn't ask the owner.",
+  "host": {
+    "tools": [],
+    "toolmaker": {
+      "limits": {
+        "seconds": 2
+      },
+      "tools": [
+        {
+          "name": "add_up",
+          "description": "Adds a and b.",
+          "language": "javascript",
+          "code": "const { a, b } = JSON.parse(input.text('input.json')); console.log(a + b);"
+        }
+      ],
+      "results": [
+        {
+          "status": "exited",
+          "exit_code": 1,
+          "stderr": "TypeError: cannot read b\n"
+        },
+        {
+          "status": "timeout",
+          "exit_code": null,
+          "stdout": ""
+        }
+      ]
+    }
+  },
+  "model": [
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "add_up",
+          "id": "u1",
+          "args": {
+            "input": "five"
+          }
+        }
+      ]
+    },
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "add_up",
+          "id": "u2",
+          "args": {
+            "input": "{\"a\": 1}"
+          }
+        }
+      ]
+    },
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "make_tool",
+          "id": "m1",
+          "args": {
+            "name": "slow_add",
+            "description": "Adds a and b.",
+            "language": "javascript",
+            "code": "for (;;) {}",
+            "example": "{\"a\": 2, \"b\": 3.0}"
+          }
+        }
+      ]
+    },
+    {
+      "content": "Neither worked."
+    }
+  ],
+  "steps": [
+    {
+      "user": "Add five, then 1, then make a slow adder."
+    }
+  ],
+  "expect": {
+    "model_calls": [
+      {
+        "tools": [
+          "make_tool",
+          "add_up"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Add five, then 1, then make a slow adder."
+          }
+        ]
+      },
+      {
+        "tools": [
+          "make_tool",
+          "add_up"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Add five, then 1, then make a slow adder."
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "u1",
+                "name": "add_up",
+                "args": {
+                  "input": "five"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Error executing add_up: The input must be a JSON object.",
+            "name": "add_up",
+            "tool_call_id": "u1"
+          }
+        ]
+      },
+      {
+        "tools": [
+          "make_tool",
+          "add_up"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Add five, then 1, then make a slow adder."
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "u1",
+                "name": "add_up",
+                "args": {
+                  "input": "five"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Error executing add_up: The input must be a JSON object.",
+            "name": "add_up",
+            "tool_call_id": "u1"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "u2",
+                "name": "add_up",
+                "args": {
+                  "input": "{\"a\": 1}"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "[stderr]\nTypeError: cannot read b\n[exit code 1]",
+            "name": "add_up",
+            "tool_call_id": "u2"
+          }
+        ]
+      },
+      {
+        "tools": [
+          "make_tool",
+          "add_up"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Add five, then 1, then make a slow adder."
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "u1",
+                "name": "add_up",
+                "args": {
+                  "input": "five"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Error executing add_up: The input must be a JSON object.",
+            "name": "add_up",
+            "tool_call_id": "u1"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "u2",
+                "name": "add_up",
+                "args": {
+                  "input": "{\"a\": 1}"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "[stderr]\nTypeError: cannot read b\n[exit code 1]",
+            "name": "add_up",
+            "tool_call_id": "u2"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "m1",
+                "name": "make_tool",
+                "args": {
+                  "name": "slow_add",
+                  "description": "Adds a and b.",
+                  "language": "javascript",
+                  "code": "for (;;) {}",
+                  "example": "{\"a\": 2, \"b\": 3.0}"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "The tool was not made: its trial on the example did not end normally.\n[timed out after 2 s and was stopped]",
+            "name": "make_tool",
+            "tool_call_id": "m1"
+          }
+        ]
+      }
+    ],
+    "messages": [
+      {
+        "role": "user",
+        "content": "Add five, then 1, then make a slow adder."
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "u1",
+            "name": "add_up",
+            "args": {
+              "input": "five"
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "content": "Error executing add_up: The input must be a JSON object.",
+        "name": "add_up",
+        "tool_call_id": "u1"
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "u2",
+            "name": "add_up",
+            "args": {
+              "input": "{\"a\": 1}"
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "content": "[stderr]\nTypeError: cannot read b\n[exit code 1]",
+        "name": "add_up",
+        "tool_call_id": "u2"
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "m1",
+            "name": "make_tool",
+            "args": {
+              "name": "slow_add",
+              "description": "Adds a and b.",
+              "language": "javascript",
+              "code": "for (;;) {}",
+              "example": "{\"a\": 2, \"b\": 3.0}"
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "content": "The tool was not made: its trial on the example did not end normally.\n[timed out after 2 s and was stopped]",
+        "name": "make_tool",
+        "tool_call_id": "m1"
+      },
+      {
+        "role": "assistant",
+        "content": "Neither worked."
+      }
+    ],
+    "steps": [
+      {
+        "events": [
+          {
+            "type": "model_start",
+            "phase": "question"
+          },
+          {
+            "type": "tool_status",
+            "text": "⏳ add_up"
+          },
+          {
+            "type": "step_start",
+            "stepType": "tool",
+            "stepKey": "add_up",
+            "index": 0,
+            "label": "add_up"
+          },
+          {
+            "type": "step_end",
+            "stepType": "tool",
+            "status": "failed"
+          },
+          {
+            "type": "model_start",
+            "phase": "results"
+          },
+          {
+            "type": "tool_status",
+            "text": "⏳ add_up"
+          },
+          {
+            "type": "step_start",
+            "stepType": "tool",
+            "stepKey": "add_up",
+            "index": 0,
+            "label": "add_up"
+          },
+          {
+            "type": "step_end",
+            "stepType": "tool",
+            "status": "completed"
+          },
+          {
+            "type": "model_start",
+            "phase": "results"
+          },
+          {
+            "type": "tool_status",
+            "text": "⏳ Making a tool: slow_add"
+          },
+          {
+            "type": "model_start",
+            "phase": "results"
+          }
+        ],
+        "pause": null,
+        "run": "done"
+      }
+    ],
+    "toolmaker_runs": [
+      {
+        "language": "javascript",
+        "code": "const { a, b } = JSON.parse(input.text('input.json')); console.log(a + b);",
+        "input": "{\"a\":1}"
+      },
+      {
+        "language": "javascript",
+        "code": "for (;;) {}",
+        "input": "{\"a\":2,\"b\":3}"
+      }
+    ],
+    "made": {
+      "tools": [
+        {
+          "name": "add_up",
+          "description": "Adds a and b.",
+          "language": "javascript",
+          "code": "const { a, b } = JSON.parse(input.text('input.json')); console.log(a + b);"
+        }
+      ]
+    }
+  }
+}

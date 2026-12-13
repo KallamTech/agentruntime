@@ -1,0 +1,41 @@
+{
+  "name": "78_starter_prompts_default",
+  "description": "starter_prompts sends its default instructions and the host's corpus; it keeps short, distinct strings from the JSON array, the first count of them.",
+  "helper": "starter_prompts",
+  "args": {
+    "corpus": "There are 3 documents. Some of them:\n- Lease 2023 (contract): three-year office lease\n- Rent schedule (table)",
+    "count": 3
+  },
+  "models": {
+    "aux": [
+      {
+        "content": "```json\n[\"Summarize the  2023 lease\", \"Summarize the 2023 lease\", 7, \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\", \"Compare rent to the schedule\", \"List every deadline\", \"Extra\"]\n```"
+      }
+    ]
+  },
+  "expect": {
+    "other_model_calls": {
+      "aux": [
+        {
+          "tools": [],
+          "tool_choice": null,
+          "messages": [
+            {
+              "role": "system",
+              "content": "You suggest things a user could ask an AI assistant about their documents. Given the document list, write 3 short, specific requests that would be genuinely useful for THESE documents: name concrete documents, parties, amounts or dates when the list gives them, and mix task types (summarize, compare, extract, draft). Each request is one sentence, at most 110 characters, written as the user would type it. Write in the language of the document titles and summaries. Return only a JSON array of 3 strings."
+            },
+            {
+              "role": "user",
+              "content": "There are 3 documents. Some of them:\n- Lease 2023 (contract): three-year office lease\n- Rent schedule (table)\n\nJSON array:"
+            }
+          ]
+        }
+      ]
+    },
+    "output": [
+      "Summarize the 2023 lease",
+      "Compare rent to the schedule",
+      "List every deadline"
+    ]
+  }
+}

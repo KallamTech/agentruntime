@@ -1,0 +1,83 @@
+{
+  "name": "127_files_hostile_docx",
+  "description": "Word files that would blow up or mislead are refused: text multiplied by nested spanned tables past the output cap is too_large, nesting past 64 levels, raw control characters, a NUL or surrogate character reference, and a DTD in any encoding (a non-UTF-8 part) are unreadable. Line ends in text read as \\n, page and column breaks add nothing, gridSpan takes ASCII digits only (more than four digits is 64), and the last of two parts with the same name is read.",
+  "helper": "files",
+  "args": {
+    "checks": [
+      {
+        "op": "parse",
+        "file": "nested_span.docx",
+        "kind": "docx"
+      },
+      {
+        "op": "parse",
+        "file": "deep.docx",
+        "kind": "docx"
+      },
+      {
+        "op": "parse",
+        "file": "control_char.docx",
+        "kind": "docx"
+      },
+      {
+        "op": "parse",
+        "file": "nul_ref.docx",
+        "kind": "docx"
+      },
+      {
+        "op": "parse",
+        "file": "surrogate_ref.docx",
+        "kind": "docx"
+      },
+      {
+        "op": "parse",
+        "file": "utf16_dtd.docx",
+        "kind": "docx"
+      },
+      {
+        "op": "parse",
+        "file": "edges.docx",
+        "kind": "docx"
+      },
+      {
+        "op": "parse",
+        "file": "duplicate.docx",
+        "kind": "docx"
+      }
+    ]
+  },
+  "expect": {
+    "other_model_calls": {},
+    "output": [
+      {
+        "error": "too_large",
+        "message": "docx text is too large"
+      },
+      {
+        "error": "unreadable"
+      },
+      {
+        "error": "unreadable"
+      },
+      {
+        "error": "unreadable"
+      },
+      {
+        "error": "unreadable"
+      },
+      {
+        "error": "unreadable"
+      },
+      {
+        "kind": "docx",
+        "parsed_text": "one\ntwo\nthree\ncrlf\nand\ncr\nx\tx\tx\ty\nx\ty\nx\ty\nx\tx\tx\tx\tx\tx\tx\tx\tx\tx\tx\tx\tx\tx\tx\tx\tx\tx\tx\tx\tx\tx\tx\tx\tx\tx\tx\tx\tx\tx\tx\tx\tx\tx\tx\tx\tx\tx\tx\tx\tx\tx\tx\tx\tx\tx\tx\tx\tx\tx\tx\tx\tx\tx\tx\tx\tx\tx\tx\tx\tx\tx\tx\tx\ty\nx\ty",
+        "truncated": false
+      },
+      {
+        "kind": "docx",
+        "parsed_text": "SECOND",
+        "truncated": false
+      }
+    ]
+  }
+}

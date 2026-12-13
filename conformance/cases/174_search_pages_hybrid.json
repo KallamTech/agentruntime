@@ -1,0 +1,227 @@
+{
+  "name": "174_search_pages_hybrid",
+  "description": "PageIndex with an embedder (§31): pages are embedded 32 at a time when put and the query once, stripped; the word and meaning rankings are fused, so a page without the query's words can still be found by meaning.",
+  "helper": "search",
+  "args": {
+    "ops": [
+      {
+        "op": "put",
+        "doc": "fruit",
+        "title": "Fruit",
+        "pages": [
+          "apples and bananas",
+          "a banana bread recipe"
+        ]
+      },
+      {
+        "op": "put",
+        "doc": "garage",
+        "title": "Garage",
+        "pages": [
+          "cars and trucks",
+          "zebra quiz jukebox"
+        ]
+      },
+      {
+        "op": "embedded"
+      },
+      {
+        "op": "search",
+        "query": "bananas"
+      },
+      {
+        "op": "search",
+        "query": "  quiz zebra  ",
+        "limit": 2
+      },
+      {
+        "op": "search",
+        "query": "nanas"
+      },
+      {
+        "op": "embedded"
+      },
+      {
+        "op": "put",
+        "doc": "long",
+        "title": "Long",
+        "pages": [
+          "note 1",
+          "note 2",
+          "note 3",
+          "note 4",
+          "note 5",
+          "note 6",
+          "note 7",
+          "note 8",
+          "note 9",
+          "note 10",
+          "note 11",
+          "note 12",
+          "note 13",
+          "note 14",
+          "note 15",
+          "note 16",
+          "note 17",
+          "note 18",
+          "note 19",
+          "note 20",
+          "note 21",
+          "note 22",
+          "note 23",
+          "note 24",
+          "note 25",
+          "note 26",
+          "note 27",
+          "note 28",
+          "note 29",
+          "note 30",
+          "note 31",
+          "note 32",
+          "note 33"
+        ]
+      },
+      {
+        "op": "embedded"
+      },
+      {
+        "op": "stale"
+      }
+    ]
+  },
+  "expect": {
+    "other_model_calls": {},
+    "output": [
+      null,
+      null,
+      [
+        [
+          "apples and bananas",
+          "a banana bread recipe"
+        ],
+        [
+          "cars and trucks",
+          "zebra quiz jukebox"
+        ]
+      ],
+      [
+        {
+          "doc": "fruit",
+          "title": "Fruit",
+          "page": 1,
+          "text": "apples and bananas"
+        },
+        {
+          "doc": "fruit",
+          "title": "Fruit",
+          "page": 2,
+          "text": "a banana bread recipe"
+        },
+        {
+          "doc": "garage",
+          "title": "Garage",
+          "page": 1,
+          "text": "cars and trucks"
+        },
+        {
+          "doc": "garage",
+          "title": "Garage",
+          "page": 2,
+          "text": "zebra quiz jukebox"
+        }
+      ],
+      [
+        {
+          "doc": "garage",
+          "title": "Garage",
+          "page": 2,
+          "text": "zebra quiz jukebox"
+        },
+        {
+          "doc": "fruit",
+          "title": "Fruit",
+          "page": 2,
+          "text": "a banana bread recipe"
+        }
+      ],
+      [
+        {
+          "doc": "fruit",
+          "title": "Fruit",
+          "page": 1,
+          "text": "apples and bananas"
+        },
+        {
+          "doc": "fruit",
+          "title": "Fruit",
+          "page": 2,
+          "text": "a banana bread recipe"
+        },
+        {
+          "doc": "garage",
+          "title": "Garage",
+          "page": 1,
+          "text": "cars and trucks"
+        },
+        {
+          "doc": "garage",
+          "title": "Garage",
+          "page": 2,
+          "text": "zebra quiz jukebox"
+        }
+      ],
+      [
+        [
+          "bananas"
+        ],
+        [
+          "quiz zebra"
+        ],
+        [
+          "nanas"
+        ]
+      ],
+      null,
+      [
+        [
+          "note 1",
+          "note 2",
+          "note 3",
+          "note 4",
+          "note 5",
+          "note 6",
+          "note 7",
+          "note 8",
+          "note 9",
+          "note 10",
+          "note 11",
+          "note 12",
+          "note 13",
+          "note 14",
+          "note 15",
+          "note 16",
+          "note 17",
+          "note 18",
+          "note 19",
+          "note 20",
+          "note 21",
+          "note 22",
+          "note 23",
+          "note 24",
+          "note 25",
+          "note 26",
+          "note 27",
+          "note 28",
+          "note 29",
+          "note 30",
+          "note 31",
+          "note 32"
+        ],
+        [
+          "note 33"
+        ]
+      ],
+      0
+    ]
+  }
+}

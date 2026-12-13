@@ -1,0 +1,534 @@
+{
+  "name": "187_spreadsheets_tables",
+  "description": "SheetTables loads each sheet of an xlsx and a CSV as a table t_<id>_<sheet>: columns typed number, date, boolean, text or mixed from their cells, header names made distinct the way SQLite compares names, an xlsx column's formula role and preview, up to three distinct samples. tables() lists the allowed sources' tables in load order; a source whose aliases would clash with another's, or that can't be read, fails and keeps what was there; remove drops a source's tables.",
+  "helper": "spreadsheets",
+  "args": {
+    "ops": [
+      {
+        "op": "load",
+        "id": "ledger",
+        "title": "Ledger 2026.xlsx",
+        "file": "ledger.xlsx"
+      },
+      {
+        "op": "load",
+        "id": "Q1 ledger",
+        "title": "ledger.csv",
+        "file": "ledger.csv"
+      },
+      {
+        "op": "tables",
+        "sources": [
+          "Q1 ledger"
+        ]
+      },
+      {
+        "op": "load",
+        "id": "q1-ledger",
+        "file": "ledger.csv"
+      },
+      {
+        "op": "load",
+        "id": "broken",
+        "file": "corrupt.xlsx"
+      },
+      {
+        "op": "load",
+        "id": "ledger",
+        "title": "Reloaded",
+        "file": "ledger.csv"
+      },
+      {
+        "op": "tables"
+      },
+      {
+        "op": "remove",
+        "id": "ledger"
+      },
+      {
+        "op": "remove",
+        "id": "missing"
+      },
+      {
+        "op": "tables"
+      },
+      {
+        "op": "tables",
+        "sources": []
+      }
+    ]
+  },
+  "expect": {
+    "other_model_calls": {},
+    "output": [
+      [
+        {
+          "alias": "t_ledger_1",
+          "source": "ledger",
+          "title": "Ledger 2026.xlsx",
+          "sheet": "Sales",
+          "preamble": [],
+          "columns": [
+            {
+              "name": "Region",
+              "type": "text",
+              "role": "value",
+              "formula": null,
+              "samples": [
+                "North",
+                "South",
+                "East"
+              ]
+            },
+            {
+              "name": "Month",
+              "type": "date",
+              "role": "value",
+              "formula": null,
+              "samples": [
+                "2026-01-31",
+                "2026-02-28",
+                "2026-02-28 09:30"
+              ]
+            },
+            {
+              "name": "Units",
+              "type": "number",
+              "role": "mixed",
+              "formula": "=SUM(C2:C5)",
+              "samples": [
+                "10",
+                "4",
+                "7"
+              ]
+            },
+            {
+              "name": "Price",
+              "type": "number",
+              "role": "value",
+              "formula": null,
+              "samples": [
+                "2.5",
+                "12.25",
+                "1000"
+              ]
+            },
+            {
+              "name": "Revenue",
+              "type": "number",
+              "role": "formula",
+              "formula": "=C2*D2",
+              "samples": [
+                "25",
+                "49",
+                "17.5"
+              ]
+            },
+            {
+              "name": "Paid",
+              "type": "boolean",
+              "role": "value",
+              "formula": null,
+              "samples": [
+                "1",
+                "0"
+              ]
+            }
+          ],
+          "rows": 5,
+          "truncated": false
+        },
+        {
+          "alias": "t_ledger_2",
+          "source": "ledger",
+          "title": "Ledger 2026.xlsx",
+          "sheet": "Notes",
+          "preamble": [],
+          "columns": [
+            {
+              "name": "Name",
+              "type": "text",
+              "role": "value",
+              "formula": null,
+              "samples": [
+                "a",
+                "d"
+              ]
+            },
+            {
+              "name": "name (2)",
+              "type": "text",
+              "role": "value",
+              "formula": null,
+              "samples": [
+                "b",
+                "e"
+              ]
+            },
+            {
+              "name": "Say \"hi\"",
+              "type": "mixed",
+              "role": "value",
+              "formula": null,
+              "samples": [
+                "c",
+                "3"
+              ]
+            }
+          ],
+          "rows": 2,
+          "truncated": false
+        }
+      ],
+      [
+        {
+          "alias": "t_q1_ledger_1",
+          "source": "Q1 ledger",
+          "title": "ledger.csv",
+          "sheet": "data",
+          "preamble": [],
+          "columns": [
+            {
+              "name": "Account",
+              "type": "text",
+              "role": null,
+              "formula": null,
+              "samples": [
+                "Rent",
+                "Fees",
+                "Tax"
+              ]
+            },
+            {
+              "name": "Amount",
+              "type": "number",
+              "role": null,
+              "formula": null,
+              "samples": [
+                "1200.5",
+                "12",
+                "-3.5"
+              ]
+            },
+            {
+              "name": "Booked",
+              "type": "mixed",
+              "role": null,
+              "formula": null,
+              "samples": [
+                "2026-01-31",
+                "2026-02-01 14:30",
+                "soon"
+              ]
+            },
+            {
+              "name": "Memo",
+              "type": "text",
+              "role": null,
+              "formula": null,
+              "samples": [
+                "monthly",
+                "say \"hi\"",
+                "n/a"
+              ]
+            }
+          ],
+          "rows": 4,
+          "truncated": false
+        }
+      ],
+      [
+        {
+          "alias": "t_q1_ledger_1",
+          "source": "Q1 ledger",
+          "title": "ledger.csv",
+          "sheet": "data",
+          "preamble": [],
+          "columns": [
+            {
+              "name": "Account",
+              "type": "text",
+              "role": null,
+              "formula": null,
+              "samples": [
+                "Rent",
+                "Fees",
+                "Tax"
+              ]
+            },
+            {
+              "name": "Amount",
+              "type": "number",
+              "role": null,
+              "formula": null,
+              "samples": [
+                "1200.5",
+                "12",
+                "-3.5"
+              ]
+            },
+            {
+              "name": "Booked",
+              "type": "mixed",
+              "role": null,
+              "formula": null,
+              "samples": [
+                "2026-01-31",
+                "2026-02-01 14:30",
+                "soon"
+              ]
+            },
+            {
+              "name": "Memo",
+              "type": "text",
+              "role": null,
+              "formula": null,
+              "samples": [
+                "monthly",
+                "say \"hi\"",
+                "n/a"
+              ]
+            }
+          ],
+          "rows": 4,
+          "truncated": false
+        }
+      ],
+      {
+        "error": "source \"q1-ledger\" would share table names with source \"Q1 ledger\""
+      },
+      {
+        "error": "unreadable xlsx: not a zip file"
+      },
+      [
+        {
+          "alias": "t_ledger_1",
+          "source": "ledger",
+          "title": "Reloaded",
+          "sheet": "data",
+          "preamble": [],
+          "columns": [
+            {
+              "name": "Account",
+              "type": "text",
+              "role": null,
+              "formula": null,
+              "samples": [
+                "Rent",
+                "Fees",
+                "Tax"
+              ]
+            },
+            {
+              "name": "Amount",
+              "type": "number",
+              "role": null,
+              "formula": null,
+              "samples": [
+                "1200.5",
+                "12",
+                "-3.5"
+              ]
+            },
+            {
+              "name": "Booked",
+              "type": "mixed",
+              "role": null,
+              "formula": null,
+              "samples": [
+                "2026-01-31",
+                "2026-02-01 14:30",
+                "soon"
+              ]
+            },
+            {
+              "name": "Memo",
+              "type": "text",
+              "role": null,
+              "formula": null,
+              "samples": [
+                "monthly",
+                "say \"hi\"",
+                "n/a"
+              ]
+            }
+          ],
+          "rows": 4,
+          "truncated": false
+        }
+      ],
+      [
+        {
+          "alias": "t_q1_ledger_1",
+          "source": "Q1 ledger",
+          "title": "ledger.csv",
+          "sheet": "data",
+          "preamble": [],
+          "columns": [
+            {
+              "name": "Account",
+              "type": "text",
+              "role": null,
+              "formula": null,
+              "samples": [
+                "Rent",
+                "Fees",
+                "Tax"
+              ]
+            },
+            {
+              "name": "Amount",
+              "type": "number",
+              "role": null,
+              "formula": null,
+              "samples": [
+                "1200.5",
+                "12",
+                "-3.5"
+              ]
+            },
+            {
+              "name": "Booked",
+              "type": "mixed",
+              "role": null,
+              "formula": null,
+              "samples": [
+                "2026-01-31",
+                "2026-02-01 14:30",
+                "soon"
+              ]
+            },
+            {
+              "name": "Memo",
+              "type": "text",
+              "role": null,
+              "formula": null,
+              "samples": [
+                "monthly",
+                "say \"hi\"",
+                "n/a"
+              ]
+            }
+          ],
+          "rows": 4,
+          "truncated": false
+        },
+        {
+          "alias": "t_ledger_1",
+          "source": "ledger",
+          "title": "Reloaded",
+          "sheet": "data",
+          "preamble": [],
+          "columns": [
+            {
+              "name": "Account",
+              "type": "text",
+              "role": null,
+              "formula": null,
+              "samples": [
+                "Rent",
+                "Fees",
+                "Tax"
+              ]
+            },
+            {
+              "name": "Amount",
+              "type": "number",
+              "role": null,
+              "formula": null,
+              "samples": [
+                "1200.5",
+                "12",
+                "-3.5"
+              ]
+            },
+            {
+              "name": "Booked",
+              "type": "mixed",
+              "role": null,
+              "formula": null,
+              "samples": [
+                "2026-01-31",
+                "2026-02-01 14:30",
+                "soon"
+              ]
+            },
+            {
+              "name": "Memo",
+              "type": "text",
+              "role": null,
+              "formula": null,
+              "samples": [
+                "monthly",
+                "say \"hi\"",
+                "n/a"
+              ]
+            }
+          ],
+          "rows": 4,
+          "truncated": false
+        }
+      ],
+      null,
+      null,
+      [
+        {
+          "alias": "t_q1_ledger_1",
+          "source": "Q1 ledger",
+          "title": "ledger.csv",
+          "sheet": "data",
+          "preamble": [],
+          "columns": [
+            {
+              "name": "Account",
+              "type": "text",
+              "role": null,
+              "formula": null,
+              "samples": [
+                "Rent",
+                "Fees",
+                "Tax"
+              ]
+            },
+            {
+              "name": "Amount",
+              "type": "number",
+              "role": null,
+              "formula": null,
+              "samples": [
+                "1200.5",
+                "12",
+                "-3.5"
+              ]
+            },
+            {
+              "name": "Booked",
+              "type": "mixed",
+              "role": null,
+              "formula": null,
+              "samples": [
+                "2026-01-31",
+                "2026-02-01 14:30",
+                "soon"
+              ]
+            },
+            {
+              "name": "Memo",
+              "type": "text",
+              "role": null,
+              "formula": null,
+              "samples": [
+                "monthly",
+                "say \"hi\"",
+                "n/a"
+              ]
+            }
+          ],
+          "rows": 4,
+          "truncated": false
+        }
+      ],
+      []
+    ]
+  }
+}

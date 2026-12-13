@@ -1,0 +1,144 @@
+{
+  "name": "116_prewarm",
+  "description": "runtime.prewarm sends the provider the request a new turn would start with, up to its message: the system prompt, the history and the tools, without a trailing note. The next turn's request starts the same.",
+  "host": {
+    "tools": [
+      {
+        "name": "lookup",
+        "params": {
+          "q": "string"
+        },
+        "result": "{q}: found"
+      }
+    ],
+    "memory": true
+  },
+  "model": [
+    {
+      "content": "Hi."
+    },
+    {
+      "content": "Done."
+    }
+  ],
+  "steps": [
+    {
+      "user": "Hello"
+    },
+    {
+      "prewarm": true
+    },
+    {
+      "user": "Look up the rent"
+    }
+  ],
+  "expect": {
+    "model_calls": [
+      {
+        "tools": [
+          "lookup"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Hello"
+          }
+        ]
+      },
+      {
+        "tools": [
+          "lookup"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Hello"
+          },
+          {
+            "role": "assistant",
+            "content": "Hi."
+          },
+          {
+            "role": "user",
+            "content": "Look up the rent"
+          }
+        ]
+      }
+    ],
+    "messages": [
+      {
+        "role": "user",
+        "content": "Hello"
+      },
+      {
+        "role": "assistant",
+        "content": "Hi."
+      },
+      {
+        "role": "user",
+        "content": "Look up the rent"
+      },
+      {
+        "role": "assistant",
+        "content": "Done."
+      }
+    ],
+    "steps": [
+      {
+        "events": [
+          {
+            "type": "model_start",
+            "phase": "question"
+          }
+        ],
+        "pause": null,
+        "run": "done"
+      },
+      {
+        "prewarmed": true
+      },
+      {
+        "events": [
+          {
+            "type": "model_start",
+            "phase": "question"
+          }
+        ],
+        "pause": null,
+        "run": "done"
+      }
+    ],
+    "prewarm_calls": [
+      {
+        "effort": "thinking",
+        "tools": [
+          "lookup"
+        ],
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Hello"
+          },
+          {
+            "role": "assistant",
+            "content": "Hi."
+          }
+        ]
+      }
+    ]
+  }
+}

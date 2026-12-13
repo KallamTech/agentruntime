@@ -1,0 +1,637 @@
+{
+  "name": "184_drafting_store",
+  "description": "DraftStore keeps drafts and their versions: create makes version 1 (title collapsed and capped, content not blank, author needed), apply makes the next version, get reads the latest or a given version, versions lists them, list gives the drafts most recently changed first and only those it is allowed, rename changes the title, remove deletes a draft with its versions and proposals. A proposal is checked against the latest version and kept until decided: accepting applies it as a new version by the one who decided, onto a later version too when it still applies (a stale replace_selection only when the selected text is still where it was); rejecting drops it.",
+  "helper": "drafting",
+  "args": {
+    "ops": [
+      {
+        "op": "create",
+        "title": "  Engagement   letter ",
+        "content": "Dear client,\n\nThank you.",
+        "by": "agent",
+        "description": "First  draft"
+      },
+      {
+        "op": "create",
+        "title": "Board memo",
+        "content": "# Memo\n\nSummary.",
+        "by": "agent"
+      },
+      {
+        "op": "create",
+        "title": " ",
+        "content": "x",
+        "by": "agent"
+      },
+      {
+        "op": "create",
+        "title": "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+        "content": "x",
+        "by": "agent"
+      },
+      {
+        "op": "create",
+        "title": "Empty",
+        "content": "\n ",
+        "by": "agent"
+      },
+      {
+        "op": "create",
+        "title": "Nobody",
+        "content": "x",
+        "by": " "
+      },
+      {
+        "op": "apply",
+        "id": "1",
+        "edit": {
+          "operation": "append",
+          "content": "Kind regards.",
+          "description": "Sign-off"
+        },
+        "by": "agent"
+      },
+      {
+        "op": "apply",
+        "id": "9",
+        "edit": {
+          "operation": "append",
+          "content": "x"
+        },
+        "by": "agent"
+      },
+      {
+        "op": "apply",
+        "id": "1",
+        "edit": {
+          "operation": "replace",
+          "content": ""
+        },
+        "by": "agent"
+      },
+      {
+        "op": "get",
+        "id": "1"
+      },
+      {
+        "op": "get",
+        "id": " 1 ",
+        "version": 1
+      },
+      {
+        "op": "get",
+        "id": "1",
+        "version": 3
+      },
+      {
+        "op": "get",
+        "id": "draft 1"
+      },
+      {
+        "op": "versions",
+        "id": "1"
+      },
+      {
+        "op": "list"
+      },
+      {
+        "op": "list",
+        "drafts": [
+          "2",
+          "7",
+          "x"
+        ]
+      },
+      {
+        "op": "propose",
+        "id": "2",
+        "edit": {
+          "operation": "replace_selection",
+          "content": "Overview",
+          "selection": {
+            "start": 8,
+            "end": 15
+          },
+          "description": "Rename the section"
+        },
+        "by": "agent"
+      },
+      {
+        "op": "propose",
+        "id": "2",
+        "edit": {
+          "operation": "append",
+          "content": "## Decision",
+          "position": "start"
+        },
+        "by": "agent"
+      },
+      {
+        "op": "propose",
+        "id": "2",
+        "edit": {
+          "operation": "replace_selection",
+          "content": "Overview",
+          "selection": {
+            "start": 8,
+            "end": 99
+          }
+        },
+        "by": "agent"
+      },
+      {
+        "op": "pending",
+        "id": "2"
+      },
+      {
+        "op": "decide",
+        "proposal": "2",
+        "accept": true,
+        "by": "user"
+      },
+      {
+        "op": "decide",
+        "proposal": "1",
+        "accept": true,
+        "by": "user"
+      },
+      {
+        "op": "propose",
+        "id": "2",
+        "edit": {
+          "operation": "replace_selection",
+          "content": "Board",
+          "selection": {
+            "start": 0,
+            "end": 11
+          }
+        },
+        "by": "agent"
+      },
+      {
+        "op": "apply",
+        "id": "2",
+        "edit": {
+          "operation": "append",
+          "content": "Votes."
+        },
+        "by": "user"
+      },
+      {
+        "op": "decide",
+        "proposal": "3",
+        "accept": true,
+        "by": "user"
+      },
+      {
+        "op": "pending",
+        "id": "2"
+      },
+      {
+        "op": "decide",
+        "proposal": "1",
+        "accept": false,
+        "by": "user"
+      },
+      {
+        "op": "decide",
+        "proposal": "1",
+        "accept": false,
+        "by": "user"
+      },
+      {
+        "op": "pending",
+        "id": "2"
+      },
+      {
+        "op": "versions",
+        "id": "2"
+      },
+      {
+        "op": "get",
+        "id": "2"
+      },
+      {
+        "op": "rename",
+        "id": "2",
+        "title": "Board  memo (final)"
+      },
+      {
+        "op": "rename",
+        "id": "5",
+        "title": "Nothing"
+      },
+      {
+        "op": "list"
+      },
+      {
+        "op": "propose",
+        "id": "1",
+        "edit": {
+          "operation": "replace",
+          "content": "Hello."
+        },
+        "by": "agent"
+      },
+      {
+        "op": "remove",
+        "id": "1"
+      },
+      {
+        "op": "remove",
+        "id": "1"
+      },
+      {
+        "op": "pending",
+        "id": "1"
+      },
+      {
+        "op": "decide",
+        "proposal": "4",
+        "accept": true,
+        "by": "user"
+      },
+      {
+        "op": "versions",
+        "id": "1"
+      },
+      {
+        "op": "create",
+        "title": "Next",
+        "content": "New.",
+        "by": "agent"
+      },
+      {
+        "op": "list"
+      }
+    ]
+  },
+  "expect": {
+    "other_model_calls": {},
+    "output": [
+      {
+        "draft": "1",
+        "version": 1,
+        "title": "Engagement letter",
+        "content": "Dear client,\n\nThank you.",
+        "description": "First draft",
+        "by": "agent",
+        "at": "2026-01-01T00:00:00.000Z",
+        "kind": "document",
+        "language": null
+      },
+      {
+        "draft": "2",
+        "version": 1,
+        "title": "Board memo",
+        "content": "# Memo\n\nSummary.",
+        "description": "",
+        "by": "agent",
+        "at": "2026-01-01T00:00:01.000Z",
+        "kind": "document",
+        "language": null
+      },
+      {
+        "error": "A draft needs a title."
+      },
+      {
+        "error": "A title is limited to 200 characters."
+      },
+      {
+        "error": "The content is empty."
+      },
+      {
+        "error": "An edit needs someone who made it."
+      },
+      {
+        "draft": "1",
+        "version": 2,
+        "title": "Engagement letter",
+        "content": "Dear client,\n\nThank you.\n\nKind regards.",
+        "description": "Sign-off",
+        "by": "agent",
+        "at": "2026-01-01T00:00:02.000Z",
+        "kind": "document",
+        "language": null
+      },
+      {
+        "error": "No draft 9."
+      },
+      {
+        "error": "The content is empty."
+      },
+      {
+        "draft": "1",
+        "version": 2,
+        "title": "Engagement letter",
+        "content": "Dear client,\n\nThank you.\n\nKind regards.",
+        "description": "Sign-off",
+        "by": "agent",
+        "at": "2026-01-01T00:00:02.000Z",
+        "kind": "document",
+        "language": null
+      },
+      {
+        "draft": "1",
+        "version": 1,
+        "title": "Engagement letter",
+        "content": "Dear client,\n\nThank you.",
+        "description": "First draft",
+        "by": "agent",
+        "at": "2026-01-01T00:00:00.000Z",
+        "kind": "document",
+        "language": null
+      },
+      null,
+      null,
+      [
+        {
+          "version": 1,
+          "description": "First draft",
+          "by": "agent",
+          "at": "2026-01-01T00:00:00.000Z"
+        },
+        {
+          "version": 2,
+          "description": "Sign-off",
+          "by": "agent",
+          "at": "2026-01-01T00:00:02.000Z"
+        }
+      ],
+      [
+        {
+          "id": "1",
+          "title": "Engagement letter",
+          "version": 2,
+          "updated": "2026-01-01T00:00:02.000Z",
+          "by": "agent",
+          "kind": "document",
+          "language": null
+        },
+        {
+          "id": "2",
+          "title": "Board memo",
+          "version": 1,
+          "updated": "2026-01-01T00:00:01.000Z",
+          "by": "agent",
+          "kind": "document",
+          "language": null
+        }
+      ],
+      [
+        {
+          "id": "2",
+          "title": "Board memo",
+          "version": 1,
+          "updated": "2026-01-01T00:00:01.000Z",
+          "by": "agent",
+          "kind": "document",
+          "language": null
+        }
+      ],
+      {
+        "id": "1",
+        "draft": "2",
+        "base": 1,
+        "operation": "replace_selection",
+        "position": null,
+        "selection": {
+          "start": 8,
+          "end": 15
+        },
+        "content": "Overview",
+        "description": "Rename the section",
+        "by": "agent",
+        "at": "2026-01-01T00:00:03.000Z"
+      },
+      {
+        "id": "2",
+        "draft": "2",
+        "base": 1,
+        "operation": "append",
+        "position": "start",
+        "selection": null,
+        "content": "## Decision",
+        "description": "",
+        "by": "agent",
+        "at": "2026-01-01T00:00:04.000Z"
+      },
+      {
+        "error": "The selection 8 to 99 is outside the draft, which has 16 characters."
+      },
+      [
+        {
+          "id": "1",
+          "draft": "2",
+          "base": 1,
+          "operation": "replace_selection",
+          "position": null,
+          "selection": {
+            "start": 8,
+            "end": 15
+          },
+          "content": "Overview",
+          "description": "Rename the section",
+          "by": "agent",
+          "at": "2026-01-01T00:00:03.000Z"
+        },
+        {
+          "id": "2",
+          "draft": "2",
+          "base": 1,
+          "operation": "append",
+          "position": "start",
+          "selection": null,
+          "content": "## Decision",
+          "description": "",
+          "by": "agent",
+          "at": "2026-01-01T00:00:04.000Z"
+        }
+      ],
+      {
+        "draft": "2",
+        "version": 2,
+        "title": "Board memo",
+        "content": "## Decision\n\n# Memo\n\nSummary.",
+        "description": "",
+        "by": "user",
+        "at": "2026-01-01T00:00:05.000Z",
+        "kind": "document",
+        "language": null
+      },
+      {
+        "error": "Draft 2 changed since proposal 1 and the selected text is no longer where it was. Propose the edit again."
+      },
+      {
+        "id": "3",
+        "draft": "2",
+        "base": 2,
+        "operation": "replace_selection",
+        "position": null,
+        "selection": {
+          "start": 0,
+          "end": 11
+        },
+        "content": "Board",
+        "description": "",
+        "by": "agent",
+        "at": "2026-01-01T00:00:06.000Z"
+      },
+      {
+        "draft": "2",
+        "version": 3,
+        "title": "Board memo",
+        "content": "## Decision\n\n# Memo\n\nSummary.\n\nVotes.",
+        "description": "",
+        "by": "user",
+        "at": "2026-01-01T00:00:07.000Z",
+        "kind": "document",
+        "language": null
+      },
+      {
+        "draft": "2",
+        "version": 4,
+        "title": "Board memo",
+        "content": "Board\n\n# Memo\n\nSummary.\n\nVotes.",
+        "description": "",
+        "by": "user",
+        "at": "2026-01-01T00:00:08.000Z",
+        "kind": "document",
+        "language": null
+      },
+      [
+        {
+          "id": "1",
+          "draft": "2",
+          "base": 1,
+          "operation": "replace_selection",
+          "position": null,
+          "selection": {
+            "start": 8,
+            "end": 15
+          },
+          "content": "Overview",
+          "description": "Rename the section",
+          "by": "agent",
+          "at": "2026-01-01T00:00:03.000Z"
+        }
+      ],
+      null,
+      {
+        "error": "No pending proposal 1."
+      },
+      [],
+      [
+        {
+          "version": 1,
+          "description": "",
+          "by": "agent",
+          "at": "2026-01-01T00:00:01.000Z"
+        },
+        {
+          "version": 2,
+          "description": "",
+          "by": "user",
+          "at": "2026-01-01T00:00:05.000Z"
+        },
+        {
+          "version": 3,
+          "description": "",
+          "by": "user",
+          "at": "2026-01-01T00:00:07.000Z"
+        },
+        {
+          "version": 4,
+          "description": "",
+          "by": "user",
+          "at": "2026-01-01T00:00:08.000Z"
+        }
+      ],
+      {
+        "draft": "2",
+        "version": 4,
+        "title": "Board memo",
+        "content": "Board\n\n# Memo\n\nSummary.\n\nVotes.",
+        "description": "",
+        "by": "user",
+        "at": "2026-01-01T00:00:08.000Z",
+        "kind": "document",
+        "language": null
+      },
+      null,
+      {
+        "error": "No draft 5."
+      },
+      [
+        {
+          "id": "2",
+          "title": "Board memo (final)",
+          "version": 4,
+          "updated": "2026-01-01T00:00:08.000Z",
+          "by": "user",
+          "kind": "document",
+          "language": null
+        },
+        {
+          "id": "1",
+          "title": "Engagement letter",
+          "version": 2,
+          "updated": "2026-01-01T00:00:02.000Z",
+          "by": "agent",
+          "kind": "document",
+          "language": null
+        }
+      ],
+      {
+        "id": "4",
+        "draft": "1",
+        "base": 2,
+        "operation": "replace",
+        "position": null,
+        "selection": null,
+        "content": "Hello.",
+        "description": "",
+        "by": "agent",
+        "at": "2026-01-01T00:00:09.000Z"
+      },
+      true,
+      false,
+      [],
+      {
+        "error": "No pending proposal 4."
+      },
+      [],
+      {
+        "draft": "3",
+        "version": 1,
+        "title": "Next",
+        "content": "New.",
+        "description": "",
+        "by": "agent",
+        "at": "2026-01-01T00:00:10.000Z",
+        "kind": "document",
+        "language": null
+      },
+      [
+        {
+          "id": "3",
+          "title": "Next",
+          "version": 1,
+          "updated": "2026-01-01T00:00:10.000Z",
+          "by": "agent",
+          "kind": "document",
+          "language": null
+        },
+        {
+          "id": "2",
+          "title": "Board memo (final)",
+          "version": 4,
+          "updated": "2026-01-01T00:00:08.000Z",
+          "by": "user",
+          "kind": "document",
+          "language": null
+        }
+      ]
+    ]
+  }
+}

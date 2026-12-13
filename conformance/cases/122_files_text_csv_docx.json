@@ -1,0 +1,145 @@
+{
+  "name": "122_files_text_csv_docx",
+  "description": "Text decodes UTF-16 by its BOM, else UTF-8 (BOM dropped), else Latin-1, drops NULs, is stripped and cut at text_chars code points with a note naming the host's hint; CSV keeps its own text, drops blank lines and caps rows; Word text comes in document order with tables as tab-separated rows; empty or unreadable files fail with a code.",
+  "helper": "files",
+  "args": {
+    "checks": [
+      {
+        "op": "parse",
+        "file": "utf16.txt",
+        "kind": "text"
+      },
+      {
+        "op": "parse",
+        "file": "nul.txt",
+        "kind": "text"
+      },
+      {
+        "op": "parse",
+        "file": "long.txt",
+        "kind": "text",
+        "limits": {
+          "pdf_pages": 3,
+          "rows": 20,
+          "text_chars": 60,
+          "hint": "upload it as a document"
+        }
+      },
+      {
+        "op": "parse",
+        "file": "empty.txt",
+        "kind": "text"
+      },
+      {
+        "op": "parse",
+        "file": "semicolon.csv",
+        "kind": "csv"
+      },
+      {
+        "op": "parse",
+        "file": "latin1.csv",
+        "kind": "csv"
+      },
+      {
+        "op": "parse",
+        "file": "rows.csv",
+        "kind": "csv",
+        "limits": {
+          "rows": 5
+        }
+      },
+      {
+        "op": "parse",
+        "file": "blank.csv",
+        "kind": "csv"
+      },
+      {
+        "op": "parse",
+        "file": "lease.docx",
+        "kind": "docx"
+      },
+      {
+        "op": "parse",
+        "file": "empty.docx",
+        "kind": "docx"
+      },
+      {
+        "op": "parse",
+        "file": "doctype.docx",
+        "kind": "docx"
+      },
+      {
+        "op": "parse",
+        "file": "not_a_zip.docx",
+        "kind": "docx"
+      },
+      {
+        "op": "parse",
+        "file": "lease.docx",
+        "kind": "zip"
+      }
+    ]
+  },
+  "expect": {
+    "other_model_calls": {},
+    "output": [
+      {
+        "kind": "text",
+        "parsed_text": "Windows Notepad “Unicode” text\r\nline two",
+        "truncated": false
+      },
+      {
+        "kind": "text",
+        "parsed_text": "abc",
+        "truncated": false
+      },
+      {
+        "kind": "text",
+        "parsed_text": "Emoji 😀 counts as one. Emoji 😀 counts as one. Emoji 😀 counts\n… (truncated; upload it as a document)",
+        "truncated": true
+      },
+      {
+        "error": "empty",
+        "message": "text file is empty"
+      },
+      {
+        "kind": "csv",
+        "parsed_text": "Name;Amount;Note\nRent;1.200,00;\"monthly; due 1st\"\nFees;12,5;\"two\nlines\"\nTax;;\"say \"\"hi\"\"\"",
+        "truncated": false
+      },
+      {
+        "kind": "csv",
+        "parsed_text": "Straße,Größe\nMünchen,12",
+        "truncated": false
+      },
+      {
+        "kind": "csv",
+        "parsed_text": "id,name\n1,row 1\n2,row 2\n3,row 3\n4,row 4\n… (8 more rows truncated)",
+        "truncated": true
+      },
+      {
+        "error": "empty",
+        "message": "csv is empty"
+      },
+      {
+        "kind": "docx",
+        "parsed_text": "Tenancy & Lease\nLandlord:\tAlice <A>\nTenant: Bob\nSee clause 4 (added)-end\nItem\tAmount\tNote\nRent\t1,200\nper month\t\n\tDeposit and fees\tDeposit and fees\nNested\ta\tb\nafter\tx\nInside a content control\nBefore box after box\n  spaced  \nInserted paragraph",
+        "truncated": false
+      },
+      {
+        "kind": "docx",
+        "parsed_text": "",
+        "truncated": false
+      },
+      {
+        "error": "unreadable"
+      },
+      {
+        "error": "unreadable"
+      },
+      {
+        "error": "unsupported"
+      }
+    ]
+  }
+}

@@ -1,0 +1,180 @@
+{
+  "name": "183_drafting_edits",
+  "description": "apply_edit is the content an edit makes: replace takes the new content; append joins at the end or start with one blank line, dropping the line breaks at the joint; replace_selection replaces the code points from start to end (an empty replacement deletes, start equal to end inserts). Blank content, an unknown operation or position, a missing or out-of-range selection, an empty or over-long result fail with a message.",
+  "helper": "drafting",
+  "args": {
+    "ops": [
+      {
+        "op": "apply_edit",
+        "content": "# Memo\n\nOld.",
+        "edit": {
+          "operation": "replace",
+          "content": "# Memo\n\nNew."
+        }
+      },
+      {
+        "op": "apply_edit",
+        "content": "# Memo\n\nBody.\n\n\n",
+        "edit": {
+          "operation": "append",
+          "content": "\n\n## Next\n\nMore."
+        }
+      },
+      {
+        "op": "apply_edit",
+        "content": "\r\nBody.",
+        "edit": {
+          "operation": "append",
+          "content": "# Title\n",
+          "position": "start"
+        }
+      },
+      {
+        "op": "apply_edit",
+        "content": "  \n",
+        "edit": {
+          "operation": "append",
+          "content": "First."
+        }
+      },
+      {
+        "op": "apply_edit",
+        "content": "Café 😀 ok.",
+        "edit": {
+          "operation": "replace_selection",
+          "content": "smile",
+          "selection": {
+            "start": 5,
+            "end": 6
+          }
+        }
+      },
+      {
+        "op": "apply_edit",
+        "content": "One two three.",
+        "edit": {
+          "operation": "replace_selection",
+          "content": "",
+          "selection": {
+            "start": 3,
+            "end": 7
+          }
+        }
+      },
+      {
+        "op": "apply_edit",
+        "content": "One three.",
+        "edit": {
+          "operation": "replace_selection",
+          "content": " two",
+          "selection": {
+            "start": 3,
+            "end": 3
+          }
+        }
+      },
+      {
+        "op": "apply_edit",
+        "content": "One.",
+        "edit": {
+          "operation": "replace_selection",
+          "content": "",
+          "selection": {
+            "start": 0,
+            "end": 4
+          }
+        }
+      },
+      {
+        "op": "apply_edit",
+        "content": "One.",
+        "edit": {
+          "operation": "replace_selection",
+          "content": "x",
+          "selection": {
+            "start": 2,
+            "end": 5
+          }
+        }
+      },
+      {
+        "op": "apply_edit",
+        "content": "One.",
+        "edit": {
+          "operation": "replace_selection",
+          "content": "x",
+          "selection": {
+            "start": 3,
+            "end": 2
+          }
+        }
+      },
+      {
+        "op": "apply_edit",
+        "content": "One.",
+        "edit": {
+          "operation": "replace_selection",
+          "content": "x"
+        }
+      },
+      {
+        "op": "apply_edit",
+        "content": "One.",
+        "edit": {
+          "operation": "replace",
+          "content": " \n "
+        }
+      },
+      {
+        "op": "apply_edit",
+        "content": "One.",
+        "edit": {
+          "operation": "append",
+          "content": "Two.",
+          "position": "middle"
+        }
+      },
+      {
+        "op": "apply_edit",
+        "content": "One.",
+        "edit": {
+          "operation": "rewrite",
+          "content": "Two."
+        }
+      }
+    ]
+  },
+  "expect": {
+    "other_model_calls": {},
+    "output": [
+      "# Memo\n\nNew.",
+      "# Memo\n\nBody.\n\n## Next\n\nMore.",
+      "# Title\n\nBody.",
+      "First.",
+      "Café smile ok.",
+      "One three.",
+      "One two three.",
+      {
+        "error": "The draft would be empty."
+      },
+      {
+        "error": "The selection 2 to 5 is outside the draft, which has 4 characters."
+      },
+      {
+        "error": "The selection 3 to 2 is outside the draft, which has 4 characters."
+      },
+      {
+        "error": "replace_selection needs a selection."
+      },
+      {
+        "error": "The content is empty."
+      },
+      {
+        "error": "position is start or end."
+      },
+      {
+        "error": "Unknown operation rewrite: use replace, append or replace_selection."
+      }
+    ]
+  }
+}

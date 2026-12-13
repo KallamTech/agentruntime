@@ -1,0 +1,86 @@
+{
+  "name": "172_search_fuse_rankings",
+  "description": "fuse_rankings (§31): reciprocal rank fusion, best first; equal scores keep the order of first appearance; k changes the weights.",
+  "helper": "search",
+  "args": {
+    "embedder": false,
+    "ops": [
+      {
+        "op": "fuse",
+        "rankings": [
+          [
+            "a",
+            "b",
+            "c"
+          ],
+          [
+            "c",
+            "a",
+            "d"
+          ]
+        ]
+      },
+      {
+        "op": "fuse",
+        "rankings": [
+          [
+            "x",
+            "y"
+          ],
+          [
+            "y",
+            "x"
+          ]
+        ]
+      },
+      {
+        "op": "fuse",
+        "rankings": [
+          [
+            "a",
+            "b"
+          ],
+          [
+            "b"
+          ]
+        ],
+        "k": 1
+      },
+      {
+        "op": "fuse",
+        "rankings": [
+          [
+            "only"
+          ]
+        ]
+      },
+      {
+        "op": "fuse",
+        "rankings": []
+      }
+    ]
+  },
+  "expect": {
+    "other_model_calls": {},
+    "output": [
+      [
+        "a",
+        "c",
+        "b",
+        "d"
+      ],
+      [
+        "x",
+        "y"
+      ],
+      [
+        "b",
+        "a"
+      ],
+      [
+        "only"
+      ],
+      []
+    ]
+  }
+}

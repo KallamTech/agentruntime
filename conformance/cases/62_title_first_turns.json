@@ -1,0 +1,334 @@
+{
+  "name": "62_title_first_turns",
+  "description": "With titles, the first two turns each make a title alongside their first model call and save it; the third doesn't, and neither does a sub-agent's task.",
+  "events": false,
+  "host": {
+    "tools": [
+      {
+        "name": "search",
+        "params": {
+          "query": "string"
+        },
+        "result": "Found {query}."
+      }
+    ],
+    "offered": [],
+    "subagents": [
+      {
+        "name": "reader",
+        "description": "Reads the documents.",
+        "instructions": "Read, then answer in one line.",
+        "tools": [
+          "search"
+        ],
+        "model": "cheap"
+      }
+    ],
+    "titles": {
+      "model": "titler"
+    }
+  },
+  "model": [
+    {
+      "content": "Hello."
+    },
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "reader",
+          "id": "r1",
+          "args": {
+            "request": "Find the rent."
+          }
+        }
+      ]
+    },
+    {
+      "content": "Rent is 4,250."
+    },
+    {
+      "content": "You're welcome."
+    }
+  ],
+  "models": {
+    "cheap": [
+      {
+        "content": "Rent: 4,250."
+      }
+    ],
+    "titler": [
+      {
+        "content": "\"Greeting\""
+      },
+      {
+        "content": "'Lease   rent\n question'"
+      }
+    ]
+  },
+  "steps": [
+    {
+      "user": "Hi."
+    },
+    {
+      "user": "What is the rent?"
+    },
+    {
+      "user": "Thanks."
+    }
+  ],
+  "expect": {
+    "model_calls": [
+      {
+        "tools": [
+          "reader"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Hi."
+          }
+        ]
+      },
+      {
+        "tools": [
+          "reader"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Hi."
+          },
+          {
+            "role": "assistant",
+            "content": "Hello."
+          },
+          {
+            "role": "user",
+            "content": "What is the rent?"
+          }
+        ]
+      },
+      {
+        "tools": [
+          "reader"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Hi."
+          },
+          {
+            "role": "assistant",
+            "content": "Hello."
+          },
+          {
+            "role": "user",
+            "content": "What is the rent?"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "r1",
+                "name": "reader",
+                "args": {
+                  "request": "Find the rent."
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Rent: 4,250.",
+            "name": "reader",
+            "tool_call_id": "r1"
+          }
+        ]
+      },
+      {
+        "tools": [
+          "reader"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Hi."
+          },
+          {
+            "role": "assistant",
+            "content": "Hello."
+          },
+          {
+            "role": "user",
+            "content": "What is the rent?"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "r1",
+                "name": "reader",
+                "args": {
+                  "request": "Find the rent."
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Rent: 4,250.",
+            "name": "reader",
+            "tool_call_id": "r1"
+          },
+          {
+            "role": "assistant",
+            "content": "Rent is 4,250."
+          },
+          {
+            "role": "user",
+            "content": "Thanks."
+          }
+        ]
+      }
+    ],
+    "other_model_calls": {
+      "cheap": [
+        {
+          "tools": [
+            "search"
+          ],
+          "tool_choice": null,
+          "messages": [
+            {
+              "role": "system",
+              "content": "Read, then answer in one line."
+            },
+            {
+              "role": "user",
+              "content": "Find the rent."
+            }
+          ]
+        }
+      ],
+      "titler": [
+        {
+          "tools": [],
+          "tool_choice": null,
+          "messages": [
+            {
+              "role": "system",
+              "content": "Generate concise, specific chat titles. Return only the title with no quotes or punctuation at the end. Prefer 3-7 words and include the concrete task when possible."
+            },
+            {
+              "role": "user",
+              "content": "Conversation:\nuser: Hi.\n\nTitle:"
+            }
+          ]
+        },
+        {
+          "tools": [],
+          "tool_choice": null,
+          "messages": [
+            {
+              "role": "system",
+              "content": "Generate concise, specific chat titles. Return only the title with no quotes or punctuation at the end. Prefer 3-7 words and include the concrete task when possible."
+            },
+            {
+              "role": "user",
+              "content": "Conversation:\nuser: Hi.\nassistant: Hello.\nuser: What is the rent?\n\nTitle:"
+            }
+          ]
+        }
+      ]
+    },
+    "messages": [
+      {
+        "role": "user",
+        "content": "Hi."
+      },
+      {
+        "role": "assistant",
+        "content": "Hello."
+      },
+      {
+        "role": "user",
+        "content": "What is the rent?"
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "r1",
+            "name": "reader",
+            "args": {
+              "request": "Find the rent."
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "content": "Rent: 4,250.",
+        "name": "reader",
+        "tool_call_id": "r1"
+      },
+      {
+        "role": "assistant",
+        "content": "Rent is 4,250."
+      },
+      {
+        "role": "user",
+        "content": "Thanks."
+      },
+      {
+        "role": "assistant",
+        "content": "You're welcome."
+      }
+    ],
+    "steps": [
+      {
+        "events": null,
+        "pause": null,
+        "run": "done"
+      },
+      {
+        "events": null,
+        "pause": null,
+        "run": "done"
+      },
+      {
+        "events": null,
+        "pause": null,
+        "run": "done"
+      }
+    ],
+    "titles": [
+      "Greeting",
+      "Lease rent question"
+    ]
+  }
+}

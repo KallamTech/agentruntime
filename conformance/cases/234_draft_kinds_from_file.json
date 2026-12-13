@@ -1,0 +1,652 @@
+{
+  "name": "234_draft_kinds_from_file",
+  "description": "With workbooks, write_draft starts a spreadsheet draft from an Excel file (§36.6), found by its id or a table alias: every sheet's formulas (each shared formula as it reads in its own cell) and values, text that starts with = or ' kept as text, control characters dropped, a date as its serial number under its date format, number formats as runs down each column, and the names Excel takes (a local one becomes the workbook's, the first of two names equal regardless of case). The draft can then be edited and exported like any spreadsheet. A CSV, an unknown or unreadable file, a kind other than spreadsheet and sheets given with it are answered.",
+  "helper": "drafting",
+  "args": {
+    "workbooks": [
+      {
+        "id": "model",
+        "title": "Model.xlsx",
+        "file": "model.xlsx"
+      },
+      {
+        "id": "budget",
+        "title": "Budget 2026.xlsx",
+        "file": "budget.xlsx"
+      },
+      {
+        "id": "Q1 ledger",
+        "title": "ledger.csv",
+        "file": "ledger.csv"
+      },
+      {
+        "id": "broken",
+        "title": "Broken.xlsx",
+        "file": "corrupt.xlsx"
+      },
+      {
+        "id": "report",
+        "file": "report.xlsx"
+      }
+    ],
+    "ops": [
+      {
+        "op": "tools"
+      },
+      {
+        "op": "call",
+        "tool": "write_draft",
+        "args": {
+          "title": "Model copy",
+          "from_file": "model"
+        }
+      },
+      {
+        "op": "get",
+        "id": "1"
+      },
+      {
+        "op": "call",
+        "tool": "read_draft",
+        "args": {
+          "draft": "1"
+        }
+      },
+      {
+        "op": "export",
+        "id": "1",
+        "cells": true
+      },
+      {
+        "op": "call",
+        "tool": "edit_draft",
+        "args": {
+          "draft": "1",
+          "operation": "set_cells",
+          "cells": [
+            {
+              "cell": "B1",
+              "value": 0.2
+            }
+          ]
+        }
+      },
+      {
+        "op": "call",
+        "tool": "write_draft",
+        "args": {
+          "title": "Budget",
+          "from_file": " T_BUDGET_2 ",
+          "kind": "spreadsheet",
+          "description": "Budget to rework"
+        }
+      },
+      {
+        "op": "get",
+        "id": "2"
+      },
+      {
+        "op": "call",
+        "tool": "write_draft",
+        "args": {
+          "title": "Report",
+          "from_file": "report"
+        }
+      },
+      {
+        "op": "call",
+        "tool": "read_draft",
+        "args": {
+          "draft": "3"
+        }
+      },
+      {
+        "op": "call",
+        "tool": "write_draft",
+        "args": {
+          "title": "x",
+          "from_file": "Q1 ledger"
+        }
+      },
+      {
+        "op": "call",
+        "tool": "write_draft",
+        "args": {
+          "title": "x",
+          "from_file": "broken"
+        }
+      },
+      {
+        "op": "call",
+        "tool": "write_draft",
+        "args": {
+          "title": "x",
+          "from_file": "nothing"
+        }
+      },
+      {
+        "op": "call",
+        "tool": "write_draft",
+        "args": {
+          "title": "x",
+          "from_file": "model",
+          "kind": "table"
+        }
+      },
+      {
+        "op": "call",
+        "tool": "write_draft",
+        "args": {
+          "title": "x",
+          "from_file": "model",
+          "sheets": [
+            {
+              "name": "S",
+              "rows": []
+            }
+          ]
+        }
+      },
+      {
+        "op": "list"
+      }
+    ]
+  },
+  "expect": {
+    "other_model_calls": {},
+    "output": [
+      [
+        "write_draft",
+        "edit_draft",
+        "read_draft",
+        "list_drafts"
+      ],
+      "Draft 1 created: Model copy (version 1).",
+      {
+        "draft": "1",
+        "version": 1,
+        "title": "Model copy",
+        "content": {
+          "sheets": [
+            {
+              "name": "Model",
+              "rows": [
+                [
+                  "Growth",
+                  0.1
+                ],
+                [
+                  "Base",
+                  1000
+                ],
+                [
+                  "Year 1",
+                  "=B2*(1+$B$1)",
+                  "=SUM($A3:B3,'Other sheet'!B3,\"B3\",Rates[[#This Row],[B3]],A:B,$A:B,3:4,$3:4,LOG10(B3),Q1_rate)"
+                ],
+                [
+                  null,
+                  "=B3*(1+$B$1)",
+                  null,
+                  "=SUM($A4:C4,'Other sheet'!C4,\"B3\",Rates[[#This Row],[B3]],B:C,$A:C,4:5,$3:5,LOG10(C4),Q1_rate)"
+                ],
+                [
+                  null,
+                  "=B4*(1+$B$1)"
+                ],
+                [
+                  null,
+                  null,
+                  "=XFD1+C1048576"
+                ],
+                [
+                  45000,
+                  null,
+                  null,
+                  "=#REF!+#REF!"
+                ],
+                [
+                  "'=not a formula",
+                  "''quoted"
+                ],
+                [
+                  "bellring",
+                  null,
+                  null,
+                  4
+                ],
+                [
+                  "#N/A"
+                ]
+              ],
+              "formats": [
+                {
+                  "cells": "A7",
+                  "number": "yyyy-mm-dd"
+                },
+                {
+                  "cells": "B1",
+                  "number": "0.0%"
+                },
+                {
+                  "cells": "B2:B5",
+                  "number": "#,##0"
+                }
+              ]
+            },
+            {
+              "name": "Other sheet",
+              "rows": [
+                [],
+                [
+                  null,
+                  5
+                ],
+                [
+                  null,
+                  7
+                ]
+              ]
+            }
+          ],
+          "names": [
+            {
+              "name": "growth",
+              "ref": "Model!$B$1"
+            },
+            {
+              "name": "local_rate",
+              "ref": "'Other sheet'!$B$2"
+            },
+            {
+              "name": "tax_rate",
+              "ref": "0.19"
+            }
+          ]
+        },
+        "description": "From \"Model.xlsx\"",
+        "by": "agent",
+        "at": "2026-01-01T00:00:00.000Z",
+        "kind": "spreadsheet",
+        "language": null
+      },
+      "Draft 1: Model copy (spreadsheet, version 1 of 1)\n\nSheet \"Model\":\n|  | A | B | C | D |\n| --- | --- | --- | --- | --- |\n| 1 | Growth | 0.1 |  |  |\n| 2 | Base | 1000 |  |  |\n| 3 | Year 1 | =B2*(1+$B$1) | =SUM($A3:B3,'Other sheet'!B3,\"B3\",Rates[[#This Row],[B3]],A:B,$A:B,3:4,$3:4,LOG10(B3),Q1_rate) |  |\n| 4 |  | =B3*(1+$B$1) |  | =SUM($A4:C4,'Other sheet'!C4,\"B3\",Rates[[#This Row],[B3]],B:C,$A:C,4:5,$3:5,LOG10(C4),Q1_rate) |\n| 5 |  | =B4*(1+$B$1) |  |  |\n| 6 |  |  | =XFD1+C1048576 |  |\n| 7 | 45000 |  |  | =#REF!+#REF! |\n| 8 | '=not a formula | ''quoted |  |  |\n| 9 | bellring |  |  | 4 |\n| 10 | #N/A |  |  |  |\nFormats:\n- A7: number yyyy-mm-dd\n- B1: number 0.0%\n- B2:B5: number #,##0\n\nSheet \"Other sheet\":\n|  | A | B |\n| --- | --- | --- |\n| 1 |  |  |\n| 2 |  | 5 |\n| 3 |  | 7 |\n\nNames:\n- growth = Model!$B$1\n- local_rate = 'Other sheet'!$B$2\n- tax_rate = 0.19",
+      {
+        "media_type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        "extension": "xlsx",
+        "sheets": [
+          {
+            "name": "Model",
+            "index": 1,
+            "header": [
+              "=not a formula",
+              "'quoted"
+            ],
+            "preamble": [
+              "Growth | 0.1",
+              "Base | 1000",
+              "Year 1",
+              "2023-03-15"
+            ],
+            "display": [
+              [
+                "bellring",
+                ""
+              ]
+            ],
+            "first_data_row": 5,
+            "column_formulas": [
+              {
+                "role": "value",
+                "formula_preview": null,
+                "depends_on_columns": []
+              },
+              {
+                "role": "empty",
+                "formula_preview": null,
+                "depends_on_columns": []
+              }
+            ]
+          },
+          {
+            "name": "Other sheet",
+            "index": 2,
+            "header": [
+              "col_1"
+            ],
+            "preamble": [],
+            "display": [
+              [
+                "5"
+              ],
+              [
+                "7"
+              ]
+            ],
+            "first_data_row": 0,
+            "column_formulas": [
+              {
+                "role": "value",
+                "formula_preview": null,
+                "depends_on_columns": []
+              }
+            ]
+          }
+        ],
+        "cells": {
+          "sheets": [
+            {
+              "name": "Model",
+              "index": 1,
+              "cells": [
+                [
+                  "A1",
+                  "Growth",
+                  null,
+                  null
+                ],
+                [
+                  "B1",
+                  0.1,
+                  null,
+                  "0.0%"
+                ],
+                [
+                  "A2",
+                  "Base",
+                  null,
+                  null
+                ],
+                [
+                  "B2",
+                  1000,
+                  null,
+                  "#,##0"
+                ],
+                [
+                  "A3",
+                  "Year 1",
+                  null,
+                  null
+                ],
+                [
+                  "B3",
+                  null,
+                  "=B2*(1+$B$1)",
+                  "#,##0"
+                ],
+                [
+                  "C3",
+                  null,
+                  "=SUM($A3:B3,'Other sheet'!B3,\"B3\",Rates[[#This Row],[B3]],A:B,$A:B,3:4,$3:4,LOG10(B3),Q1_rate)",
+                  null
+                ],
+                [
+                  "B4",
+                  null,
+                  "=B3*(1+$B$1)",
+                  "#,##0"
+                ],
+                [
+                  "D4",
+                  null,
+                  "=SUM($A4:C4,'Other sheet'!C4,\"B3\",Rates[[#This Row],[B3]],B:C,$A:C,4:5,$3:5,LOG10(C4),Q1_rate)",
+                  null
+                ],
+                [
+                  "B5",
+                  null,
+                  "=B4*(1+$B$1)",
+                  "#,##0"
+                ],
+                [
+                  "C6",
+                  null,
+                  "=XFD1+C1048576",
+                  null
+                ],
+                [
+                  "A7",
+                  {
+                    "date": "2023-03-15"
+                  },
+                  null,
+                  "yyyy-mm-dd"
+                ],
+                [
+                  "D7",
+                  null,
+                  "=#REF!+#REF!",
+                  null
+                ],
+                [
+                  "A8",
+                  "=not a formula",
+                  null,
+                  null
+                ],
+                [
+                  "B8",
+                  "'quoted",
+                  null,
+                  null
+                ],
+                [
+                  "A9",
+                  "bellring",
+                  null,
+                  null
+                ],
+                [
+                  "D9",
+                  4,
+                  null,
+                  null
+                ],
+                [
+                  "A10",
+                  "#N/A",
+                  null,
+                  null
+                ]
+              ]
+            },
+            {
+              "name": "Other sheet",
+              "index": 2,
+              "cells": [
+                [
+                  "B2",
+                  5,
+                  null,
+                  null
+                ],
+                [
+                  "B3",
+                  7,
+                  null,
+                  null
+                ]
+              ]
+            }
+          ],
+          "names": [
+            [
+              "growth",
+              "Model!$B$1",
+              null
+            ],
+            [
+              "local_rate",
+              "'Other sheet'!$B$2",
+              null
+            ],
+            [
+              "tax_rate",
+              "0.19",
+              null
+            ]
+          ]
+        }
+      },
+      "Draft 1 updated to version 2 (1 cell set).",
+      "Draft 2 created: Budget (version 1).",
+      {
+        "draft": "2",
+        "version": 1,
+        "title": "Budget",
+        "content": {
+          "sheets": [
+            {
+              "name": "Budget",
+              "rows": [
+                [
+                  "Cost plan 2026"
+                ],
+                [],
+                [
+                  null,
+                  "Item",
+                  "Q1",
+                  "Q2",
+                  "Total"
+                ],
+                [
+                  "Shell  works"
+                ],
+                [
+                  null,
+                  "Walls",
+                  100,
+                  120,
+                  "=SUM(C5:D5)"
+                ],
+                [
+                  null,
+                  "Roof",
+                  50,
+                  60,
+                  "=SUM(C6:D6)"
+                ],
+                [
+                  null,
+                  "Subtotal",
+                  "=SUM(C5:C6)",
+                  "=SUBTOTAL(9,D5:D6)",
+                  "=sum (E5:E6)"
+                ],
+                [
+                  "Fit-out"
+                ],
+                [
+                  null,
+                  "Floors",
+                  30,
+                  "=C9*1.1",
+                  "=SUM(C9:D9)"
+                ],
+                [
+                  null,
+                  "Paint",
+                  "=LOG10(100)",
+                  "=AVERAGE(C9:C10)",
+                  "=\"SUM(x)\""
+                ],
+                [
+                  null,
+                  "Subtotal",
+                  "=SUM(C9:C10)",
+                  "=MAX(D9,D10)",
+                  "=COUNTA(B9:B10)"
+                ],
+                [
+                  "Total",
+                  null,
+                  "=C7+C11",
+                  "=SUM(D7,D11)",
+                  "=SUM(Other!B2:B3)",
+                  "=_xlfn.SUM(A1)"
+                ]
+              ],
+              "formats": [
+                {
+                  "cells": "C5:C7",
+                  "number": "#,##0"
+                },
+                {
+                  "cells": "D5:D7",
+                  "number": "#,##0"
+                },
+                {
+                  "cells": "E5:E7",
+                  "number": "#,##0.00"
+                },
+                {
+                  "cells": "E9",
+                  "number": "#,##0.00"
+                }
+              ]
+            },
+            {
+              "name": "Other",
+              "rows": [
+                [
+                  "x"
+                ],
+                [
+                  null,
+                  5
+                ],
+                [
+                  null,
+                  7
+                ]
+              ]
+            }
+          ]
+        },
+        "description": "Budget to rework",
+        "by": "agent",
+        "at": "2026-01-01T00:00:02.000Z",
+        "kind": "spreadsheet",
+        "language": null
+      },
+      "Draft 3 created: Report (version 1).",
+      "Draft 3: Report (spreadsheet, version 1 of 1)\n\nSheet \"Costs\":\n|  | A | B | C | D | E | F | G | H | I |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |\n| 1 | ACME Ltd — Cost report |  |  |  |  |  |  |  |  |\n| 2 |  |  |  |  |  |  |  |  |  |\n| 3 |  | Budget |  | Actual |  |  |  |  |  |\n| 4 | Item | Planned | Share | Spent | Share | Date | Done | Total |  |\n| 5 | Rent | 1200 | 0.256 | 1180.5 | 0.2512 | 46053 | TRUE | =B5+D5 |  |\n| 6 | Fees | 0.125 | 0.5 | 2.675 | 1 | 46054.60416666666 | FALSE | =B6+D6 |  |\n| 7 | Big | 1e+22 | 0.0001234 | 1234567.891 | -0.333333 | 46082 |  | =B7+D7 |  |\n| 8 | Item | Planned | Share | Spent | Share | Date | Done | Total | =B8+D8 |\n| 9 | Odd | #DIV/0! |   spaced   text  | 0 | 3 | 0.3854166666666667 | yes | =B9+D9 |  |\n| 10 | Rich text | 7 |  |  |  |  |  |  |  |\nFormats:\n- B5:B9: number #,##0.00\n- C5:C9: number 0.0%\n- E5:E9: number 0%\n- F5: number yyyy-mm-dd\n- F6:F7: number yyyy-mm-dd h:mm:ss\n- F9: number h:mm:ss\n\nSheet \"Numbers\":\n|  | A | B | C | D | E |\n| --- | --- | --- | --- | --- | --- |\n| 1 | 1 | 1.5 | 0 |  | 42 |\n| 2 | 2 | 3 | 0 |  | 42 |\n| 3 | 3 | 4.5 | 0 |  | 42 |\n| 4 | 4 | 6 | 0 |  | 42 |\n| 5 | 5 | 7.5 | 0 |  | 42 |\n\nSheet \"Empty\": empty.",
+      "\"ledger.csv\" is a CSV file; a spreadsheet draft starts from an Excel file.",
+      "\"Broken.xlsx\" could not be read: unreadable xlsx: not a zip file",
+      "No spreadsheet \"nothing\".",
+      "from_file starts a spreadsheet draft.",
+      "Give from_file or sheets, not both.",
+      [
+        {
+          "id": "3",
+          "title": "Report",
+          "version": 1,
+          "updated": "2026-01-01T00:00:03.000Z",
+          "by": "agent",
+          "kind": "spreadsheet",
+          "language": null
+        },
+        {
+          "id": "2",
+          "title": "Budget",
+          "version": 1,
+          "updated": "2026-01-01T00:00:02.000Z",
+          "by": "agent",
+          "kind": "spreadsheet",
+          "language": null
+        },
+        {
+          "id": "1",
+          "title": "Model copy",
+          "version": 2,
+          "updated": "2026-01-01T00:00:01.000Z",
+          "by": "agent",
+          "kind": "spreadsheet",
+          "language": null
+        }
+      ]
+    ]
+  }
+}

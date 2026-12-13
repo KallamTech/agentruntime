@@ -1,0 +1,59 @@
+{
+  "name": "14_thinking",
+  "description": "Provider reasoning streams as thinking events and is not kept in the message.",
+  "model": [
+    {
+      "content": "Answer.",
+      "thinking": "Let me see."
+    }
+  ],
+  "steps": [
+    {
+      "user": "Q"
+    }
+  ],
+  "expect": {
+    "model_calls": [
+      {
+        "tools": [],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Q"
+          }
+        ]
+      }
+    ],
+    "messages": [
+      {
+        "role": "user",
+        "content": "Q"
+      },
+      {
+        "role": "assistant",
+        "content": "Answer."
+      }
+    ],
+    "steps": [
+      {
+        "events": [
+          {
+            "type": "model_start",
+            "phase": "question"
+          },
+          {
+            "type": "thinking",
+            "delta": "Let me see."
+          }
+        ],
+        "pause": null,
+        "run": "done"
+      }
+    ]
+  }
+}

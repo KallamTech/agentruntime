@@ -1,0 +1,298 @@
+{
+  "name": "218_files_folder",
+  "description": "A folder is listed without hidden names or Office lock files, in the order of its paths' bytes; files over max_bytes are named apart; the walk goes depth folders deep and stops at max_files. A file is changed when its size or time differs. A listing that stopped at max_files removes nothing, and nothing under a folder it couldn't read (unread) is removed. Paths in ignore are left out with what is under them.",
+  "helper": "files",
+  "args": {
+    "checks": [
+      {
+        "op": "scan",
+        "tree": {
+          "b.txt": "bb",
+          "a.txt": "a",
+          "a/c.md": "ccc",
+          ".git/config": "x",
+          "~$memo.docx": "lock",
+          "docs/.hidden": "h",
+          "docs/big.pdf": "0123456789",
+          "empty": null,
+          "deep/1/2/x.txt": "x"
+        },
+        "max_bytes": 9,
+        "depth": 2
+      },
+      {
+        "op": "scan",
+        "tree": {
+          "b.txt": "bb",
+          "a.txt": "a",
+          "a/c.md": "ccc",
+          ".git/config": "x",
+          "~$memo.docx": "lock",
+          "docs/.hidden": "h",
+          "docs/big.pdf": "0123456789",
+          "empty": null,
+          "deep/1/2/x.txt": "x"
+        },
+        "max_files": 2
+      },
+      {
+        "op": "changes",
+        "known": [
+          {
+            "path": "a.txt",
+            "size": 1,
+            "modified": 100
+          },
+          {
+            "path": "b.txt",
+            "size": 2,
+            "modified": 100
+          },
+          {
+            "path": "gone.pdf",
+            "size": 5,
+            "modified": 1
+          }
+        ],
+        "found": [
+          {
+            "path": "a.txt",
+            "size": 1,
+            "modified": 100
+          },
+          {
+            "path": "b.txt",
+            "size": 2,
+            "modified": 200
+          },
+          {
+            "path": "new.md",
+            "size": 3,
+            "modified": 5
+          },
+          {
+            "path": "Z.txt",
+            "size": 1,
+            "modified": 1
+          }
+        ]
+      },
+      {
+        "op": "changes",
+        "known": [
+          {
+            "path": "a.txt",
+            "size": 1,
+            "modified": 1
+          },
+          {
+            "path": "locked/b.txt",
+            "size": 1,
+            "modified": 1
+          },
+          {
+            "path": "locked/c/d.txt",
+            "size": 1,
+            "modified": 1
+          },
+          {
+            "path": "lockedness.txt",
+            "size": 1,
+            "modified": 1
+          },
+          {
+            "path": "gone.txt",
+            "size": 1,
+            "modified": 1
+          }
+        ],
+        "found": [],
+        "unread": [
+          "locked"
+        ]
+      },
+      {
+        "op": "changes",
+        "known": [
+          {
+            "path": "a.txt",
+            "size": 1,
+            "modified": 1
+          },
+          {
+            "path": "locked/b.txt",
+            "size": 1,
+            "modified": 1
+          },
+          {
+            "path": "locked/c/d.txt",
+            "size": 1,
+            "modified": 1
+          },
+          {
+            "path": "lockedness.txt",
+            "size": 1,
+            "modified": 1
+          },
+          {
+            "path": "gone.txt",
+            "size": 1,
+            "modified": 1
+          }
+        ],
+        "found": [
+          {
+            "path": "a.txt",
+            "size": 1,
+            "modified": 1
+          }
+        ],
+        "more": true
+      },
+      {
+        "op": "changes",
+        "known": [
+          {
+            "path": "a.txt",
+            "size": 1,
+            "modified": 1
+          },
+          {
+            "path": "locked/b.txt",
+            "size": 1,
+            "modified": 1
+          },
+          {
+            "path": "locked/c/d.txt",
+            "size": 1,
+            "modified": 1
+          },
+          {
+            "path": "lockedness.txt",
+            "size": 1,
+            "modified": 1
+          },
+          {
+            "path": "gone.txt",
+            "size": 1,
+            "modified": 1
+          }
+        ],
+        "found": [],
+        "unread": [
+          ""
+        ]
+      },
+      {
+        "op": "scan",
+        "tree": {
+          "b.txt": "bb",
+          "a.txt": "a",
+          "a/c.md": "ccc",
+          ".git/config": "x",
+          "~$memo.docx": "lock",
+          "docs/.hidden": "h",
+          "docs/big.pdf": "0123456789",
+          "empty": null,
+          "deep/1/2/x.txt": "x"
+        },
+        "ignore": [
+          "a",
+          "docs/big.pdf",
+          "b.txt/x"
+        ]
+      }
+    ]
+  },
+  "expect": {
+    "other_model_calls": {},
+    "output": [
+      {
+        "files": [
+          {
+            "path": "a.txt",
+            "size": 1
+          },
+          {
+            "path": "a/c.md",
+            "size": 3
+          },
+          {
+            "path": "b.txt",
+            "size": 2
+          }
+        ],
+        "too_large": [
+          "docs/big.pdf"
+        ],
+        "more": false,
+        "unread": []
+      },
+      {
+        "files": [
+          {
+            "path": "a.txt",
+            "size": 1
+          },
+          {
+            "path": "a/c.md",
+            "size": 3
+          }
+        ],
+        "too_large": [],
+        "more": true,
+        "unread": []
+      },
+      {
+        "added": [
+          "Z.txt",
+          "new.md"
+        ],
+        "changed": [
+          "b.txt"
+        ],
+        "removed": [
+          "gone.pdf"
+        ]
+      },
+      {
+        "added": [],
+        "changed": [],
+        "removed": [
+          "a.txt",
+          "gone.txt",
+          "lockedness.txt"
+        ]
+      },
+      {
+        "added": [],
+        "changed": [],
+        "removed": []
+      },
+      {
+        "added": [],
+        "changed": [],
+        "removed": []
+      },
+      {
+        "files": [
+          {
+            "path": "a.txt",
+            "size": 1
+          },
+          {
+            "path": "b.txt",
+            "size": 2
+          },
+          {
+            "path": "deep/1/2/x.txt",
+            "size": 1
+          }
+        ],
+        "too_large": [],
+        "more": false,
+        "unread": []
+      }
+    ]
+  }
+}

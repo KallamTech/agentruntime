@@ -1,0 +1,578 @@
+{
+  "name": "76_narrow_call_loop",
+  "description": "A NarrowCallRule fires once enough of the turn's recent calls to its tool pass one item at a time, and its text joins the trailing note.",
+  "host": {
+    "tools": [
+      {
+        "name": "read_pages",
+        "params": {
+          "page_numbers": "array"
+        },
+        "result": "Pages {page_numbers}."
+      }
+    ],
+    "loop_rules": [
+      {
+        "tool": "read_pages",
+        "arg": "page_numbers",
+        "text": "## Stuck\nBatch the pages in one call.",
+        "window": 4,
+        "min_calls": 3,
+        "min_narrow": 3
+      }
+    ]
+  },
+  "model": [
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "read_pages",
+          "id": "r1",
+          "args": {
+            "page_numbers": [
+              1
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "read_pages",
+          "id": "r2",
+          "args": {
+            "page_numbers": [
+              2
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "read_pages",
+          "id": "r3",
+          "args": {
+            "page_numbers": [
+              3
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "read_pages",
+          "id": "r4",
+          "args": {
+            "page_numbers": [
+              4,
+              5
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "content": "Read."
+    }
+  ],
+  "steps": [
+    {
+      "user": "Read pages 1 to 5."
+    }
+  ],
+  "expect": {
+    "model_calls": [
+      {
+        "tools": [
+          "read_pages"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Read pages 1 to 5."
+          }
+        ]
+      },
+      {
+        "tools": [
+          "read_pages"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Read pages 1 to 5."
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "r1",
+                "name": "read_pages",
+                "args": {
+                  "page_numbers": [
+                    1
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Pages [1].",
+            "name": "read_pages",
+            "tool_call_id": "r1"
+          }
+        ]
+      },
+      {
+        "tools": [
+          "read_pages"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Read pages 1 to 5."
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "r1",
+                "name": "read_pages",
+                "args": {
+                  "page_numbers": [
+                    1
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Pages [1].",
+            "name": "read_pages",
+            "tool_call_id": "r1"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "r2",
+                "name": "read_pages",
+                "args": {
+                  "page_numbers": [
+                    2
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Pages [2].",
+            "name": "read_pages",
+            "tool_call_id": "r2"
+          }
+        ]
+      },
+      {
+        "tools": [
+          "read_pages"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Read pages 1 to 5."
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "r1",
+                "name": "read_pages",
+                "args": {
+                  "page_numbers": [
+                    1
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Pages [1].",
+            "name": "read_pages",
+            "tool_call_id": "r1"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "r2",
+                "name": "read_pages",
+                "args": {
+                  "page_numbers": [
+                    2
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Pages [2].",
+            "name": "read_pages",
+            "tool_call_id": "r2"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "r3",
+                "name": "read_pages",
+                "args": {
+                  "page_numbers": [
+                    3
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Pages [3].",
+            "name": "read_pages",
+            "tool_call_id": "r3"
+          }
+        ]
+      },
+      {
+        "tools": [
+          "read_pages"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Read pages 1 to 5."
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "r1",
+                "name": "read_pages",
+                "args": {
+                  "page_numbers": [
+                    1
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Pages [1].",
+            "name": "read_pages",
+            "tool_call_id": "r1"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "r2",
+                "name": "read_pages",
+                "args": {
+                  "page_numbers": [
+                    2
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Pages [2].",
+            "name": "read_pages",
+            "tool_call_id": "r2"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "r3",
+                "name": "read_pages",
+                "args": {
+                  "page_numbers": [
+                    3
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Pages [3].",
+            "name": "read_pages",
+            "tool_call_id": "r3"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "r4",
+                "name": "read_pages",
+                "args": {
+                  "page_numbers": [
+                    4,
+                    5
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Pages [4, 5].",
+            "name": "read_pages",
+            "tool_call_id": "r4"
+          },
+          {
+            "role": "system",
+            "content": "## Stuck\nBatch the pages in one call."
+          }
+        ]
+      }
+    ],
+    "messages": [
+      {
+        "role": "user",
+        "content": "Read pages 1 to 5."
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "r1",
+            "name": "read_pages",
+            "args": {
+              "page_numbers": [
+                1
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "content": "Pages [1].",
+        "name": "read_pages",
+        "tool_call_id": "r1"
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "r2",
+            "name": "read_pages",
+            "args": {
+              "page_numbers": [
+                2
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "content": "Pages [2].",
+        "name": "read_pages",
+        "tool_call_id": "r2"
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "r3",
+            "name": "read_pages",
+            "args": {
+              "page_numbers": [
+                3
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "content": "Pages [3].",
+        "name": "read_pages",
+        "tool_call_id": "r3"
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "r4",
+            "name": "read_pages",
+            "args": {
+              "page_numbers": [
+                4,
+                5
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "content": "Pages [4, 5].",
+        "name": "read_pages",
+        "tool_call_id": "r4"
+      },
+      {
+        "role": "assistant",
+        "content": "Read."
+      }
+    ],
+    "steps": [
+      {
+        "events": [
+          {
+            "type": "model_start",
+            "phase": "question"
+          },
+          {
+            "type": "tool_status",
+            "text": "⏳ read_pages"
+          },
+          {
+            "type": "step_start",
+            "stepType": "tool",
+            "stepKey": "read_pages",
+            "index": 0,
+            "label": "read_pages"
+          },
+          {
+            "type": "step_end",
+            "stepType": "tool",
+            "status": "completed"
+          },
+          {
+            "type": "model_start",
+            "phase": "results"
+          },
+          {
+            "type": "tool_status",
+            "text": "⏳ read_pages"
+          },
+          {
+            "type": "step_start",
+            "stepType": "tool",
+            "stepKey": "read_pages",
+            "index": 0,
+            "label": "read_pages"
+          },
+          {
+            "type": "step_end",
+            "stepType": "tool",
+            "status": "completed"
+          },
+          {
+            "type": "model_start",
+            "phase": "results"
+          },
+          {
+            "type": "tool_status",
+            "text": "⏳ read_pages"
+          },
+          {
+            "type": "step_start",
+            "stepType": "tool",
+            "stepKey": "read_pages",
+            "index": 0,
+            "label": "read_pages"
+          },
+          {
+            "type": "step_end",
+            "stepType": "tool",
+            "status": "completed"
+          },
+          {
+            "type": "model_start",
+            "phase": "results"
+          },
+          {
+            "type": "tool_status",
+            "text": "⏳ read_pages"
+          },
+          {
+            "type": "step_start",
+            "stepType": "tool",
+            "stepKey": "read_pages",
+            "index": 0,
+            "label": "read_pages"
+          },
+          {
+            "type": "step_end",
+            "stepType": "tool",
+            "status": "completed"
+          },
+          {
+            "type": "model_start",
+            "phase": "results"
+          }
+        ],
+        "pause": null,
+        "run": "done"
+      }
+    ]
+  }
+}

@@ -1,0 +1,395 @@
+{
+  "name": "163_voice_relay_questions",
+  "description": "A run that pauses is announced with the question and how to answer it. answer_question resumes a free-text question with the stripped answer (a blank one fails); an approval (a plan here) needs accepted, and resumes with {accepted, notes?}. get_status reports the pause.",
+  "host": {
+    "tools": [
+      {
+        "name": "ask",
+        "params": {
+          "question": "string"
+        },
+        "pause": "{question}",
+        "result": "Supplier: {answer}"
+      }
+    ],
+    "plan": true
+  },
+  "configurable": {
+    "assistant_message_id": "m1"
+  },
+  "model": [
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "ask",
+          "id": "a1",
+          "args": {
+            "question": "Which supplier?"
+          }
+        }
+      ]
+    },
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "propose_plan",
+          "id": "pp1",
+          "args": {
+            "steps": [
+              {
+                "step_key": "check",
+                "label": "Check the stock"
+              },
+              {
+                "step_key": "order",
+                "label": "Order flour"
+              },
+              {
+                "step_key": "confirm",
+                "label": "Confirm delivery"
+              }
+            ],
+            "reasoning": "Three steps.",
+            "requires_approval": true
+          }
+        }
+      ]
+    },
+    {
+      "content": "Planned the order with the mill."
+    }
+  ],
+  "voice": [
+    {
+      "call": "send_prompt",
+      "args": {
+        "text": "Order flour."
+      }
+    },
+    {
+      "call": "get_status"
+    },
+    {
+      "call": "answer_question",
+      "args": {}
+    },
+    {
+      "call": "answer_question",
+      "args": {
+        "answer": " The mill "
+      }
+    },
+    {
+      "call": "answer_question",
+      "args": {
+        "answer": "go ahead"
+      }
+    },
+    {
+      "call": "answer_question",
+      "args": {
+        "accepted": true,
+        "answer": "Fine."
+      }
+    },
+    {
+      "call": "get_status"
+    }
+  ],
+  "expect": {
+    "model_calls": [
+      {
+        "tools": [
+          "ask",
+          "propose_plan",
+          "add_step",
+          "complete_step",
+          "cancel_step"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Order flour."
+          }
+        ]
+      },
+      {
+        "tools": [
+          "ask",
+          "propose_plan",
+          "add_step",
+          "complete_step",
+          "cancel_step"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Order flour."
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "a1",
+                "name": "ask",
+                "args": {
+                  "question": "Which supplier?"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Supplier: The mill",
+            "name": "ask",
+            "tool_call_id": "a1"
+          }
+        ]
+      },
+      {
+        "tools": [
+          "ask",
+          "propose_plan",
+          "add_step",
+          "complete_step",
+          "cancel_step"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Order flour."
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "a1",
+                "name": "ask",
+                "args": {
+                  "question": "Which supplier?"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Supplier: The mill",
+            "name": "ask",
+            "tool_call_id": "a1"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "pp1",
+                "name": "propose_plan",
+                "args": {
+                  "steps": [
+                    {
+                      "step_key": "check",
+                      "label": "Check the stock"
+                    },
+                    {
+                      "step_key": "order",
+                      "label": "Order flour"
+                    },
+                    {
+                      "step_key": "confirm",
+                      "label": "Confirm delivery"
+                    }
+                  ],
+                  "reasoning": "Three steps.",
+                  "requires_approval": true
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "approved (step_ids: p1, p2, p3)",
+            "name": "propose_plan",
+            "tool_call_id": "pp1"
+          },
+          {
+            "role": "system",
+            "content": "## Current plan\n\n- [pending] (p1) Check the stock\n- [pending] (p2) Order flour\n- [pending] (p3) Confirm delivery\n\nUse the step ids above when calling ``complete_step`` or\n``cancel_step``. Work the pending rows in order unless something has\nchanged. Before the final answer every row is either completed or\ncancelled with a reason, and the answer covers what each completed\nstep found: a step left out is a missing finding, not a skipped\nline."
+          }
+        ]
+      }
+    ],
+    "messages": [
+      {
+        "role": "user",
+        "content": "Order flour."
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "a1",
+            "name": "ask",
+            "args": {
+              "question": "Which supplier?"
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "content": "Supplier: The mill",
+        "name": "ask",
+        "tool_call_id": "a1"
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "pp1",
+            "name": "propose_plan",
+            "args": {
+              "steps": [
+                {
+                  "step_key": "check",
+                  "label": "Check the stock"
+                },
+                {
+                  "step_key": "order",
+                  "label": "Order flour"
+                },
+                {
+                  "step_key": "confirm",
+                  "label": "Confirm delivery"
+                }
+              ],
+              "reasoning": "Three steps.",
+              "requires_approval": true
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "content": "approved (step_ids: p1, p2, p3)",
+        "name": "propose_plan",
+        "tool_call_id": "pp1"
+      },
+      {
+        "role": "assistant",
+        "content": "Planned the order with the mill."
+      }
+    ],
+    "voice": [
+      {
+        "status": "sent",
+        "note": "The run started; results arrive as [event] messages."
+      },
+      {
+        "active": true,
+        "status": "paused",
+        "current_step": null,
+        "waiting_on_question": "The agent is asking the user: Which supplier? Relay the question, then call answer_question with their answer.",
+        "error": null
+      },
+      {
+        "status": "failed",
+        "error": "answer is required"
+      },
+      {
+        "status": "answered"
+      },
+      {
+        "status": "needs_explicit_decision",
+        "hint": "Call answer_question again with accepted set to true (approve) or false (reject)."
+      },
+      {
+        "status": "answered"
+      },
+      {
+        "active": false,
+        "status": "done",
+        "current_step": null,
+        "waiting_on_question": null,
+        "error": null
+      }
+    ],
+    "said": [
+      {
+        "text": "[event] silent: a run started: Order flour.",
+        "speak": false
+      },
+      {
+        "text": "[event] The agent is asking the user: Which supplier? Relay the question, then call answer_question with their answer.",
+        "speak": true
+      },
+      {
+        "text": "[event] The agent proposed a plan and is waiting for approval. Ask the user whether to approve, then call answer_question with accepted true or false (notes optional). The plan: 1. Check the stock 2. Order flour 3. Confirm delivery",
+        "speak": true
+      },
+      {
+        "text": "[event] The agent finished. Its answer: Planned the order with the mill. Tell the user the outcome in one or two sentences; the full answer is on screen.",
+        "speak": true
+      }
+    ],
+    "tool_steps": [
+      {
+        "step_key": "ask",
+        "status": "failed"
+      },
+      {
+        "step_key": "ask",
+        "status": "completed"
+      }
+    ],
+    "plan": [
+      {
+        "run_id": "v3",
+        "id": "p1",
+        "step_key": "check",
+        "label": "Check the stock",
+        "step_index": 0,
+        "status": "pending",
+        "notes": ""
+      },
+      {
+        "run_id": "v3",
+        "id": "p2",
+        "step_key": "order",
+        "label": "Order flour",
+        "step_index": 1,
+        "status": "pending",
+        "notes": ""
+      },
+      {
+        "run_id": "v3",
+        "id": "p3",
+        "step_key": "confirm",
+        "label": "Confirm delivery",
+        "step_index": 2,
+        "status": "pending",
+        "notes": ""
+      }
+    ]
+  }
+}

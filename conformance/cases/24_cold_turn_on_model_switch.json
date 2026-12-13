@@ -1,0 +1,246 @@
+{
+  "name": "24_cold_turn_on_model_switch",
+  "description": "A turn on another model is cold: the window shrinks to that turn, so the earlier result becomes a reference even with a two-turn window.",
+  "host": {
+    "tools": [
+      {
+        "name": "read",
+        "params": {
+          "doc": "string"
+        },
+        "result": "[Document 1, Page 1]\nThe lease runs three years. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. \n[Document 1, Page 2]\nRent is 4,250 a month. More text. More text. More text. More text. More text. More text. More text. More text. More text. More text. More text. More text. More text. More text. More text. More text. More text. More text. More text. More text. More text. More text. More text. More text. More text. More text. More text. More text. More text. More text. "
+      }
+    ],
+    "results": true,
+    "limits": {
+      "store_results_from_chars": 100,
+      "result_window_turns": 2
+    }
+  },
+  "model": [
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "read",
+          "id": "r1",
+          "args": {
+            "doc": "lease"
+          }
+        }
+      ]
+    },
+    {
+      "content": "Three years."
+    }
+  ],
+  "models": {
+    "other": [
+      {
+        "content": "4,250."
+      }
+    ]
+  },
+  "steps": [
+    {
+      "user": "How long?"
+    },
+    {
+      "user": "Rent?",
+      "configurable": {
+        "model": "other"
+      }
+    }
+  ],
+  "expect": {
+    "model_calls": [
+      {
+        "tools": [
+          "read",
+          "recall_result"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "How long?"
+          }
+        ]
+      },
+      {
+        "tools": [
+          "read",
+          "recall_result"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "How long?"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "r1",
+                "name": "read",
+                "args": {
+                  "doc": "lease"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "[Document 1, Page 1]\nThe lease runs three years. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. \n[Document 1, Page 2]\nRent is 4,250 a month. More text. More text. More text. More text. More text. More text. More text. More text. More text. More text. More text. More text. More text. More text. More text. More text. More text. More text. More text. More text. More text. More text. More text. More text. More text. More text. More text. More text. More text. More text. ",
+            "name": "read",
+            "tool_call_id": "r1"
+          }
+        ]
+      }
+    ],
+    "other_model_calls": {
+      "other": [
+        {
+          "tools": [
+            "read",
+            "recall_result"
+          ],
+          "tool_choice": null,
+          "messages": [
+            {
+              "role": "system",
+              "content": "You are a test agent."
+            },
+            {
+              "role": "user",
+              "content": "How long?"
+            },
+            {
+              "role": "assistant",
+              "content": "",
+              "tool_calls": [
+                {
+                  "id": "r1",
+                  "name": "read",
+                  "args": {
+                    "doc": "lease"
+                  }
+                }
+              ]
+            },
+            {
+              "role": "tool",
+              "content": "[Stored result ref='r1': read, 814 characters, from an earlier turn]\nCovered: [Document 1, Page 1], [Document 1, Page 2].\nBegan: [Document 1, Page 1] The lease runs three years. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clau…\nExact text: recall_result(ref=\"r1\"), pages=[…] for parts; faster than searching again.",
+              "name": "read",
+              "tool_call_id": "r1"
+            },
+            {
+              "role": "assistant",
+              "content": "Three years."
+            },
+            {
+              "role": "user",
+              "content": "Rent?"
+            }
+          ]
+        }
+      ]
+    },
+    "messages": [
+      {
+        "role": "user",
+        "content": "How long?"
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "r1",
+            "name": "read",
+            "args": {
+              "doc": "lease"
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "content": "[Stored result ref='r1': read, 814 characters, from an earlier turn]\nCovered: [Document 1, Page 1], [Document 1, Page 2].\nBegan: [Document 1, Page 1] The lease runs three years. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clause text. Clau…\nExact text: recall_result(ref=\"r1\"), pages=[…] for parts; faster than searching again.",
+        "name": "read",
+        "tool_call_id": "r1"
+      },
+      {
+        "role": "assistant",
+        "content": "Three years."
+      },
+      {
+        "role": "user",
+        "content": "Rent?"
+      },
+      {
+        "role": "assistant",
+        "content": "4,250."
+      }
+    ],
+    "steps": [
+      {
+        "events": [
+          {
+            "type": "model_start",
+            "phase": "question"
+          },
+          {
+            "type": "tool_status",
+            "text": "⏳ read"
+          },
+          {
+            "type": "step_start",
+            "stepType": "tool",
+            "stepKey": "read",
+            "index": 0,
+            "label": "read"
+          },
+          {
+            "type": "step_end",
+            "stepType": "tool",
+            "status": "completed"
+          },
+          {
+            "type": "model_start",
+            "phase": "results"
+          }
+        ],
+        "pause": null,
+        "run": "done"
+      },
+      {
+        "events": [
+          {
+            "type": "model_start",
+            "phase": "question"
+          },
+          {
+            "type": "number_verify",
+            "unverified": [
+              "4,250"
+            ],
+            "total": 1
+          }
+        ],
+        "pause": null,
+        "run": "done"
+      }
+    ]
+  }
+}

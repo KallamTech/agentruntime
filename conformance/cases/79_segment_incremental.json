@@ -1,0 +1,91 @@
+{
+  "name": "79_segment_incremental",
+  "description": "segment keeps the sections before the cached last one, re-reads from that section's first message, and maps the model's numbered starts back to message ids; starts must be whole numbers, increasing and in range, and titles are cleaned.",
+  "helper": "segment",
+  "args": {
+    "messages": [
+      {
+        "id": "u1",
+        "content": "What does the lease say about rent?"
+      },
+      {
+        "id": "u2",
+        "content": "And the deposit?"
+      },
+      {
+        "id": "u3",
+        "content": "Now   draft a letter to the landlord."
+      },
+      {
+        "id": "u4",
+        "content": "  "
+      },
+      {
+        "id": "u5",
+        "content": "Make it shorter."
+      },
+      {
+        "id": "u6",
+        "content": "What are the court deadlines?"
+      }
+    ],
+    "cached": {
+      "count": 4,
+      "sections": [
+        {
+          "message_id": "u1",
+          "title": "Lease terms"
+        },
+        {
+          "message_id": "u3",
+          "title": "Landlord letter"
+        }
+      ]
+    }
+  },
+  "models": {
+    "aux": [
+      {
+        "content": "[{\"start\": 1, \"title\": \"\\\"Landlord letter\\\".\"}, {\"start\": 2.0, \"title\": \"Shorter  letter\"}, {\"start\": 2, \"title\": \"Repeat start\"}, {\"start\": true, \"title\": \"Boolean start\"}, {\"start\": 3, \"title\": \"Court deadlines\"}, {\"start\": 9, \"title\": \"Out of range\"}]"
+      }
+    ]
+  },
+  "expect": {
+    "other_model_calls": {
+      "aux": [
+        {
+          "tools": [],
+          "tool_choice": null,
+          "messages": [
+            {
+              "role": "system",
+              "content": "You split a conversation between a user and an AI assistant into topic sections, like chapters. You are given the user's messages in order, numbered. Consecutive messages about the same topic or task belong to one section: follow-up questions, corrections, 'now do the same for X' and replies to the assistant's questions all stay in the section. Start a new section only when the user moves to a different topic or task. Prefer fewer, meaningful sections over many small ones. Title each section in 2-6 words, specific to its content, no quotes, no trailing punctuation, in the language of the messages. Return only a JSON array of objects {\"start\": <number of the first message in the section>, \"title\": \"...\"} in order; the first section must start at the first number given."
+            },
+            {
+              "role": "user",
+              "content": "Earlier sections (already fixed, for context only): Lease terms.\nMessage 1 opens an existing section titled \"Landlord letter\". Find where that section ends: list it, reusing its title if it still fits, and then every new section that starts after it.\nMessages:\n1. Now draft a letter to the landlord.\n2. Make it shorter.\n3. What are the court deadlines?\n\nJSON array:"
+            }
+          ]
+        }
+      ]
+    },
+    "output": [
+      {
+        "message_id": "u1",
+        "title": "Lease terms"
+      },
+      {
+        "message_id": "u3",
+        "title": "Landlord letter"
+      },
+      {
+        "message_id": "u5",
+        "title": "Shorter letter"
+      },
+      {
+        "message_id": "u6",
+        "title": "Court deadlines"
+      }
+    ]
+  }
+}

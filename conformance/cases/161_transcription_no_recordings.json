@@ -1,0 +1,144 @@
+{
+  "name": "161_transcription_no_recordings",
+  "description": "list_recordings says when the host has no recordings.",
+  "host": {
+    "transcription": {
+      "recordings": []
+    }
+  },
+  "model": [
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "list_recordings",
+          "id": "l1",
+          "args": {}
+        }
+      ]
+    },
+    {
+      "content": "There are no recordings yet."
+    }
+  ],
+  "steps": [
+    {
+      "user": "Any voicemails?"
+    }
+  ],
+  "expect": {
+    "model_calls": [
+      {
+        "tools": [
+          "list_recordings",
+          "transcribe"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Any voicemails?"
+          }
+        ]
+      },
+      {
+        "tools": [
+          "list_recordings",
+          "transcribe"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Any voicemails?"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "l1",
+                "name": "list_recordings",
+                "args": {}
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "There are no recordings.",
+            "name": "list_recordings",
+            "tool_call_id": "l1"
+          }
+        ]
+      }
+    ],
+    "messages": [
+      {
+        "role": "user",
+        "content": "Any voicemails?"
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "l1",
+            "name": "list_recordings",
+            "args": {}
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "content": "There are no recordings.",
+        "name": "list_recordings",
+        "tool_call_id": "l1"
+      },
+      {
+        "role": "assistant",
+        "content": "There are no recordings yet."
+      }
+    ],
+    "steps": [
+      {
+        "events": [
+          {
+            "type": "model_start",
+            "phase": "question"
+          },
+          {
+            "type": "tool_status",
+            "text": "⏳ Looking through the recordings"
+          },
+          {
+            "type": "step_start",
+            "stepType": "tool",
+            "stepKey": "list_recordings",
+            "index": 0,
+            "label": "Looking through the recordings"
+          },
+          {
+            "type": "step_end",
+            "stepType": "tool",
+            "status": "completed"
+          },
+          {
+            "type": "model_start",
+            "phase": "results"
+          }
+        ],
+        "pause": null,
+        "run": "done"
+      }
+    ],
+    "transcribed": []
+  }
+}

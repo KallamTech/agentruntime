@@ -1,0 +1,17 @@
+{
+  "name": "140_guidance_description",
+  "description": "The load_guidance tool's description: the fixed text, then one line per guide in name order, descriptions stripped.",
+  "helper": "guidance",
+  "args": {
+    "guides": {
+      "zeta": " The last guide. ",
+      "alpha": "The first guide."
+    }
+  },
+  "expect": {
+    "other_model_calls": {},
+    "output": {
+      "description": "Load a guide: detailed instructions for one kind of work, kept out of your instructions until the work needs them. When the work in front of you matches a guide's description, load it before you start that work. A loaded guide stays in this conversation: don't load it again while you can still see it.\n\nGuides:\n- alpha: The first guide.\n- zeta: The last guide."
+    }
+  }
+}

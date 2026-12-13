@@ -1,0 +1,226 @@
+{
+  "name": "107_mcp_call_deadline",
+  "description": "A tool call has one deadline, call_seconds, from connecting to the last byte: a server that never finishes its reply gives the call's error result when it passes.",
+  "helper": "mcp_world",
+  "args": {
+    "policy": {
+      "call_seconds": 0.2
+    },
+    "dns": {
+      "mcp.example": [
+        "93.184.216.34"
+      ],
+      "dual.example": [
+        "93.184.216.34",
+        "2606:4700::1111"
+      ],
+      "mixed.example": [
+        "93.184.216.34",
+        "10.0.0.7"
+      ],
+      "lan.example": [
+        "192.168.1.20"
+      ],
+      "metadata.example": [
+        "169.254.169.254"
+      ],
+      "rebind.example": [
+        "127.0.0.1"
+      ],
+      "v6.example": [
+        "2001:4860:4860::8888"
+      ],
+      "mapped.example": [
+        "::ffff:10.0.0.1"
+      ],
+      "localhost": [
+        "127.0.0.1",
+        "::1"
+      ],
+      "sub.localhost": [
+        "127.0.0.1"
+      ],
+      "proxied.example": [
+        "93.184.216.34"
+      ]
+    },
+    "servers": [
+      {
+        "name": "slow",
+        "url": "https://mcp.example/mcp"
+      }
+    ],
+    "routes": {
+      "https://mcp.example/mcp": {
+        "tools": [
+          {
+            "name": "lookup",
+            "description": "Look a term up.",
+            "inputSchema": {
+              "type": "object",
+              "properties": {
+                "term": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        ],
+        "hang_call": true
+      }
+    },
+    "calls": [
+      {
+        "tool": "slow__lookup",
+        "arguments": {
+          "term": "x"
+        }
+      }
+    ]
+  },
+  "expect": {
+    "other_model_calls": {},
+    "output": {
+      "servers": [
+        {
+          "tools": [
+            "slow__lookup"
+          ],
+          "sent": [
+            {
+              "method": "POST",
+              "url": "https://mcp.example/mcp",
+              "rpc": "initialize",
+              "headers": {
+                "accept": "application/json, text/event-stream",
+                "content-type": "application/json",
+                "mcp-protocol-version": "2025-06-18"
+              },
+              "addresses": [
+                "93.184.216.34"
+              ],
+              "proxy": false,
+              "verify": true
+            },
+            {
+              "method": "POST",
+              "url": "https://mcp.example/mcp",
+              "rpc": "notifications/initialized",
+              "headers": {
+                "accept": "application/json, text/event-stream",
+                "content-type": "application/json",
+                "mcp-protocol-version": "2025-06-18",
+                "mcp-session-id": "s-1"
+              },
+              "addresses": [
+                "93.184.216.34"
+              ],
+              "proxy": false,
+              "verify": true
+            },
+            {
+              "method": "POST",
+              "url": "https://mcp.example/mcp",
+              "rpc": "tools/list",
+              "headers": {
+                "accept": "application/json, text/event-stream",
+                "content-type": "application/json",
+                "mcp-protocol-version": "2025-06-18",
+                "mcp-session-id": "s-1"
+              },
+              "addresses": [
+                "93.184.216.34"
+              ],
+              "proxy": false,
+              "verify": true
+            },
+            {
+              "method": "DELETE",
+              "url": "https://mcp.example/mcp",
+              "rpc": null,
+              "headers": {
+                "accept": "application/json, text/event-stream",
+                "content-type": "application/json",
+                "mcp-protocol-version": "2025-06-18",
+                "mcp-session-id": "s-1"
+              },
+              "addresses": [
+                "93.184.216.34"
+              ],
+              "proxy": false,
+              "verify": true
+            },
+            {
+              "method": "POST",
+              "url": "https://mcp.example/mcp",
+              "rpc": "initialize",
+              "headers": {
+                "accept": "application/json, text/event-stream",
+                "content-type": "application/json",
+                "mcp-protocol-version": "2025-06-18"
+              },
+              "addresses": [
+                "93.184.216.34"
+              ],
+              "proxy": false,
+              "verify": true
+            },
+            {
+              "method": "POST",
+              "url": "https://mcp.example/mcp",
+              "rpc": "notifications/initialized",
+              "headers": {
+                "accept": "application/json, text/event-stream",
+                "content-type": "application/json",
+                "mcp-protocol-version": "2025-06-18",
+                "mcp-session-id": "s-1"
+              },
+              "addresses": [
+                "93.184.216.34"
+              ],
+              "proxy": false,
+              "verify": true
+            },
+            {
+              "method": "POST",
+              "url": "https://mcp.example/mcp",
+              "rpc": "tools/call",
+              "headers": {
+                "accept": "application/json, text/event-stream",
+                "content-type": "application/json",
+                "mcp-protocol-version": "2025-06-18",
+                "mcp-session-id": "s-1"
+              },
+              "addresses": [
+                "93.184.216.34"
+              ],
+              "proxy": false,
+              "verify": true
+            },
+            {
+              "method": "DELETE",
+              "url": "https://mcp.example/mcp",
+              "rpc": null,
+              "headers": {
+                "accept": "application/json, text/event-stream",
+                "content-type": "application/json",
+                "mcp-protocol-version": "2025-06-18",
+                "mcp-session-id": "s-1"
+              },
+              "addresses": [
+                "93.184.216.34"
+              ],
+              "proxy": false,
+              "verify": true
+            }
+          ]
+        }
+      ],
+      "calls": [
+        {
+          "result": "[mcp error calling lookup: TimeoutError]"
+        }
+      ]
+    }
+  }
+}

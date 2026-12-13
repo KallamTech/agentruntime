@@ -1,0 +1,273 @@
+{
+  "name": "186_drafting_compose",
+  "description": "When the user has a draft open (compose), edit_draft proposes edits to that draft instead of applying them, and replace_selection replaces what they selected, once its text still matches the draft; edits to other drafts still apply at once. The host accepts or rejects proposals with decide.",
+  "helper": "drafting",
+  "args": {
+    "ops": [
+      {
+        "op": "create",
+        "title": "Board memo",
+        "content": "# Memo\n\nSummary of the meeting.",
+        "by": "user"
+      },
+      {
+        "op": "create",
+        "title": "Letter",
+        "content": "Dear client,",
+        "by": "user"
+      },
+      {
+        "op": "call",
+        "tool": "edit_draft",
+        "args": {
+          "draft": "1",
+          "operation": "append",
+          "content": "## Decisions"
+        },
+        "configurable": {
+          "compose": {
+            "draft": "1"
+          }
+        }
+      },
+      {
+        "op": "call",
+        "tool": "edit_draft",
+        "args": {
+          "draft": "1",
+          "operation": "replace_selection",
+          "content": "x"
+        },
+        "configurable": {
+          "compose": {
+            "draft": "1"
+          }
+        }
+      },
+      {
+        "op": "call",
+        "tool": "edit_draft",
+        "args": {
+          "draft": "1",
+          "operation": "replace_selection",
+          "content": "x"
+        },
+        "configurable": {
+          "compose": {
+            "draft": "1",
+            "selection": {
+              "start": 8,
+              "end": 8,
+              "text": ""
+            }
+          }
+        }
+      },
+      {
+        "op": "call",
+        "tool": "edit_draft",
+        "args": {
+          "draft": "1",
+          "operation": "replace_selection",
+          "content": "Minutes",
+          "description": "Say minutes"
+        },
+        "configurable": {
+          "compose": {
+            "draft": "1",
+            "selection": {
+              "start": 8,
+              "end": 15,
+              "text": "Summary"
+            }
+          }
+        }
+      },
+      {
+        "op": "call",
+        "tool": "edit_draft",
+        "args": {
+          "draft": "1",
+          "operation": "replace_selection",
+          "content": "Minutes"
+        },
+        "configurable": {
+          "compose": {
+            "draft": "1",
+            "selection": {
+              "start": 8,
+              "end": 15,
+              "text": "Summery"
+            }
+          }
+        }
+      },
+      {
+        "op": "call",
+        "tool": "edit_draft",
+        "args": {
+          "draft": "2",
+          "operation": "append",
+          "content": "Thank you."
+        },
+        "configurable": {
+          "compose": {
+            "draft": "1"
+          }
+        }
+      },
+      {
+        "op": "pending",
+        "id": "1"
+      },
+      {
+        "op": "get",
+        "id": "1"
+      },
+      {
+        "op": "decide",
+        "proposal": "2",
+        "accept": true,
+        "by": "user"
+      },
+      {
+        "op": "decide",
+        "proposal": "1",
+        "accept": true,
+        "by": "user"
+      },
+      {
+        "op": "pending",
+        "id": "1"
+      },
+      {
+        "op": "call",
+        "tool": "read_draft",
+        "args": {
+          "draft": "1"
+        }
+      },
+      {
+        "op": "versions",
+        "id": "1"
+      }
+    ]
+  },
+  "expect": {
+    "other_model_calls": {},
+    "output": [
+      {
+        "draft": "1",
+        "version": 1,
+        "title": "Board memo",
+        "content": "# Memo\n\nSummary of the meeting.",
+        "description": "",
+        "by": "user",
+        "at": "2026-01-01T00:00:00.000Z",
+        "kind": "document",
+        "language": null
+      },
+      {
+        "draft": "2",
+        "version": 1,
+        "title": "Letter",
+        "content": "Dear client,",
+        "description": "",
+        "by": "user",
+        "at": "2026-01-01T00:00:01.000Z",
+        "kind": "document",
+        "language": null
+      },
+      "Proposal 1 on draft 1 (added at the end) is waiting for the user to accept or reject it.",
+      "replace_selection works on text the user has selected in the open draft, and there is none. Use replace or append, or ask the user to select the passage.",
+      "replace_selection works on text the user has selected in the open draft, and there is none. Use replace or append, or ask the user to select the passage.",
+      "Proposal 2 on draft 1 (selection replaced) is waiting for the user to accept or reject it.",
+      "The user's selection no longer matches draft 1. Ask them to select the passage again, or use replace.",
+      "Draft 2 updated to version 2 (added at the end).",
+      [
+        {
+          "id": "1",
+          "draft": "1",
+          "base": 1,
+          "operation": "append",
+          "position": "end",
+          "selection": null,
+          "content": "## Decisions",
+          "description": "",
+          "by": "agent",
+          "at": "2026-01-01T00:00:02.000Z"
+        },
+        {
+          "id": "2",
+          "draft": "1",
+          "base": 1,
+          "operation": "replace_selection",
+          "position": null,
+          "selection": {
+            "start": 8,
+            "end": 15
+          },
+          "content": "Minutes",
+          "description": "Say minutes",
+          "by": "agent",
+          "at": "2026-01-01T00:00:03.000Z"
+        }
+      ],
+      {
+        "draft": "1",
+        "version": 1,
+        "title": "Board memo",
+        "content": "# Memo\n\nSummary of the meeting.",
+        "description": "",
+        "by": "user",
+        "at": "2026-01-01T00:00:00.000Z",
+        "kind": "document",
+        "language": null
+      },
+      {
+        "draft": "1",
+        "version": 2,
+        "title": "Board memo",
+        "content": "# Memo\n\nMinutes of the meeting.",
+        "description": "Say minutes",
+        "by": "user",
+        "at": "2026-01-01T00:00:05.000Z",
+        "kind": "document",
+        "language": null
+      },
+      {
+        "draft": "1",
+        "version": 3,
+        "title": "Board memo",
+        "content": "# Memo\n\nMinutes of the meeting.\n\n## Decisions",
+        "description": "",
+        "by": "user",
+        "at": "2026-01-01T00:00:06.000Z",
+        "kind": "document",
+        "language": null
+      },
+      [],
+      "Draft 1: Board memo (version 3 of 3)\n\n# Memo\n\nMinutes of the meeting.\n\n## Decisions",
+      [
+        {
+          "version": 1,
+          "description": "",
+          "by": "user",
+          "at": "2026-01-01T00:00:00.000Z"
+        },
+        {
+          "version": 2,
+          "description": "Say minutes",
+          "by": "user",
+          "at": "2026-01-01T00:00:05.000Z"
+        },
+        {
+          "version": 3,
+          "description": "",
+          "by": "user",
+          "at": "2026-01-01T00:00:06.000Z"
+        }
+      ]
+    ]
+  }
+}

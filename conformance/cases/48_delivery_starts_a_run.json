@@ -1,0 +1,288 @@
+{
+  "name": "48_delivery_starts_a_run",
+  "description": "A run started with a delivery entry: the result joins the history as a call/result pair in the named tool's name, the turn's caches reset, an external delivery marks outside content, and the model answers from it (phase delivery).",
+  "host": {
+    "tools": [
+      {
+        "name": "ask_peer",
+        "params": {
+          "peer": "string",
+          "request": "string"
+        },
+        "result": "Sent to {peer}."
+      }
+    ],
+    "guard": {
+      "gated": [],
+      "prompt": "",
+      "wrap": "[outside] {text}"
+    }
+  },
+  "model": [
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "ask_peer",
+          "id": "c1",
+          "args": {
+            "peer": "bob",
+            "request": "Which lease?"
+          }
+        }
+      ]
+    },
+    {
+      "content": "I asked Bob."
+    },
+    {
+      "content": "Bob says the 2024 lease."
+    }
+  ],
+  "steps": [
+    {
+      "user": "Ask Bob which lease."
+    },
+    {
+      "deliver": {
+        "name": "ask_peer",
+        "args": {
+          "request": "p1"
+        },
+        "content": "[Reply from bob] The 2024 lease.",
+        "external": true
+      }
+    }
+  ],
+  "expect": {
+    "model_calls": [
+      {
+        "tools": [
+          "ask_peer"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Ask Bob which lease."
+          }
+        ]
+      },
+      {
+        "tools": [
+          "ask_peer"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Ask Bob which lease."
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "c1",
+                "name": "ask_peer",
+                "args": {
+                  "peer": "bob",
+                  "request": "Which lease?"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Sent to bob.",
+            "name": "ask_peer",
+            "tool_call_id": "c1"
+          }
+        ]
+      },
+      {
+        "tools": [
+          "ask_peer"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Ask Bob which lease."
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "c1",
+                "name": "ask_peer",
+                "args": {
+                  "peer": "bob",
+                  "request": "Which lease?"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Sent to bob.",
+            "name": "ask_peer",
+            "tool_call_id": "c1"
+          },
+          {
+            "role": "assistant",
+            "content": "I asked Bob."
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "meta": {
+              "delivery_id": "d2"
+            },
+            "tool_calls": [
+              {
+                "id": "d2_delivery",
+                "name": "ask_peer",
+                "args": {
+                  "request": "p1"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "[outside] [Reply from bob] The 2024 lease.",
+            "name": "ask_peer",
+            "meta": {
+              "delivery_id": "d2"
+            },
+            "tool_call_id": "d2_delivery"
+          }
+        ]
+      }
+    ],
+    "messages": [
+      {
+        "role": "user",
+        "content": "Ask Bob which lease."
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "c1",
+            "name": "ask_peer",
+            "args": {
+              "peer": "bob",
+              "request": "Which lease?"
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "content": "Sent to bob.",
+        "name": "ask_peer",
+        "tool_call_id": "c1"
+      },
+      {
+        "role": "assistant",
+        "content": "I asked Bob."
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "meta": {
+          "delivery_id": "d2"
+        },
+        "tool_calls": [
+          {
+            "id": "d2_delivery",
+            "name": "ask_peer",
+            "args": {
+              "request": "p1"
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "content": "[outside] [Reply from bob] The 2024 lease.",
+        "name": "ask_peer",
+        "meta": {
+          "delivery_id": "d2"
+        },
+        "tool_call_id": "d2_delivery"
+      },
+      {
+        "role": "assistant",
+        "content": "Bob says the 2024 lease."
+      }
+    ],
+    "steps": [
+      {
+        "events": [
+          {
+            "type": "model_start",
+            "phase": "question"
+          },
+          {
+            "type": "tool_status",
+            "text": "⏳ ask_peer"
+          },
+          {
+            "type": "step_start",
+            "stepType": "tool",
+            "stepKey": "ask_peer",
+            "index": 0,
+            "label": "ask_peer"
+          },
+          {
+            "type": "step_end",
+            "stepType": "tool",
+            "status": "completed"
+          },
+          {
+            "type": "model_start",
+            "phase": "results"
+          }
+        ],
+        "pause": null,
+        "run": "done"
+      },
+      {
+        "events": [
+          {
+            "type": "delivered",
+            "deliveries": [
+              {
+                "id": "d2",
+                "name": "ask_peer"
+              }
+            ]
+          },
+          {
+            "type": "model_start",
+            "phase": "delivery"
+          }
+        ],
+        "pause": null,
+        "run": "done"
+      }
+    ]
+  }
+}

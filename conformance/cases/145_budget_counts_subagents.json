@@ -1,0 +1,250 @@
+{
+  "name": "145_budget_counts_subagents",
+  "description": "configurable.max_run_usd sets a run's budget. A sub-agent's calls count against its caller's budget, as the usage events it sends the caller; the sub-agent's own call isn't a wrap-up while the budget holds.",
+  "host": {
+    "tools": [
+      {
+        "name": "search",
+        "params": {
+          "query": "string"
+        },
+        "result": "Found {query}."
+      }
+    ],
+    "offered": [],
+    "subagents": [
+      {
+        "name": "research",
+        "description": "Research helper.",
+        "instructions": "Research.",
+        "tools": [
+          "search"
+        ],
+        "model": "helper"
+      }
+    ],
+    "prices": {
+      "scripted": {
+        "input": 5,
+        "output": 20
+      },
+      "helper": {
+        "input": 5,
+        "output": 20
+      }
+    }
+  },
+  "model": [
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "research",
+          "id": "c1",
+          "args": {
+            "request": "Find the deed."
+          }
+        }
+      ],
+      "usage": {
+        "input_tokens": 1000,
+        "output_tokens": 100
+      }
+    },
+    {
+      "content": "The deed is on page 2.",
+      "usage": {
+        "input_tokens": 1000,
+        "output_tokens": 100
+      }
+    }
+  ],
+  "models": {
+    "helper": [
+      {
+        "content": "Found the deed on page 2.",
+        "usage": {
+          "input_tokens": 1000,
+          "output_tokens": 100
+        }
+      }
+    ]
+  },
+  "steps": [
+    {
+      "user": "Where is the deed?",
+      "configurable": {
+        "max_run_usd": 0.01
+      }
+    }
+  ],
+  "expect": {
+    "model_calls": [
+      {
+        "tools": [
+          "research"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Where is the deed?"
+          }
+        ]
+      },
+      {
+        "tools": [
+          "research"
+        ],
+        "tool_choice": "none",
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Where is the deed?"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "c1",
+                "name": "research",
+                "args": {
+                  "request": "Find the deed."
+                }
+              }
+            ],
+            "usage": {
+              "input_tokens": 1000,
+              "output_tokens": 100,
+              "total_tokens": 1100
+            }
+          },
+          {
+            "role": "tool",
+            "content": "Found the deed on page 2.",
+            "name": "research",
+            "tool_call_id": "c1"
+          },
+          {
+            "role": "system",
+            "content": "[System] This turn has reached its work limit and tools are now off. Write your final answer to the user now, in their language, from what you have already found. Answer as fully as that allows, then say plainly which parts you did not get to check, so the user can ask for them in a follow-up."
+          }
+        ]
+      }
+    ],
+    "other_model_calls": {
+      "helper": [
+        {
+          "tools": [
+            "search"
+          ],
+          "tool_choice": null,
+          "messages": [
+            {
+              "role": "system",
+              "content": "Research."
+            },
+            {
+              "role": "user",
+              "content": "Find the deed."
+            }
+          ]
+        }
+      ]
+    },
+    "messages": [
+      {
+        "role": "user",
+        "content": "Where is the deed?"
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "c1",
+            "name": "research",
+            "args": {
+              "request": "Find the deed."
+            }
+          }
+        ],
+        "usage": {
+          "input_tokens": 1000,
+          "output_tokens": 100,
+          "total_tokens": 1100
+        }
+      },
+      {
+        "role": "tool",
+        "content": "Found the deed on page 2.",
+        "name": "research",
+        "tool_call_id": "c1"
+      },
+      {
+        "role": "assistant",
+        "content": "The deed is on page 2.",
+        "usage": {
+          "input_tokens": 1000,
+          "output_tokens": 100,
+          "total_tokens": 1100
+        }
+      }
+    ],
+    "steps": [
+      {
+        "events": [
+          {
+            "type": "model_start",
+            "phase": "question"
+          },
+          {
+            "type": "tool_status",
+            "text": "⏳ research"
+          },
+          {
+            "type": "step_start",
+            "stepType": "tool",
+            "stepKey": "research",
+            "index": 0,
+            "label": "research"
+          },
+          {
+            "model": "helper",
+            "input_tokens": 1000,
+            "output_tokens": 100,
+            "cached_tokens": 0,
+            "reasoning_tokens": 0,
+            "type": "usage",
+            "task": "research"
+          },
+          {
+            "type": "step_end",
+            "stepType": "tool",
+            "status": "completed"
+          },
+          {
+            "type": "budget_reached",
+            "spent_usd": 0.014,
+            "max_usd": 0.01
+          },
+          {
+            "type": "model_start",
+            "phase": "wrap_up"
+          }
+        ],
+        "pause": null,
+        "run": "done"
+      }
+    ]
+  }
+}

@@ -1,0 +1,363 @@
+{
+  "name": "154_web_address_refused",
+  "description": "read_web_page reads public https pages only: a host that resolves to a private address and a plain-http URL are refused before anything is sent, and an address without http(s) is not read. A page that isn't text, and a status other than 200, are results too.",
+  "host": {
+    "web": {
+      "dns": {
+        "intranet.example": [
+          "10.0.0.5"
+        ]
+      },
+      "pages": {
+        "https://flour.example/logo.png": {
+          "status": 200,
+          "headers": {
+            "content-type": "image/png"
+          },
+          "body": "PNG"
+        },
+        "https://flour.example/gone": {
+          "status": 410
+        }
+      }
+    }
+  },
+  "model": [
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "read_web_page",
+          "id": "r1",
+          "args": {
+            "url": "https://intranet.example/prices"
+          }
+        },
+        {
+          "name": "read_web_page",
+          "id": "r2",
+          "args": {
+            "url": "http://flour.example/prices"
+          }
+        },
+        {
+          "name": "read_web_page",
+          "id": "r3",
+          "args": {
+            "url": "flour.example/prices"
+          }
+        },
+        {
+          "name": "read_web_page",
+          "id": "r4",
+          "args": {
+            "url": "https://flour.example/logo.png"
+          }
+        },
+        {
+          "name": "read_web_page",
+          "id": "r5",
+          "args": {
+            "url": "https://flour.example/gone"
+          }
+        }
+      ]
+    },
+    {
+      "content": "I couldn't read those."
+    }
+  ],
+  "steps": [
+    {
+      "user": "Read the price pages."
+    }
+  ],
+  "expect": {
+    "model_calls": [
+      {
+        "tools": [
+          "read_web_page"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Read the price pages."
+          }
+        ]
+      },
+      {
+        "tools": [
+          "read_web_page"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Read the price pages."
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "r1",
+                "name": "read_web_page",
+                "args": {
+                  "url": "https://intranet.example/prices"
+                }
+              },
+              {
+                "id": "r2",
+                "name": "read_web_page",
+                "args": {
+                  "url": "http://flour.example/prices"
+                }
+              },
+              {
+                "id": "r3",
+                "name": "read_web_page",
+                "args": {
+                  "url": "flour.example/prices"
+                }
+              },
+              {
+                "id": "r4",
+                "name": "read_web_page",
+                "args": {
+                  "url": "https://flour.example/logo.png"
+                }
+              },
+              {
+                "id": "r5",
+                "name": "read_web_page",
+                "args": {
+                  "url": "https://flour.example/gone"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "That address can't be read: the host resolves to a non-public address.",
+            "name": "read_web_page",
+            "tool_call_id": "r1"
+          },
+          {
+            "role": "tool",
+            "content": "That address can't be read: the URL must be https.",
+            "name": "read_web_page",
+            "tool_call_id": "r2"
+          },
+          {
+            "role": "tool",
+            "content": "Give a full web address, starting with https://.",
+            "name": "read_web_page",
+            "tool_call_id": "r3"
+          },
+          {
+            "role": "tool",
+            "content": "The page is image/png, which can't be read as text.",
+            "name": "read_web_page",
+            "tool_call_id": "r4"
+          },
+          {
+            "role": "tool",
+            "content": "The site answered 410.",
+            "name": "read_web_page",
+            "tool_call_id": "r5"
+          }
+        ]
+      }
+    ],
+    "messages": [
+      {
+        "role": "user",
+        "content": "Read the price pages."
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "r1",
+            "name": "read_web_page",
+            "args": {
+              "url": "https://intranet.example/prices"
+            }
+          },
+          {
+            "id": "r2",
+            "name": "read_web_page",
+            "args": {
+              "url": "http://flour.example/prices"
+            }
+          },
+          {
+            "id": "r3",
+            "name": "read_web_page",
+            "args": {
+              "url": "flour.example/prices"
+            }
+          },
+          {
+            "id": "r4",
+            "name": "read_web_page",
+            "args": {
+              "url": "https://flour.example/logo.png"
+            }
+          },
+          {
+            "id": "r5",
+            "name": "read_web_page",
+            "args": {
+              "url": "https://flour.example/gone"
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "content": "That address can't be read: the host resolves to a non-public address.",
+        "name": "read_web_page",
+        "tool_call_id": "r1"
+      },
+      {
+        "role": "tool",
+        "content": "That address can't be read: the URL must be https.",
+        "name": "read_web_page",
+        "tool_call_id": "r2"
+      },
+      {
+        "role": "tool",
+        "content": "Give a full web address, starting with https://.",
+        "name": "read_web_page",
+        "tool_call_id": "r3"
+      },
+      {
+        "role": "tool",
+        "content": "The page is image/png, which can't be read as text.",
+        "name": "read_web_page",
+        "tool_call_id": "r4"
+      },
+      {
+        "role": "tool",
+        "content": "The site answered 410.",
+        "name": "read_web_page",
+        "tool_call_id": "r5"
+      },
+      {
+        "role": "assistant",
+        "content": "I couldn't read those."
+      }
+    ],
+    "steps": [
+      {
+        "events": [
+          {
+            "type": "model_start",
+            "phase": "question"
+          },
+          {
+            "type": "tool_status",
+            "text": "⏳ Reading intranet.example"
+          },
+          {
+            "type": "step_start",
+            "stepType": "tool",
+            "stepKey": "read_web_page",
+            "index": 0,
+            "label": "Reading intranet.example"
+          },
+          {
+            "type": "step_end",
+            "stepType": "tool",
+            "status": "completed"
+          },
+          {
+            "type": "tool_status",
+            "text": "⏳ Reading flour.example"
+          },
+          {
+            "type": "step_start",
+            "stepType": "tool",
+            "stepKey": "read_web_page",
+            "index": 1,
+            "label": "Reading flour.example"
+          },
+          {
+            "type": "step_end",
+            "stepType": "tool",
+            "status": "completed"
+          },
+          {
+            "type": "tool_status",
+            "text": "⏳ Reading a page"
+          },
+          {
+            "type": "step_start",
+            "stepType": "tool",
+            "stepKey": "read_web_page",
+            "index": 2,
+            "label": "Reading a page"
+          },
+          {
+            "type": "step_end",
+            "stepType": "tool",
+            "status": "completed"
+          },
+          {
+            "type": "tool_status",
+            "text": "⏳ Reading flour.example"
+          },
+          {
+            "type": "step_start",
+            "stepType": "tool",
+            "stepKey": "read_web_page",
+            "index": 3,
+            "label": "Reading flour.example"
+          },
+          {
+            "type": "step_end",
+            "stepType": "tool",
+            "status": "completed"
+          },
+          {
+            "type": "tool_status",
+            "text": "⏳ Reading flour.example"
+          },
+          {
+            "type": "step_start",
+            "stepType": "tool",
+            "stepKey": "read_web_page",
+            "index": 4,
+            "label": "Reading flour.example"
+          },
+          {
+            "type": "step_end",
+            "stepType": "tool",
+            "status": "completed"
+          },
+          {
+            "type": "model_start",
+            "phase": "results"
+          }
+        ],
+        "pause": null,
+        "run": "done"
+      }
+    ],
+    "web_requests": [
+      "https://flour.example/logo.png",
+      "https://flour.example/gone"
+    ]
+  }
+}

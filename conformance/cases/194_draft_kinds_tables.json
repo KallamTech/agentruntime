@@ -1,0 +1,590 @@
+{
+  "name": "194_draft_kinds_tables",
+  "description": "A draft of kind table holds columns and rows of cells (text, numbers, true, false or null): names are collapsed, short rows padded with null, whole numbers kept as integers. Its edits are replace, append_rows and set_cells (by row number and column name), each a new version, never a proposal; a bad table, cell, row or column is refused with a message the model can act on. A table exports as CSV: UTF-8 with a byte order mark, CRLF line ends, fields quoted when they hold a comma, a quote or a line break, and text that a spreadsheet app would read as a formula prefixed with '.",
+  "helper": "drafting",
+  "args": {
+    "ops": [
+      {
+        "op": "create",
+        "title": "Budget",
+        "content": {
+          "columns": [
+            "  Item ",
+            "Amount",
+            "Paid"
+          ],
+          "rows": [
+            [
+              "Rent",
+              1200.0,
+              true
+            ],
+            [
+              "Food, drinks",
+              3.25
+            ],
+            [
+              "Say \"hi\"\nthen",
+              -5,
+              false
+            ],
+            [
+              null,
+              null,
+              null
+            ]
+          ]
+        },
+        "by": "agent",
+        "kind": "table"
+      },
+      {
+        "op": "create",
+        "title": "Empty",
+        "content": {
+          "columns": [],
+          "rows": []
+        },
+        "by": "agent",
+        "kind": "table"
+      },
+      {
+        "op": "create",
+        "title": "Twice",
+        "content": {
+          "columns": [
+            "A",
+            " A"
+          ]
+        },
+        "by": "agent",
+        "kind": "table"
+      },
+      {
+        "op": "create",
+        "title": "Nameless",
+        "content": {
+          "columns": [
+            "A",
+            "  "
+          ]
+        },
+        "by": "agent",
+        "kind": "table"
+      },
+      {
+        "op": "create",
+        "title": "Wide",
+        "content": {
+          "columns": [
+            "A"
+          ],
+          "rows": [
+            [
+              1,
+              2
+            ]
+          ]
+        },
+        "by": "agent",
+        "kind": "table"
+      },
+      {
+        "op": "create",
+        "title": "Nested",
+        "content": {
+          "columns": [
+            "A"
+          ],
+          "rows": [
+            [
+              [
+                1
+              ]
+            ]
+          ]
+        },
+        "by": "agent",
+        "kind": "table"
+      },
+      {
+        "op": "create",
+        "title": "Flat",
+        "content": {
+          "columns": [
+            "A"
+          ],
+          "rows": [
+            1
+          ]
+        },
+        "by": "agent",
+        "kind": "table"
+      },
+      {
+        "op": "create",
+        "title": "Odd",
+        "content": "text",
+        "by": "agent",
+        "kind": "poem"
+      },
+      {
+        "op": "apply",
+        "id": "1",
+        "edit": {
+          "operation": "append_rows",
+          "rows": [
+            [
+              "Gas",
+              80.5
+            ]
+          ],
+          "description": "gas"
+        },
+        "by": "agent"
+      },
+      {
+        "op": "apply",
+        "id": "1",
+        "edit": {
+          "operation": "set_cells",
+          "cells": [
+            {
+              "row": 2,
+              "column": "Amount",
+              "value": 3.5
+            },
+            {
+              "row": 4,
+              "column": " Item",
+              "value": "=SUM(A1)"
+            }
+          ]
+        },
+        "by": "agent"
+      },
+      {
+        "op": "apply",
+        "id": "1",
+        "edit": {
+          "operation": "set_cells",
+          "cells": [
+            {
+              "row": 9,
+              "column": "Amount",
+              "value": 1
+            }
+          ]
+        },
+        "by": "agent"
+      },
+      {
+        "op": "apply",
+        "id": "1",
+        "edit": {
+          "operation": "set_cells",
+          "cells": [
+            {
+              "row": 1,
+              "column": "Cost",
+              "value": 1
+            }
+          ]
+        },
+        "by": "agent"
+      },
+      {
+        "op": "apply",
+        "id": "1",
+        "edit": {
+          "operation": "set_cells",
+          "cells": [
+            {
+              "cell": "B2",
+              "value": 1
+            }
+          ]
+        },
+        "by": "agent"
+      },
+      {
+        "op": "apply",
+        "id": "1",
+        "edit": {
+          "operation": "set_cells",
+          "cells": []
+        },
+        "by": "agent"
+      },
+      {
+        "op": "apply",
+        "id": "1",
+        "edit": {
+          "operation": "append_rows"
+        },
+        "by": "agent"
+      },
+      {
+        "op": "apply",
+        "id": "1",
+        "edit": {
+          "operation": "append",
+          "content": "x"
+        },
+        "by": "agent"
+      },
+      {
+        "op": "propose",
+        "id": "1",
+        "edit": {
+          "operation": "append_rows",
+          "rows": [
+            [
+              "x"
+            ]
+          ]
+        },
+        "by": "agent"
+      },
+      {
+        "op": "get",
+        "id": "1"
+      },
+      {
+        "op": "versions",
+        "id": "1"
+      },
+      {
+        "op": "export",
+        "id": "1"
+      },
+      {
+        "op": "export",
+        "id": "1",
+        "version": 1
+      },
+      {
+        "op": "apply",
+        "id": "1",
+        "edit": {
+          "operation": "replace",
+          "columns": [
+            "Name"
+          ],
+          "rows": [
+            [
+              "Ada"
+            ]
+          ]
+        },
+        "by": "user"
+      },
+      {
+        "op": "get",
+        "id": "1"
+      },
+      {
+        "op": "list"
+      }
+    ]
+  },
+  "expect": {
+    "other_model_calls": {},
+    "output": [
+      {
+        "draft": "1",
+        "version": 1,
+        "title": "Budget",
+        "content": {
+          "columns": [
+            "Item",
+            "Amount",
+            "Paid"
+          ],
+          "rows": [
+            [
+              "Rent",
+              1200,
+              true
+            ],
+            [
+              "Food, drinks",
+              3.25,
+              null
+            ],
+            [
+              "Say \"hi\"\nthen",
+              -5,
+              false
+            ],
+            [
+              null,
+              null,
+              null
+            ]
+          ]
+        },
+        "description": "",
+        "by": "agent",
+        "at": "2026-01-01T00:00:00.000Z",
+        "kind": "table",
+        "language": null
+      },
+      {
+        "error": "A table needs columns."
+      },
+      {
+        "error": "Column A is named twice."
+      },
+      {
+        "error": "Column 2 needs a name."
+      },
+      {
+        "error": "Row 1 has 2 cells; the table has 1 column."
+      },
+      {
+        "error": "A cell holds text, a number, true, false or null."
+      },
+      {
+        "error": "Row 1 of the table is not a list of cells."
+      },
+      {
+        "error": "Unknown kind poem: use document, code, table or spreadsheet."
+      },
+      {
+        "draft": "1",
+        "version": 2,
+        "title": "Budget",
+        "content": {
+          "columns": [
+            "Item",
+            "Amount",
+            "Paid"
+          ],
+          "rows": [
+            [
+              "Rent",
+              1200,
+              true
+            ],
+            [
+              "Food, drinks",
+              3.25,
+              null
+            ],
+            [
+              "Say \"hi\"\nthen",
+              -5,
+              false
+            ],
+            [
+              null,
+              null,
+              null
+            ],
+            [
+              "Gas",
+              80.5,
+              null
+            ]
+          ]
+        },
+        "description": "gas",
+        "by": "agent",
+        "at": "2026-01-01T00:00:01.000Z",
+        "kind": "table",
+        "language": null
+      },
+      {
+        "draft": "1",
+        "version": 3,
+        "title": "Budget",
+        "content": {
+          "columns": [
+            "Item",
+            "Amount",
+            "Paid"
+          ],
+          "rows": [
+            [
+              "Rent",
+              1200,
+              true
+            ],
+            [
+              "Food, drinks",
+              3.5,
+              null
+            ],
+            [
+              "Say \"hi\"\nthen",
+              -5,
+              false
+            ],
+            [
+              "=SUM(A1)",
+              null,
+              null
+            ],
+            [
+              "Gas",
+              80.5,
+              null
+            ]
+          ]
+        },
+        "description": "",
+        "by": "agent",
+        "at": "2026-01-01T00:00:02.000Z",
+        "kind": "table",
+        "language": null
+      },
+      {
+        "error": "Row 9 is not in the table, which has 5 rows."
+      },
+      {
+        "error": "No column Cost; the columns are Item, Amount, Paid."
+      },
+      {
+        "error": "A table cell is given by its row (a number from 1) and column."
+      },
+      {
+        "error": "set_cells needs cells."
+      },
+      {
+        "error": "append_rows needs rows."
+      },
+      {
+        "error": "Unknown operation append: use replace, append_rows or set_cells."
+      },
+      {
+        "error": "Edits to a table apply at once; they aren't proposed."
+      },
+      {
+        "draft": "1",
+        "version": 3,
+        "title": "Budget",
+        "content": {
+          "columns": [
+            "Item",
+            "Amount",
+            "Paid"
+          ],
+          "rows": [
+            [
+              "Rent",
+              1200,
+              true
+            ],
+            [
+              "Food, drinks",
+              3.5,
+              null
+            ],
+            [
+              "Say \"hi\"\nthen",
+              -5,
+              false
+            ],
+            [
+              "=SUM(A1)",
+              null,
+              null
+            ],
+            [
+              "Gas",
+              80.5,
+              null
+            ]
+          ]
+        },
+        "description": "",
+        "by": "agent",
+        "at": "2026-01-01T00:00:02.000Z",
+        "kind": "table",
+        "language": null
+      },
+      [
+        {
+          "version": 1,
+          "description": "",
+          "by": "agent",
+          "at": "2026-01-01T00:00:00.000Z"
+        },
+        {
+          "version": 2,
+          "description": "gas",
+          "by": "agent",
+          "at": "2026-01-01T00:00:01.000Z"
+        },
+        {
+          "version": 3,
+          "description": "",
+          "by": "agent",
+          "at": "2026-01-01T00:00:02.000Z"
+        }
+      ],
+      {
+        "media_type": "text/csv; charset=utf-8",
+        "extension": "csv",
+        "text": "﻿Item,Amount,Paid\r\nRent,1200,TRUE\r\n\"Food, drinks\",3.5,\r\n\"Say \"\"hi\"\"\nthen\",-5,FALSE\r\n'=SUM(A1),,\r\nGas,80.5,\r\n"
+      },
+      {
+        "media_type": "text/csv; charset=utf-8",
+        "extension": "csv",
+        "text": "﻿Item,Amount,Paid\r\nRent,1200,TRUE\r\n\"Food, drinks\",3.25,\r\n\"Say \"\"hi\"\"\nthen\",-5,FALSE\r\n,,\r\n"
+      },
+      {
+        "draft": "1",
+        "version": 4,
+        "title": "Budget",
+        "content": {
+          "columns": [
+            "Name"
+          ],
+          "rows": [
+            [
+              "Ada"
+            ]
+          ]
+        },
+        "description": "",
+        "by": "user",
+        "at": "2026-01-01T00:00:03.000Z",
+        "kind": "table",
+        "language": null
+      },
+      {
+        "draft": "1",
+        "version": 4,
+        "title": "Budget",
+        "content": {
+          "columns": [
+            "Name"
+          ],
+          "rows": [
+            [
+              "Ada"
+            ]
+          ]
+        },
+        "description": "",
+        "by": "user",
+        "at": "2026-01-01T00:00:03.000Z",
+        "kind": "table",
+        "language": null
+      },
+      [
+        {
+          "id": "1",
+          "title": "Budget",
+          "version": 4,
+          "updated": "2026-01-01T00:00:03.000Z",
+          "by": "user",
+          "kind": "table",
+          "language": null
+        }
+      ]
+    ]
+  }
+}

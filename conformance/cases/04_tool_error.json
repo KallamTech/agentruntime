@@ -1,0 +1,153 @@
+{
+  "name": "04_tool_error",
+  "description": "A tool that raises answers with an error text; the loop goes on.",
+  "host": {
+    "tools": [
+      {
+        "name": "fetch",
+        "params": {
+          "url": "string"
+        },
+        "error": "offline"
+      }
+    ]
+  },
+  "model": [
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "fetch",
+          "id": "c1",
+          "args": {
+            "url": "x"
+          }
+        }
+      ]
+    },
+    {
+      "content": "It failed."
+    }
+  ],
+  "steps": [
+    {
+      "user": "Q"
+    }
+  ],
+  "expect": {
+    "model_calls": [
+      {
+        "tools": [
+          "fetch"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Q"
+          }
+        ]
+      },
+      {
+        "tools": [
+          "fetch"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Q"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "c1",
+                "name": "fetch",
+                "args": {
+                  "url": "x"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Error executing fetch: offline",
+            "name": "fetch",
+            "tool_call_id": "c1"
+          }
+        ]
+      }
+    ],
+    "messages": [
+      {
+        "role": "user",
+        "content": "Q"
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "c1",
+            "name": "fetch",
+            "args": {
+              "url": "x"
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "content": "Error executing fetch: offline",
+        "name": "fetch",
+        "tool_call_id": "c1"
+      },
+      {
+        "role": "assistant",
+        "content": "It failed."
+      }
+    ],
+    "steps": [
+      {
+        "events": [
+          {
+            "type": "model_start",
+            "phase": "question"
+          },
+          {
+            "type": "tool_status",
+            "text": "⏳ fetch"
+          },
+          {
+            "type": "step_start",
+            "stepType": "tool",
+            "stepKey": "fetch",
+            "index": 0,
+            "label": "fetch"
+          },
+          {
+            "type": "step_end",
+            "stepType": "tool",
+            "status": "failed"
+          },
+          {
+            "type": "model_start",
+            "phase": "results"
+          }
+        ],
+        "pause": null,
+        "run": "done"
+      }
+    ]
+  }
+}

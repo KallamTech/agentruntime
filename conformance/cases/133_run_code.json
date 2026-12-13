@@ -1,0 +1,340 @@
+{
+  "name": "133_run_code",
+  "description": "run_code hands the program to the sandbox and returns what it printed. The call has a step and the module's label; the sandbox gets the language and the code as the model wrote them.",
+  "host": {
+    "tools": [
+      {
+        "name": "search",
+        "params": {
+          "topic": "string"
+        },
+        "result": "Rent is 1200.50 a month from 2026-01-31."
+      }
+    ],
+    "code": {
+      "results": [
+        {
+          "status": "exited",
+          "exit_code": 0,
+          "stdout": "14406.0\n"
+        },
+        {
+          "status": "exited",
+          "exit_code": 0,
+          "stdout": "2027-01-31\n"
+        }
+      ]
+    }
+  },
+  "model": [
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "search",
+          "id": "s1",
+          "args": {
+            "topic": "rent"
+          }
+        }
+      ]
+    },
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "run_code",
+          "id": "c1",
+          "args": {
+            "language": "python",
+            "code": "print(1200.50 * 12)"
+          }
+        },
+        {
+          "name": "run_code",
+          "id": "c2",
+          "args": {
+            "language": "typescript",
+            "code": "const due: Date = new Date(Date.UTC(2027, 0, 31));\nconsole.log(due.toISOString().slice(0, 10));"
+          }
+        }
+      ]
+    },
+    {
+      "content": "A year of rent is 14,406.00, due by 2027-01-31."
+    }
+  ],
+  "steps": [
+    {
+      "user": "What is a year of rent, and when does the year end?"
+    }
+  ],
+  "expect": {
+    "model_calls": [
+      {
+        "tools": [
+          "search",
+          "run_code"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "What is a year of rent, and when does the year end?"
+          }
+        ]
+      },
+      {
+        "tools": [
+          "search",
+          "run_code"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "What is a year of rent, and when does the year end?"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "s1",
+                "name": "search",
+                "args": {
+                  "topic": "rent"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Rent is 1200.50 a month from 2026-01-31.",
+            "name": "search",
+            "tool_call_id": "s1"
+          }
+        ]
+      },
+      {
+        "tools": [
+          "search",
+          "run_code"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "What is a year of rent, and when does the year end?"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "s1",
+                "name": "search",
+                "args": {
+                  "topic": "rent"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Rent is 1200.50 a month from 2026-01-31.",
+            "name": "search",
+            "tool_call_id": "s1"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "c1",
+                "name": "run_code",
+                "args": {
+                  "language": "python",
+                  "code": "print(1200.50 * 12)"
+                }
+              },
+              {
+                "id": "c2",
+                "name": "run_code",
+                "args": {
+                  "language": "typescript",
+                  "code": "const due: Date = new Date(Date.UTC(2027, 0, 31));\nconsole.log(due.toISOString().slice(0, 10));"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "14406.0",
+            "name": "run_code",
+            "tool_call_id": "c1"
+          },
+          {
+            "role": "tool",
+            "content": "2027-01-31",
+            "name": "run_code",
+            "tool_call_id": "c2"
+          }
+        ]
+      }
+    ],
+    "messages": [
+      {
+        "role": "user",
+        "content": "What is a year of rent, and when does the year end?"
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "s1",
+            "name": "search",
+            "args": {
+              "topic": "rent"
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "content": "Rent is 1200.50 a month from 2026-01-31.",
+        "name": "search",
+        "tool_call_id": "s1"
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "c1",
+            "name": "run_code",
+            "args": {
+              "language": "python",
+              "code": "print(1200.50 * 12)"
+            }
+          },
+          {
+            "id": "c2",
+            "name": "run_code",
+            "args": {
+              "language": "typescript",
+              "code": "const due: Date = new Date(Date.UTC(2027, 0, 31));\nconsole.log(due.toISOString().slice(0, 10));"
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "content": "14406.0",
+        "name": "run_code",
+        "tool_call_id": "c1"
+      },
+      {
+        "role": "tool",
+        "content": "2027-01-31",
+        "name": "run_code",
+        "tool_call_id": "c2"
+      },
+      {
+        "role": "assistant",
+        "content": "A year of rent is 14,406.00, due by 2027-01-31."
+      }
+    ],
+    "steps": [
+      {
+        "events": [
+          {
+            "type": "model_start",
+            "phase": "question"
+          },
+          {
+            "type": "tool_status",
+            "text": "⏳ search"
+          },
+          {
+            "type": "step_start",
+            "stepType": "tool",
+            "stepKey": "search",
+            "index": 0,
+            "label": "search"
+          },
+          {
+            "type": "step_end",
+            "stepType": "tool",
+            "status": "completed"
+          },
+          {
+            "type": "model_start",
+            "phase": "results"
+          },
+          {
+            "type": "tool_status",
+            "text": "⏳ Running Python code"
+          },
+          {
+            "type": "step_start",
+            "stepType": "tool",
+            "stepKey": "run_code",
+            "index": 0,
+            "label": "Running Python code"
+          },
+          {
+            "type": "step_end",
+            "stepType": "tool",
+            "status": "completed"
+          },
+          {
+            "type": "tool_status",
+            "text": "⏳ Running TypeScript code"
+          },
+          {
+            "type": "step_start",
+            "stepType": "tool",
+            "stepKey": "run_code",
+            "index": 1,
+            "label": "Running TypeScript code"
+          },
+          {
+            "type": "step_end",
+            "stepType": "tool",
+            "status": "completed"
+          },
+          {
+            "type": "model_start",
+            "phase": "results"
+          }
+        ],
+        "pause": null,
+        "run": "done"
+      }
+    ],
+    "code_runs": [
+      {
+        "language": "python",
+        "code": "print(1200.50 * 12)"
+      },
+      {
+        "language": "typescript",
+        "code": "const due: Date = new Date(Date.UTC(2027, 0, 31));\nconsole.log(due.toISOString().slice(0, 10));"
+      }
+    ]
+  }
+}

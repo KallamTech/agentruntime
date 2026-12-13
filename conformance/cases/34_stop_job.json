@@ -1,0 +1,339 @@
+{
+  "name": "34_stop_job",
+  "description": "stop_job stops an open job without a report and takes it off the thread's list; the run then ends.",
+  "host": {
+    "tools": [
+      {
+        "name": "research",
+        "description": "Research a topic.",
+        "params": {
+          "topic": "string"
+        },
+        "result": "Report on {topic}.",
+        "hold": true
+      }
+    ],
+    "policy": {
+      "background": [
+        "research"
+      ],
+      "untracked": [
+        "stop_job"
+      ]
+    },
+    "jobs": true
+  },
+  "model": [
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "research",
+          "id": "c1",
+          "args": {
+            "topic": "liens"
+          }
+        }
+      ]
+    },
+    {
+      "content": "Started."
+    },
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "stop_job",
+          "id": "s1",
+          "args": {
+            "job": "c1"
+          }
+        }
+      ]
+    },
+    {
+      "content": "Stopped it."
+    }
+  ],
+  "steps": [
+    {
+      "user": "Research liens in the background.",
+      "when": [
+        {
+          "on": "jobs_waiting",
+          "send": "Never mind the research."
+        }
+      ]
+    }
+  ],
+  "expect": {
+    "model_calls": [
+      {
+        "tools": [
+          "research",
+          "stop_job"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Research liens in the background."
+          }
+        ]
+      },
+      {
+        "tools": [
+          "research",
+          "stop_job"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Research liens in the background."
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "c1",
+                "name": "research",
+                "args": {
+                  "topic": "liens"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Started as background job c1. Its result will arrive as a message when it ends; carry on meanwhile. Tell the user it is running. Don't call it again or wait for it.",
+            "name": "research",
+            "tool_call_id": "c1"
+          }
+        ]
+      },
+      {
+        "tools": [
+          "research",
+          "stop_job"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Research liens in the background."
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "c1",
+                "name": "research",
+                "args": {
+                  "topic": "liens"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Started as background job c1. Its result will arrive as a message when it ends; carry on meanwhile. Tell the user it is running. Don't call it again or wait for it.",
+            "name": "research",
+            "tool_call_id": "c1"
+          },
+          {
+            "role": "assistant",
+            "content": "Started."
+          },
+          {
+            "role": "user",
+            "content": "Never mind the research."
+          }
+        ]
+      },
+      {
+        "tools": [
+          "research",
+          "stop_job"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Research liens in the background."
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "c1",
+                "name": "research",
+                "args": {
+                  "topic": "liens"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Started as background job c1. Its result will arrive as a message when it ends; carry on meanwhile. Tell the user it is running. Don't call it again or wait for it.",
+            "name": "research",
+            "tool_call_id": "c1"
+          },
+          {
+            "role": "assistant",
+            "content": "Started."
+          },
+          {
+            "role": "user",
+            "content": "Never mind the research."
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "s1",
+                "name": "stop_job",
+                "args": {
+                  "job": "c1"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Stopped background job c1.",
+            "name": "stop_job",
+            "tool_call_id": "s1"
+          }
+        ]
+      }
+    ],
+    "messages": [
+      {
+        "role": "user",
+        "content": "Research liens in the background."
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "c1",
+            "name": "research",
+            "args": {
+              "topic": "liens"
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "content": "Started as background job c1. Its result will arrive as a message when it ends; carry on meanwhile. Tell the user it is running. Don't call it again or wait for it.",
+        "name": "research",
+        "tool_call_id": "c1"
+      },
+      {
+        "role": "assistant",
+        "content": "Started."
+      },
+      {
+        "role": "user",
+        "content": "Never mind the research."
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "s1",
+            "name": "stop_job",
+            "args": {
+              "job": "c1"
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "content": "Stopped background job c1.",
+        "name": "stop_job",
+        "tool_call_id": "s1"
+      },
+      {
+        "role": "assistant",
+        "content": "Stopped it."
+      }
+    ],
+    "steps": [
+      {
+        "events": [
+          {
+            "type": "model_start",
+            "phase": "question"
+          },
+          {
+            "type": "tool_status",
+            "text": "⏳ research"
+          },
+          {
+            "type": "model_start",
+            "phase": "results"
+          },
+          {
+            "type": "jobs_waiting",
+            "jobs": [
+              {
+                "id": "c1",
+                "name": "research"
+              }
+            ]
+          },
+          {
+            "type": "user_message_delivered",
+            "delivered": [
+              {
+                "interruptId": "s1",
+                "chatMessageId": null
+              }
+            ]
+          },
+          {
+            "type": "model_start",
+            "phase": "message"
+          },
+          {
+            "type": "tool_status",
+            "text": "⏳ stop_job"
+          },
+          {
+            "type": "model_start",
+            "phase": "results"
+          }
+        ],
+        "pause": null,
+        "run": "done"
+      }
+    ]
+  }
+}

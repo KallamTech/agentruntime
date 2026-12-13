@@ -1,0 +1,351 @@
+{
+  "messages": [
+    {
+      "role": "system",
+      "content": "Rules."
+    },
+    {
+      "role": "user",
+      "content": [
+        {
+          "type": "text",
+          "text": "Look at this, café ☕"
+        },
+        {
+          "type": "image_url",
+          "image_url": {
+            "url": "data:image/png;base64,AA=="
+          }
+        }
+      ],
+      "id": "u1",
+      "meta": {
+        "message_id": "m-9"
+      }
+    },
+    {
+      "role": "assistant",
+      "content": [
+        {
+          "type": "thinking",
+          "thinking": "hm",
+          "signature": "s"
+        },
+        {
+          "type": "text",
+          "text": "Here."
+        }
+      ],
+      "id": "a1",
+      "meta": {
+        "custom": {
+          "k": [
+            1,
+            2
+          ]
+        }
+      },
+      "tool_calls": [
+        {
+          "id": "c1",
+          "name": "search",
+          "args": {
+            "q": "lease",
+            "n": 3,
+            "f": 1.5,
+            "on": true,
+            "x": null
+          }
+        }
+      ],
+      "invalid_tool_calls": [
+        {
+          "id": "c2",
+          "name": "read",
+          "args": "{bad",
+          "error": "not JSON"
+        }
+      ],
+      "usage": {
+        "input_tokens": 10,
+        "output_tokens": 2,
+        "total_tokens": 12,
+        "input_token_details": {
+          "cache_read": 8
+        },
+        "output_token_details": {
+          "reasoning": 1
+        }
+      },
+      "model": "model-a",
+      "finish_reason": "tool_calls"
+    },
+    {
+      "role": "tool",
+      "content": "Found.",
+      "id": "t1",
+      "name": "search",
+      "tool_call_id": "c1"
+    },
+    {
+      "role": "tool",
+      "content": "Error",
+      "id": "t2",
+      "name": "read",
+      "tool_call_id": "c2",
+      "status": "error"
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "id": "a2",
+      "meta": {
+        "job_id": "c3"
+      },
+      "tool_calls": [
+        {
+          "id": "c3_result",
+          "name": "research",
+          "args": {
+            "job": "c3"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "content": "[Background job c3 (research) finished]\n\nReport.",
+      "id": "t3",
+      "name": "research",
+      "meta": {
+        "job_id": "c3",
+        "job_failed": false
+      },
+      "tool_call_id": "c3_result"
+    },
+    {
+      "role": "assistant",
+      "content": "Ünïcødé answer — done.",
+      "id": "a3",
+      "model": "model-b"
+    }
+  ],
+  "values": {
+    "messages": [
+      {
+        "role": "system",
+        "content": "Rules."
+      },
+      {
+        "role": "user",
+        "content": [
+          {
+            "type": "text",
+            "text": "Look at this, café ☕"
+          },
+          {
+            "type": "image_url",
+            "image_url": {
+              "url": "data:image/png;base64,AA=="
+            }
+          }
+        ],
+        "id": "u1",
+        "meta": {
+          "message_id": "m-9"
+        }
+      },
+      {
+        "role": "assistant",
+        "content": [
+          {
+            "type": "thinking",
+            "thinking": "hm",
+            "signature": "s"
+          },
+          {
+            "type": "text",
+            "text": "Here."
+          }
+        ],
+        "id": "a1",
+        "meta": {
+          "custom": {
+            "k": [
+              1,
+              2
+            ]
+          }
+        },
+        "tool_calls": [
+          {
+            "id": "c1",
+            "name": "search",
+            "args": {
+              "q": "lease",
+              "n": 3,
+              "f": 1.5,
+              "on": true,
+              "x": null
+            }
+          }
+        ],
+        "invalid_tool_calls": [
+          {
+            "id": "c2",
+            "name": "read",
+            "args": "{bad",
+            "error": "not JSON"
+          }
+        ],
+        "usage": {
+          "input_tokens": 10,
+          "output_tokens": 2,
+          "total_tokens": 12,
+          "input_token_details": {
+            "cache_read": 8
+          },
+          "output_token_details": {
+            "reasoning": 1
+          }
+        },
+        "model": "model-a",
+        "finish_reason": "tool_calls"
+      },
+      {
+        "role": "tool",
+        "content": "Found.",
+        "id": "t1",
+        "name": "search",
+        "tool_call_id": "c1"
+      },
+      {
+        "role": "tool",
+        "content": "Error",
+        "id": "t2",
+        "name": "read",
+        "tool_call_id": "c2",
+        "status": "error"
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "id": "a2",
+        "meta": {
+          "job_id": "c3"
+        },
+        "tool_calls": [
+          {
+            "id": "c3_result",
+            "name": "research",
+            "args": {
+              "job": "c3"
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "content": "[Background job c3 (research) finished]\n\nReport.",
+        "id": "t3",
+        "name": "research",
+        "meta": {
+          "job_id": "c3",
+          "job_failed": false
+        },
+        "tool_call_id": "c3_result"
+      },
+      {
+        "role": "assistant",
+        "content": "Ünïcødé answer — done.",
+        "id": "a3",
+        "model": "model-b"
+      }
+    ],
+    "sources": [],
+    "tool_calls": [
+      {
+        "name": "search"
+      }
+    ]
+  },
+  "run": {
+    "id": "r1",
+    "owner": "host/abc",
+    "state": "running",
+    "started_at": 1729700000.25,
+    "ended_at": null,
+    "step": "tools",
+    "error": null,
+    "stop": false,
+    "takeovers": 2,
+    "handed_off": true,
+    "began": true
+  },
+  "paused": {
+    "document": {
+      "format": 1,
+      "values": {
+        "messages": [
+          {
+            "role": "user",
+            "content": "Q",
+            "id": "242b7096-ea3d-4c86-b034-68817c07d5d3"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "id": "run--01a16a59-52f1-7870-8d9b-782162223504-0",
+            "tool_calls": [
+              {
+                "id": "q1",
+                "name": "ask",
+                "args": {
+                  "question": "Which lease?"
+                }
+              }
+            ]
+          }
+        ],
+        "effort": "thinking",
+        "tool_calls": [],
+        "system_prompt_stable": "You are a test agent.",
+        "memory_context_stable": "",
+        "prompt_enhancement": {},
+        "cold_fold": false,
+        "turn_idle_seconds": null,
+        "turn_evicted": 0,
+        "last_model_call_at": 1792785601.266554,
+        "last_model_id": "scripted",
+        "plan": []
+      },
+      "next": "tools",
+      "progress": {
+        "done": {}
+      },
+      "answers": {},
+      "pending": {
+        "scope": "q1",
+        "value": {
+          "type": "input_request",
+          "prompt": "Which lease?"
+        },
+        "answers": {}
+      }
+    },
+    "version": 3,
+    "run": {
+      "id": "py-run-1",
+      "owner": "python-runtime",
+      "state": "paused",
+      "started_at": 1792785601.209076,
+      "ended_at": 1792785601.2672079,
+      "step": "tools",
+      "error": null,
+      "stop": false,
+      "takeovers": 0,
+      "handed_off": false,
+      "began": true
+    }
+  }
+}

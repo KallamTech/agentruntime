@@ -1,0 +1,410 @@
+{
+  "name": "156_web_site_approval_once_and_refused",
+  "description": "A site allowed once is read but not remembered, so its next page asks again; a refusal reads nothing and tells the agent not to try the site again. A site the owner allowed before is read without asking.",
+  "host": {
+    "web": {
+      "sites": [
+        "mill.example"
+      ],
+      "pages": {
+        "https://flour.example/prices": {
+          "status": 200,
+          "headers": {
+            "content-type": "text/plain"
+          },
+          "body": "T55: EUR 0.84 per kg."
+        },
+        "https://flour.example/about": {
+          "status": 200,
+          "headers": {
+            "content-type": "text/plain"
+          },
+          "body": "A mill since 1890."
+        },
+        "https://mill.example/": {
+          "status": 200,
+          "headers": {
+            "content-type": "text/plain"
+          },
+          "body": "Rye: EUR 0.95 per kg."
+        }
+      }
+    }
+  },
+  "model": [
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "read_web_page",
+          "id": "r1",
+          "args": {
+            "url": "https://flour.example/prices"
+          }
+        }
+      ]
+    },
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "read_web_page",
+          "id": "r2",
+          "args": {
+            "url": "https://flour.example/about"
+          }
+        }
+      ]
+    },
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "read_web_page",
+          "id": "r3",
+          "args": {
+            "url": "https://mill.example/"
+          }
+        }
+      ]
+    },
+    {
+      "content": "T55 is EUR 0.84 and rye EUR 0.95 per kg."
+    }
+  ],
+  "steps": [
+    {
+      "user": "Compare flour prices."
+    },
+    {
+      "resume": "once"
+    },
+    {
+      "resume": {
+        "accepted": false
+      }
+    }
+  ],
+  "expect": {
+    "model_calls": [
+      {
+        "tools": [
+          "read_web_page"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Compare flour prices."
+          }
+        ]
+      },
+      {
+        "tools": [
+          "read_web_page"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Compare flour prices."
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "r1",
+                "name": "read_web_page",
+                "args": {
+                  "url": "https://flour.example/prices"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Address: https://flour.example/prices\n\nT55: EUR 0.84 per kg.",
+            "name": "read_web_page",
+            "tool_call_id": "r1"
+          }
+        ]
+      },
+      {
+        "tools": [
+          "read_web_page"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Compare flour prices."
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "r1",
+                "name": "read_web_page",
+                "args": {
+                  "url": "https://flour.example/prices"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Address: https://flour.example/prices\n\nT55: EUR 0.84 per kg.",
+            "name": "read_web_page",
+            "tool_call_id": "r1"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "r2",
+                "name": "read_web_page",
+                "args": {
+                  "url": "https://flour.example/about"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "The owner did not allow reading flour.example. Don't try it again in this job.",
+            "name": "read_web_page",
+            "tool_call_id": "r2"
+          }
+        ]
+      },
+      {
+        "tools": [
+          "read_web_page"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Compare flour prices."
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "r1",
+                "name": "read_web_page",
+                "args": {
+                  "url": "https://flour.example/prices"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Address: https://flour.example/prices\n\nT55: EUR 0.84 per kg.",
+            "name": "read_web_page",
+            "tool_call_id": "r1"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "r2",
+                "name": "read_web_page",
+                "args": {
+                  "url": "https://flour.example/about"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "The owner did not allow reading flour.example. Don't try it again in this job.",
+            "name": "read_web_page",
+            "tool_call_id": "r2"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "r3",
+                "name": "read_web_page",
+                "args": {
+                  "url": "https://mill.example/"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Address: https://mill.example/\n\nRye: EUR 0.95 per kg.",
+            "name": "read_web_page",
+            "tool_call_id": "r3"
+          }
+        ]
+      }
+    ],
+    "messages": [
+      {
+        "role": "user",
+        "content": "Compare flour prices."
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "r1",
+            "name": "read_web_page",
+            "args": {
+              "url": "https://flour.example/prices"
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "content": "Address: https://flour.example/prices\n\nT55: EUR 0.84 per kg.",
+        "name": "read_web_page",
+        "tool_call_id": "r1"
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "r2",
+            "name": "read_web_page",
+            "args": {
+              "url": "https://flour.example/about"
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "content": "The owner did not allow reading flour.example. Don't try it again in this job.",
+        "name": "read_web_page",
+        "tool_call_id": "r2"
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "r3",
+            "name": "read_web_page",
+            "args": {
+              "url": "https://mill.example/"
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "content": "Address: https://mill.example/\n\nRye: EUR 0.95 per kg.",
+        "name": "read_web_page",
+        "tool_call_id": "r3"
+      },
+      {
+        "role": "assistant",
+        "content": "T55 is EUR 0.84 and rye EUR 0.95 per kg."
+      }
+    ],
+    "steps": [
+      {
+        "events": [
+          {
+            "type": "model_start",
+            "phase": "question"
+          },
+          {
+            "type": "tool_status",
+            "text": "⏳ Reading flour.example"
+          }
+        ],
+        "pause": {
+          "type": "site_approval",
+          "prompt": "Let the agent read flour.example?",
+          "site": "flour.example",
+          "url": "https://flour.example/prices"
+        },
+        "run": "paused"
+      },
+      {
+        "events": [
+          {
+            "type": "tool_status",
+            "text": "⏳ Reading flour.example"
+          },
+          {
+            "type": "model_start",
+            "phase": "user_answer"
+          },
+          {
+            "type": "tool_status",
+            "text": "⏳ Reading flour.example"
+          }
+        ],
+        "pause": {
+          "type": "site_approval",
+          "prompt": "Let the agent read flour.example?",
+          "site": "flour.example",
+          "url": "https://flour.example/about"
+        },
+        "run": "paused"
+      },
+      {
+        "events": [
+          {
+            "type": "tool_status",
+            "text": "⏳ Reading flour.example"
+          },
+          {
+            "type": "model_start",
+            "phase": "user_answer"
+          },
+          {
+            "type": "tool_status",
+            "text": "⏳ Reading mill.example"
+          },
+          {
+            "type": "model_start",
+            "phase": "results"
+          }
+        ],
+        "pause": null,
+        "run": "done"
+      }
+    ],
+    "web_requests": [
+      "https://flour.example/prices",
+      "https://mill.example/"
+    ],
+    "web_sites": [
+      "mill.example"
+    ]
+  }
+}

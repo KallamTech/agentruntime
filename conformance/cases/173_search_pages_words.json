@@ -1,0 +1,226 @@
+{
+  "name": "173_search_pages_words",
+  "description": "PageIndex without an embedder (§31): bm25 over title and text, the query's words quoted so FTS syntax is plain text, blank pages not kept, diacritics kept, ties by (doc, page), a query without words finds nothing, remove and replace.",
+  "helper": "search",
+  "args": {
+    "embedder": false,
+    "ops": [
+      {
+        "op": "put",
+        "doc": "contract",
+        "title": "Lease contract",
+        "pages": [
+          "The tenant pays rent monthly.",
+          "   ",
+          "Either party may end the lease with notice."
+        ]
+      },
+      {
+        "op": "put",
+        "doc": "memo",
+        "title": "Memo",
+        "pages": [
+          "Rent is due on the first of the month.",
+          "Café opening hours."
+        ]
+      },
+      {
+        "op": "search",
+        "query": "rent"
+      },
+      {
+        "op": "search",
+        "query": "lease"
+      },
+      {
+        "op": "search",
+        "query": "rent",
+        "limit": 1
+      },
+      {
+        "op": "search",
+        "query": "NEAR(rent tenant) OR \"unclosed title:x*"
+      },
+      {
+        "op": "search",
+        "query": "!!! ???"
+      },
+      {
+        "op": "search",
+        "query": "cafe"
+      },
+      {
+        "op": "search",
+        "query": "CAFÉ"
+      },
+      {
+        "op": "search",
+        "query": "rent",
+        "limit": 0
+      },
+      {
+        "op": "put",
+        "doc": "b-copy",
+        "title": "Copy",
+        "pages": [
+          "identical words here"
+        ]
+      },
+      {
+        "op": "put",
+        "doc": "a-copy",
+        "title": "Copy",
+        "pages": [
+          "identical words here",
+          "identical words here"
+        ]
+      },
+      {
+        "op": "search",
+        "query": "identical"
+      },
+      {
+        "op": "remove",
+        "doc": "memo"
+      },
+      {
+        "op": "remove",
+        "doc": "memo"
+      },
+      {
+        "op": "search",
+        "query": "rent"
+      },
+      {
+        "op": "put",
+        "doc": "contract",
+        "title": "Lease contract",
+        "pages": [
+          "",
+          "The landlord repairs the roof."
+        ]
+      },
+      {
+        "op": "search",
+        "query": "tenant landlord"
+      },
+      {
+        "op": "stale"
+      },
+      {
+        "op": "reembed"
+      }
+    ]
+  },
+  "expect": {
+    "other_model_calls": {},
+    "output": [
+      null,
+      null,
+      [
+        {
+          "doc": "contract",
+          "title": "Lease contract",
+          "page": 1,
+          "text": "The tenant pays rent monthly."
+        },
+        {
+          "doc": "memo",
+          "title": "Memo",
+          "page": 1,
+          "text": "Rent is due on the first of the month."
+        }
+      ],
+      [
+        {
+          "doc": "contract",
+          "title": "Lease contract",
+          "page": 3,
+          "text": "Either party may end the lease with notice."
+        },
+        {
+          "doc": "contract",
+          "title": "Lease contract",
+          "page": 1,
+          "text": "The tenant pays rent monthly."
+        }
+      ],
+      [
+        {
+          "doc": "contract",
+          "title": "Lease contract",
+          "page": 1,
+          "text": "The tenant pays rent monthly."
+        }
+      ],
+      [
+        {
+          "doc": "contract",
+          "title": "Lease contract",
+          "page": 1,
+          "text": "The tenant pays rent monthly."
+        },
+        {
+          "doc": "memo",
+          "title": "Memo",
+          "page": 1,
+          "text": "Rent is due on the first of the month."
+        }
+      ],
+      [],
+      [],
+      [
+        {
+          "doc": "memo",
+          "title": "Memo",
+          "page": 2,
+          "text": "Café opening hours."
+        }
+      ],
+      [],
+      null,
+      null,
+      [
+        {
+          "doc": "a-copy",
+          "title": "Copy",
+          "page": 1,
+          "text": "identical words here"
+        },
+        {
+          "doc": "a-copy",
+          "title": "Copy",
+          "page": 2,
+          "text": "identical words here"
+        },
+        {
+          "doc": "b-copy",
+          "title": "Copy",
+          "page": 1,
+          "text": "identical words here"
+        }
+      ],
+      true,
+      false,
+      [
+        {
+          "doc": "contract",
+          "title": "Lease contract",
+          "page": 1,
+          "text": "The tenant pays rent monthly."
+        }
+      ],
+      null,
+      [
+        {
+          "doc": "contract",
+          "title": "Lease contract",
+          "page": 2,
+          "text": "The landlord repairs the roof."
+        }
+      ],
+      0,
+      0
+    ]
+  }
+}

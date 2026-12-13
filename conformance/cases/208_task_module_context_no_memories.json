@@ -1,0 +1,185 @@
+{
+  "name": "208_task_module_context_no_memories",
+  "description": "A task with module_context but no memory module (a peer not granted the memories) has no memory context, though the node keeps memories: the model sees no memory and finds nothing.",
+  "host": {
+    "tools": [
+      {
+        "name": "list_documents",
+        "params": {},
+        "result": "No documents."
+      }
+    ],
+    "memories": {
+      "entries": [
+        {
+          "type": "fact",
+          "content": "The oven repair is booked with Ovenfix for Thursday at 10:00; reference OF-2291."
+        }
+      ]
+    }
+  },
+  "task": {
+    "instructions": "Answer the colleague's request.",
+    "tools": [
+      "list_documents"
+    ],
+    "module_context": true
+  },
+  "model": [
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "list_documents",
+          "id": "l1",
+          "args": {}
+        }
+      ]
+    },
+    {
+      "content": "I couldn't find when the oven repair is booked."
+    }
+  ],
+  "steps": [
+    {
+      "ask": "When is the oven repair booked and its reference?"
+    }
+  ],
+  "expect": {
+    "model_calls": [
+      {
+        "tools": [
+          "list_documents"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "Answer the colleague's request."
+          },
+          {
+            "role": "user",
+            "content": "When is the oven repair booked and its reference?"
+          }
+        ]
+      },
+      {
+        "tools": [
+          "list_documents"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "Answer the colleague's request."
+          },
+          {
+            "role": "user",
+            "content": "When is the oven repair booked and its reference?"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "l1",
+                "name": "list_documents",
+                "args": {}
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "No documents.",
+            "name": "list_documents",
+            "tool_call_id": "l1"
+          }
+        ]
+      }
+    ],
+    "messages": [
+      {
+        "role": "user",
+        "content": "When is the oven repair booked and its reference?"
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "l1",
+            "name": "list_documents",
+            "args": {}
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "content": "No documents.",
+        "name": "list_documents",
+        "tool_call_id": "l1"
+      },
+      {
+        "role": "assistant",
+        "content": "I couldn't find when the oven repair is booked."
+      }
+    ],
+    "steps": [
+      {
+        "events": [
+          {
+            "type": "model_start",
+            "phase": "question"
+          },
+          {
+            "type": "tool_status",
+            "text": "⏳ list_documents"
+          },
+          {
+            "type": "step_start",
+            "stepType": "tool",
+            "stepKey": "list_documents",
+            "index": 0,
+            "label": "list_documents"
+          },
+          {
+            "type": "step_end",
+            "stepType": "tool",
+            "status": "completed"
+          },
+          {
+            "type": "model_start",
+            "phase": "results"
+          },
+          {
+            "model": "scripted",
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cached_tokens": 0,
+            "reasoning_tokens": 0,
+            "type": "usage",
+            "task": "task"
+          },
+          {
+            "model": "scripted",
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cached_tokens": 0,
+            "reasoning_tokens": 0,
+            "type": "usage",
+            "task": "task"
+          }
+        ],
+        "text": "I couldn't find when the oven repair is booked.",
+        "output": null
+      }
+    ],
+    "memory_store": [
+      {
+        "key": "79b0aed855541724b9790cf76ad2aaad6f809165ed093d45b64b1bd8ac145a4f",
+        "type": "fact",
+        "content": "The oven repair is booked with Ovenfix for Thursday at 10:00; reference OF-2291."
+      }
+    ]
+  }
+}

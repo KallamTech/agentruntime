@@ -1,0 +1,226 @@
+{
+  "name": "68_escalation_fast_only",
+  "description": "In fast effort the agent can call request_thinking_mode: the reason is saved, an escalation event is emitted, and the result tells the agent to answer. In thinking effort the tool is not offered.",
+  "host": {
+    "tools": [
+      {
+        "name": "search",
+        "params": {
+          "query": "string"
+        },
+        "result": "Found {query}."
+      }
+    ],
+    "escalation": {
+      "criteria": "Defer this request to thinking mode when it needs drafting, wide synthesis or many changes."
+    }
+  },
+  "model": [
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "request_thinking_mode",
+          "id": "e1",
+          "args": {
+            "reason": "  drafting a memo with footnoted citations "
+          }
+        }
+      ]
+    },
+    {
+      "content": "Please switch to thinking mode and retry."
+    },
+    {
+      "content": "Here is the memo."
+    }
+  ],
+  "steps": [
+    {
+      "user": "Draft a memo.",
+      "configurable": {
+        "effort": "fast"
+      }
+    },
+    {
+      "user": "Draft it now.",
+      "configurable": {
+        "effort": "thinking"
+      }
+    }
+  ],
+  "expect": {
+    "model_calls": [
+      {
+        "tools": [
+          "search",
+          "request_thinking_mode"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Draft a memo."
+          }
+        ]
+      },
+      {
+        "tools": [
+          "search",
+          "request_thinking_mode"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Draft a memo."
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "e1",
+                "name": "request_thinking_mode",
+                "args": {
+                  "reason": "  drafting a memo with footnoted citations "
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Escalation marker recorded: drafting a memo with footnoted citations. Now respond with a short prose message asking the user to switch to thinking mode and retry. No more tool calls.",
+            "name": "request_thinking_mode",
+            "tool_call_id": "e1"
+          }
+        ]
+      },
+      {
+        "tools": [
+          "search"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Draft a memo."
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "e1",
+                "name": "request_thinking_mode",
+                "args": {
+                  "reason": "  drafting a memo with footnoted citations "
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Escalation marker recorded: drafting a memo with footnoted citations. Now respond with a short prose message asking the user to switch to thinking mode and retry. No more tool calls.",
+            "name": "request_thinking_mode",
+            "tool_call_id": "e1"
+          },
+          {
+            "role": "assistant",
+            "content": "Please switch to thinking mode and retry."
+          },
+          {
+            "role": "user",
+            "content": "Draft it now."
+          }
+        ]
+      }
+    ],
+    "messages": [
+      {
+        "role": "user",
+        "content": "Draft a memo."
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "e1",
+            "name": "request_thinking_mode",
+            "args": {
+              "reason": "  drafting a memo with footnoted citations "
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "content": "Escalation marker recorded: drafting a memo with footnoted citations. Now respond with a short prose message asking the user to switch to thinking mode and retry. No more tool calls.",
+        "name": "request_thinking_mode",
+        "tool_call_id": "e1"
+      },
+      {
+        "role": "assistant",
+        "content": "Please switch to thinking mode and retry."
+      },
+      {
+        "role": "user",
+        "content": "Draft it now."
+      },
+      {
+        "role": "assistant",
+        "content": "Here is the memo."
+      }
+    ],
+    "steps": [
+      {
+        "events": [
+          {
+            "type": "model_start",
+            "phase": "question"
+          },
+          {
+            "type": "tool_status",
+            "text": "⏳ request_thinking_mode"
+          },
+          {
+            "type": "escalation",
+            "reason": "drafting a memo with footnoted citations"
+          },
+          {
+            "type": "model_start",
+            "phase": "results"
+          }
+        ],
+        "pause": null,
+        "run": "done"
+      },
+      {
+        "events": [
+          {
+            "type": "model_start",
+            "phase": "question"
+          }
+        ],
+        "pause": null,
+        "run": "done"
+      }
+    ],
+    "escalations": [
+      "drafting a memo with footnoted citations"
+    ]
+  }
+}

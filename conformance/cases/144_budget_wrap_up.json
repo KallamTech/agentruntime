@@ -1,0 +1,428 @@
+{
+  "name": "144_budget_wrap_up",
+  "description": "A run with a budget prices each model call as it returns. Once its spending reaches the budget, it emits budget_reached and its next call is a wrap-up. A new turn is a new run, with nothing spent.",
+  "host": {
+    "tools": [
+      {
+        "name": "search",
+        "params": {
+          "query": "string"
+        },
+        "result": "Found {query}."
+      }
+    ],
+    "limits": {
+      "max_run_usd": 0.01
+    },
+    "prices": {
+      "scripted": {
+        "input": 5,
+        "output": 20
+      }
+    }
+  },
+  "model": [
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "search",
+          "id": "c1",
+          "args": {
+            "query": "a"
+          }
+        }
+      ],
+      "usage": {
+        "input_tokens": 1000,
+        "output_tokens": 100
+      }
+    },
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "search",
+          "id": "c2",
+          "args": {
+            "query": "b"
+          }
+        }
+      ],
+      "usage": {
+        "input_tokens": 1000,
+        "output_tokens": 100
+      }
+    },
+    {
+      "content": "Final.",
+      "usage": {
+        "input_tokens": 1000,
+        "output_tokens": 100
+      }
+    },
+    {
+      "content": "Sure.",
+      "usage": {
+        "input_tokens": 1000,
+        "output_tokens": 100
+      }
+    }
+  ],
+  "steps": [
+    {
+      "user": "Q"
+    },
+    {
+      "user": "Again?"
+    }
+  ],
+  "expect": {
+    "model_calls": [
+      {
+        "tools": [
+          "search"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Q"
+          }
+        ]
+      },
+      {
+        "tools": [
+          "search"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Q"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "c1",
+                "name": "search",
+                "args": {
+                  "query": "a"
+                }
+              }
+            ],
+            "usage": {
+              "input_tokens": 1000,
+              "output_tokens": 100,
+              "total_tokens": 1100
+            }
+          },
+          {
+            "role": "tool",
+            "content": "Found a.",
+            "name": "search",
+            "tool_call_id": "c1"
+          }
+        ]
+      },
+      {
+        "tools": [
+          "search"
+        ],
+        "tool_choice": "none",
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Q"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "c1",
+                "name": "search",
+                "args": {
+                  "query": "a"
+                }
+              }
+            ],
+            "usage": {
+              "input_tokens": 1000,
+              "output_tokens": 100,
+              "total_tokens": 1100
+            }
+          },
+          {
+            "role": "tool",
+            "content": "Found a.",
+            "name": "search",
+            "tool_call_id": "c1"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "c2",
+                "name": "search",
+                "args": {
+                  "query": "b"
+                }
+              }
+            ],
+            "usage": {
+              "input_tokens": 1000,
+              "output_tokens": 100,
+              "total_tokens": 1100
+            }
+          },
+          {
+            "role": "tool",
+            "content": "Found b.",
+            "name": "search",
+            "tool_call_id": "c2"
+          },
+          {
+            "role": "system",
+            "content": "[System] This turn has reached its work limit and tools are now off. Write your final answer to the user now, in their language, from what you have already found. Answer as fully as that allows, then say plainly which parts you did not get to check, so the user can ask for them in a follow-up."
+          }
+        ]
+      },
+      {
+        "tools": [
+          "search"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Q"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "c1",
+                "name": "search",
+                "args": {
+                  "query": "a"
+                }
+              }
+            ],
+            "usage": {
+              "input_tokens": 1000,
+              "output_tokens": 100,
+              "total_tokens": 1100
+            }
+          },
+          {
+            "role": "tool",
+            "content": "Found a.",
+            "name": "search",
+            "tool_call_id": "c1"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "c2",
+                "name": "search",
+                "args": {
+                  "query": "b"
+                }
+              }
+            ],
+            "usage": {
+              "input_tokens": 1000,
+              "output_tokens": 100,
+              "total_tokens": 1100
+            }
+          },
+          {
+            "role": "tool",
+            "content": "Found b.",
+            "name": "search",
+            "tool_call_id": "c2"
+          },
+          {
+            "role": "assistant",
+            "content": "Final.",
+            "usage": {
+              "input_tokens": 1000,
+              "output_tokens": 100,
+              "total_tokens": 1100
+            }
+          },
+          {
+            "role": "user",
+            "content": "Again?"
+          }
+        ]
+      }
+    ],
+    "messages": [
+      {
+        "role": "user",
+        "content": "Q"
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "c1",
+            "name": "search",
+            "args": {
+              "query": "a"
+            }
+          }
+        ],
+        "usage": {
+          "input_tokens": 1000,
+          "output_tokens": 100,
+          "total_tokens": 1100
+        }
+      },
+      {
+        "role": "tool",
+        "content": "Found a.",
+        "name": "search",
+        "tool_call_id": "c1"
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "c2",
+            "name": "search",
+            "args": {
+              "query": "b"
+            }
+          }
+        ],
+        "usage": {
+          "input_tokens": 1000,
+          "output_tokens": 100,
+          "total_tokens": 1100
+        }
+      },
+      {
+        "role": "tool",
+        "content": "Found b.",
+        "name": "search",
+        "tool_call_id": "c2"
+      },
+      {
+        "role": "assistant",
+        "content": "Final.",
+        "usage": {
+          "input_tokens": 1000,
+          "output_tokens": 100,
+          "total_tokens": 1100
+        }
+      },
+      {
+        "role": "user",
+        "content": "Again?"
+      },
+      {
+        "role": "assistant",
+        "content": "Sure.",
+        "usage": {
+          "input_tokens": 1000,
+          "output_tokens": 100,
+          "total_tokens": 1100
+        }
+      }
+    ],
+    "steps": [
+      {
+        "events": [
+          {
+            "type": "model_start",
+            "phase": "question"
+          },
+          {
+            "type": "tool_status",
+            "text": "⏳ search"
+          },
+          {
+            "type": "step_start",
+            "stepType": "tool",
+            "stepKey": "search",
+            "index": 0,
+            "label": "search"
+          },
+          {
+            "type": "step_end",
+            "stepType": "tool",
+            "status": "completed"
+          },
+          {
+            "type": "model_start",
+            "phase": "results"
+          },
+          {
+            "type": "tool_status",
+            "text": "⏳ search"
+          },
+          {
+            "type": "step_start",
+            "stepType": "tool",
+            "stepKey": "search",
+            "index": 0,
+            "label": "search"
+          },
+          {
+            "type": "step_end",
+            "stepType": "tool",
+            "status": "completed"
+          },
+          {
+            "type": "budget_reached",
+            "spent_usd": 0.014,
+            "max_usd": 0.01
+          },
+          {
+            "type": "model_start",
+            "phase": "wrap_up"
+          }
+        ],
+        "pause": null,
+        "run": "done"
+      },
+      {
+        "events": [
+          {
+            "type": "model_start",
+            "phase": "question"
+          }
+        ],
+        "pause": null,
+        "run": "done"
+      }
+    ]
+  }
+}

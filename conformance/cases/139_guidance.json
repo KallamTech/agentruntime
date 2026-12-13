@@ -1,0 +1,281 @@
+{
+  "name": "139_guidance",
+  "description": "load_guidance returns a guide's text, and answers an unknown name with the guides' names. An exact repeat in the turn gets the repeat note. The tool is untracked: no steps.",
+  "host": {
+    "guidance": {
+      "drafting": {
+        "description": "How to draft a letter. Load it before drafting one.",
+        "text": "Open with the date. Close with a signature line."
+      },
+      "citations": {
+        "description": "How to cite pages.",
+        "text": "Cite every claim as [Doc N, Page P]."
+      }
+    }
+  },
+  "model": [
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "load_guidance",
+          "id": "g1",
+          "args": {
+            "name": " drafting "
+          }
+        },
+        {
+          "name": "load_guidance",
+          "id": "g2",
+          "args": {
+            "name": "style"
+          }
+        }
+      ]
+    },
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "load_guidance",
+          "id": "g3",
+          "args": {
+            "name": " drafting "
+          }
+        }
+      ]
+    },
+    {
+      "content": "Here is the letter."
+    }
+  ],
+  "steps": [
+    {
+      "user": "Draft a letter."
+    }
+  ],
+  "expect": {
+    "model_calls": [
+      {
+        "tools": [
+          "load_guidance"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Draft a letter."
+          }
+        ]
+      },
+      {
+        "tools": [
+          "load_guidance"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Draft a letter."
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "g1",
+                "name": "load_guidance",
+                "args": {
+                  "name": " drafting "
+                }
+              },
+              {
+                "id": "g2",
+                "name": "load_guidance",
+                "args": {
+                  "name": "style"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Open with the date. Close with a signature line.",
+            "name": "load_guidance",
+            "tool_call_id": "g1"
+          },
+          {
+            "role": "tool",
+            "content": "No guide named \"style\". The guides are: citations, drafting.",
+            "name": "load_guidance",
+            "tool_call_id": "g2"
+          }
+        ]
+      },
+      {
+        "tools": [
+          "load_guidance"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Draft a letter."
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "g1",
+                "name": "load_guidance",
+                "args": {
+                  "name": " drafting "
+                }
+              },
+              {
+                "id": "g2",
+                "name": "load_guidance",
+                "args": {
+                  "name": "style"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Open with the date. Close with a signature line.",
+            "name": "load_guidance",
+            "tool_call_id": "g1"
+          },
+          {
+            "role": "tool",
+            "content": "No guide named \"style\". The guides are: citations, drafting.",
+            "name": "load_guidance",
+            "tool_call_id": "g2"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "g3",
+                "name": "load_guidance",
+                "args": {
+                  "name": " drafting "
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Same call as earlier in this turn (g1); its result is above and unchanged. Use it instead of calling again.",
+            "name": "load_guidance",
+            "tool_call_id": "g3"
+          }
+        ]
+      }
+    ],
+    "messages": [
+      {
+        "role": "user",
+        "content": "Draft a letter."
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "g1",
+            "name": "load_guidance",
+            "args": {
+              "name": " drafting "
+            }
+          },
+          {
+            "id": "g2",
+            "name": "load_guidance",
+            "args": {
+              "name": "style"
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "content": "Open with the date. Close with a signature line.",
+        "name": "load_guidance",
+        "tool_call_id": "g1"
+      },
+      {
+        "role": "tool",
+        "content": "No guide named \"style\". The guides are: citations, drafting.",
+        "name": "load_guidance",
+        "tool_call_id": "g2"
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "g3",
+            "name": "load_guidance",
+            "args": {
+              "name": " drafting "
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "content": "Same call as earlier in this turn (g1); its result is above and unchanged. Use it instead of calling again.",
+        "name": "load_guidance",
+        "tool_call_id": "g3"
+      },
+      {
+        "role": "assistant",
+        "content": "Here is the letter."
+      }
+    ],
+    "steps": [
+      {
+        "events": [
+          {
+            "type": "model_start",
+            "phase": "question"
+          },
+          {
+            "type": "tool_status",
+            "text": "⏳ load_guidance"
+          },
+          {
+            "type": "tool_status",
+            "text": "⏳ load_guidance"
+          },
+          {
+            "type": "model_start",
+            "phase": "results"
+          },
+          {
+            "type": "model_start",
+            "phase": "results"
+          }
+        ],
+        "pause": null,
+        "run": "done"
+      }
+    ]
+  }
+}

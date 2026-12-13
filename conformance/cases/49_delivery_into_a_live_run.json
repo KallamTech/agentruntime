@@ -1,0 +1,236 @@
+{
+  "name": "49_delivery_into_a_live_run",
+  "description": "A delivery sent to a live run's inbox is handed in between batches like a user message, as a call/result pair. The search is held until the delivery is in, so it can't race the end of the run.",
+  "host": {
+    "tools": [
+      {
+        "name": "search",
+        "params": {
+          "topic": "string"
+        },
+        "result": "Found {topic}.",
+        "hold": true
+      },
+      {
+        "name": "ask_peer",
+        "params": {
+          "peer": "string",
+          "request": "string"
+        },
+        "result": "Sent to {peer}."
+      }
+    ]
+  },
+  "model": [
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "search",
+          "id": "c1",
+          "args": {
+            "topic": "liens"
+          }
+        }
+      ]
+    },
+    {
+      "content": "Two liens; Bob agrees."
+    }
+  ],
+  "steps": [
+    {
+      "user": "Any liens?",
+      "when": [
+        {
+          "on": "step_start",
+          "deliver": {
+            "name": "ask_peer",
+            "args": {
+              "request": "p1"
+            },
+            "content": "Bob: two liens."
+          },
+          "release": "search"
+        }
+      ]
+    }
+  ],
+  "expect": {
+    "model_calls": [
+      {
+        "tools": [
+          "search",
+          "ask_peer"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Any liens?"
+          }
+        ]
+      },
+      {
+        "tools": [
+          "search",
+          "ask_peer"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Any liens?"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "c1",
+                "name": "search",
+                "args": {
+                  "topic": "liens"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Found liens.",
+            "name": "search",
+            "tool_call_id": "c1"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "meta": {
+              "delivery_id": "s1"
+            },
+            "tool_calls": [
+              {
+                "id": "s1_delivery",
+                "name": "ask_peer",
+                "args": {
+                  "request": "p1"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Bob: two liens.",
+            "name": "ask_peer",
+            "meta": {
+              "delivery_id": "s1"
+            },
+            "tool_call_id": "s1_delivery"
+          }
+        ]
+      }
+    ],
+    "messages": [
+      {
+        "role": "user",
+        "content": "Any liens?"
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "c1",
+            "name": "search",
+            "args": {
+              "topic": "liens"
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "content": "Found liens.",
+        "name": "search",
+        "tool_call_id": "c1"
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "meta": {
+          "delivery_id": "s1"
+        },
+        "tool_calls": [
+          {
+            "id": "s1_delivery",
+            "name": "ask_peer",
+            "args": {
+              "request": "p1"
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "content": "Bob: two liens.",
+        "name": "ask_peer",
+        "meta": {
+          "delivery_id": "s1"
+        },
+        "tool_call_id": "s1_delivery"
+      },
+      {
+        "role": "assistant",
+        "content": "Two liens; Bob agrees."
+      }
+    ],
+    "steps": [
+      {
+        "events": [
+          {
+            "type": "model_start",
+            "phase": "question"
+          },
+          {
+            "type": "tool_status",
+            "text": "⏳ search"
+          },
+          {
+            "type": "step_start",
+            "stepType": "tool",
+            "stepKey": "search",
+            "index": 0,
+            "label": "search"
+          },
+          {
+            "type": "step_end",
+            "stepType": "tool",
+            "status": "completed"
+          },
+          {
+            "type": "delivered",
+            "deliveries": [
+              {
+                "id": "s1",
+                "name": "ask_peer"
+              }
+            ]
+          },
+          {
+            "type": "model_start",
+            "phase": "delivery"
+          }
+        ],
+        "pause": null,
+        "run": "done"
+      }
+    ]
+  }
+}

@@ -1,0 +1,78 @@
+{
+  "name": "66_route_failure_keeps_effort",
+  "description": "When the router fails, the requested effort stands and nothing is emitted.",
+  "host": {
+    "tools": [
+      {
+        "name": "search",
+        "params": {
+          "query": "string"
+        },
+        "result": "Found {query}."
+      }
+    ],
+    "router": {
+      "error": "router down"
+    },
+    "escalation": {
+      "criteria": "Defer this request to thinking mode when it needs drafting, wide synthesis or many changes."
+    }
+  },
+  "configurable": {
+    "effort": "fast"
+  },
+  "model": [
+    {
+      "content": "Here."
+    }
+  ],
+  "steps": [
+    {
+      "user": "Draft a memo."
+    }
+  ],
+  "expect": {
+    "model_calls": [
+      {
+        "tools": [
+          "search",
+          "request_thinking_mode"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Draft a memo."
+          }
+        ]
+      }
+    ],
+    "messages": [
+      {
+        "role": "user",
+        "content": "Draft a memo."
+      },
+      {
+        "role": "assistant",
+        "content": "Here."
+      }
+    ],
+    "steps": [
+      {
+        "events": [
+          {
+            "type": "model_start",
+            "phase": "question"
+          }
+        ],
+        "pause": null,
+        "run": "done"
+      }
+    ],
+    "escalations": []
+  }
+}

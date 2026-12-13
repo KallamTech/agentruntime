@@ -1,0 +1,470 @@
+{
+  "name": "179_knowledge_store",
+  "description": "GraphStore keeps each page's entities and relations; names are one entity whatever their case and spacing, the first spelling stored names it. about() shows only what the allowed documents say, the relations stated most often first with their pages; named() finds entities named in a text as whole words, longest first; mentioning() ranks pages by how many of the names they mention. A page put again replaces what it contributed, an empty extraction still marks it extracted, and remove() drops a document's facts and the entities nothing else holds.",
+  "helper": "knowledge",
+  "args": {
+    "ops": [
+      {
+        "op": "put",
+        "doc": "1",
+        "page": 1,
+        "entities": [
+          {
+            "name": "Acme Corp",
+            "kind": "organization"
+          },
+          {
+            "name": "Globex Ltd",
+            "kind": "organization"
+          },
+          {
+            "name": "Jane Doe",
+            "kind": "person"
+          }
+        ],
+        "relations": [
+          {
+            "source": "Jane Doe",
+            "relation": "works for",
+            "target": "Acme Corp"
+          },
+          {
+            "source": "Acme Corp",
+            "relation": "supplies",
+            "target": "Globex Ltd"
+          },
+          {
+            "source": "Acme Corp",
+            "relation": "owns",
+            "target": "Initech"
+          }
+        ]
+      },
+      {
+        "op": "put",
+        "doc": "1",
+        "page": 2,
+        "entities": [
+          {
+            "name": "ACME CORP",
+            "kind": "organization"
+          },
+          {
+            "name": "Globex Ltd",
+            "kind": "organization"
+          }
+        ],
+        "relations": [
+          {
+            "source": "acme corp",
+            "relation": "Supplies",
+            "target": "globex ltd"
+          }
+        ]
+      },
+      {
+        "op": "put",
+        "doc": "2",
+        "page": 4,
+        "entities": [
+          {
+            "name": "Acme",
+            "kind": "organization"
+          },
+          {
+            "name": "Acme Corp",
+            "kind": "person"
+          },
+          {
+            "name": "Jane Doe",
+            "kind": "person"
+          }
+        ],
+        "relations": [
+          {
+            "source": "Jane Doe",
+            "relation": "founded",
+            "target": "Acme Corp"
+          }
+        ]
+      },
+      {
+        "op": "about",
+        "name": "  acme   CORP "
+      },
+      {
+        "op": "about",
+        "name": "Acme Corp",
+        "docs": [
+          "2"
+        ]
+      },
+      {
+        "op": "about",
+        "name": "Acme Corp",
+        "docs": []
+      },
+      {
+        "op": "about",
+        "name": "Acme Corp",
+        "limit": 1
+      },
+      {
+        "op": "about",
+        "name": "Initech"
+      },
+      {
+        "op": "named",
+        "text": "Did Jane Doe leave ACME Corp. for Globex? Acme-Corp isn't Acme Corporation."
+      },
+      {
+        "op": "named",
+        "text": "Jane Doe and Acme",
+        "docs": [
+          "1"
+        ]
+      },
+      {
+        "op": "mentioning",
+        "names": [
+          "Acme Corp",
+          "globex ltd",
+          "Jane Doe",
+          "Nobody"
+        ]
+      },
+      {
+        "op": "mentioning",
+        "names": [
+          "Acme Corp",
+          "Jane Doe"
+        ],
+        "docs": [
+          "2"
+        ],
+        "limit": 1
+      },
+      {
+        "op": "mentioning",
+        "names": []
+      },
+      {
+        "op": "pending",
+        "docs": [
+          {
+            "doc": "1",
+            "pages": 3
+          },
+          {
+            "doc": "2",
+            "pages": 4
+          },
+          {
+            "doc": "3",
+            "pages": 1
+          }
+        ]
+      },
+      {
+        "op": "put",
+        "doc": "1",
+        "page": 3,
+        "entities": [],
+        "relations": []
+      },
+      {
+        "op": "extracted",
+        "doc": "1",
+        "page": 3
+      },
+      {
+        "op": "extracted",
+        "doc": "3",
+        "page": 1
+      },
+      {
+        "op": "put",
+        "doc": "1",
+        "page": 2,
+        "entities": [
+          {
+            "name": "Globex Ltd",
+            "kind": "organization"
+          }
+        ],
+        "relations": []
+      },
+      {
+        "op": "about",
+        "name": "Globex Ltd"
+      },
+      {
+        "op": "remove",
+        "doc": "1"
+      },
+      {
+        "op": "remove",
+        "doc": "1"
+      },
+      {
+        "op": "about",
+        "name": "Globex Ltd"
+      },
+      {
+        "op": "about",
+        "name": "Acme Corp"
+      },
+      {
+        "op": "pending",
+        "docs": [
+          {
+            "doc": "1",
+            "pages": 2
+          }
+        ]
+      }
+    ]
+  },
+  "expect": {
+    "other_model_calls": {},
+    "output": [
+      null,
+      null,
+      null,
+      {
+        "name": "Acme Corp",
+        "kind": "organization",
+        "relations": [
+          {
+            "source": "Acme Corp",
+            "relation": "supplies",
+            "target": "Globex Ltd",
+            "refs": [
+              {
+                "doc": "1",
+                "page": 1
+              },
+              {
+                "doc": "1",
+                "page": 2
+              }
+            ],
+            "by": []
+          },
+          {
+            "source": "Jane Doe",
+            "relation": "works for",
+            "target": "Acme Corp",
+            "refs": [
+              {
+                "doc": "1",
+                "page": 1
+              }
+            ],
+            "by": []
+          },
+          {
+            "source": "Jane Doe",
+            "relation": "founded",
+            "target": "Acme Corp",
+            "refs": [
+              {
+                "doc": "2",
+                "page": 4
+              }
+            ],
+            "by": []
+          }
+        ],
+        "mentions": [
+          {
+            "doc": "1",
+            "page": 1
+          },
+          {
+            "doc": "1",
+            "page": 2
+          },
+          {
+            "doc": "2",
+            "page": 4
+          }
+        ]
+      },
+      {
+        "name": "Acme Corp",
+        "kind": "person",
+        "relations": [
+          {
+            "source": "Jane Doe",
+            "relation": "founded",
+            "target": "Acme Corp",
+            "refs": [
+              {
+                "doc": "2",
+                "page": 4
+              }
+            ],
+            "by": []
+          }
+        ],
+        "mentions": [
+          {
+            "doc": "2",
+            "page": 4
+          }
+        ]
+      },
+      null,
+      {
+        "name": "Acme Corp",
+        "kind": "organization",
+        "relations": [
+          {
+            "source": "Acme Corp",
+            "relation": "supplies",
+            "target": "Globex Ltd",
+            "refs": [
+              {
+                "doc": "1",
+                "page": 1
+              },
+              {
+                "doc": "1",
+                "page": 2
+              }
+            ],
+            "by": []
+          }
+        ],
+        "mentions": [
+          {
+            "doc": "1",
+            "page": 1
+          }
+        ]
+      },
+      null,
+      [
+        "Acme Corp",
+        "Jane Doe",
+        "Acme"
+      ],
+      [
+        "Jane Doe"
+      ],
+      [
+        {
+          "doc": "1",
+          "page": 1
+        },
+        {
+          "doc": "1",
+          "page": 2
+        },
+        {
+          "doc": "2",
+          "page": 4
+        }
+      ],
+      [
+        {
+          "doc": "2",
+          "page": 4
+        }
+      ],
+      [],
+      [
+        {
+          "doc": "1",
+          "page": 3
+        },
+        {
+          "doc": "2",
+          "page": 1
+        },
+        {
+          "doc": "2",
+          "page": 2
+        },
+        {
+          "doc": "2",
+          "page": 3
+        },
+        {
+          "doc": "3",
+          "page": 1
+        }
+      ],
+      null,
+      true,
+      false,
+      null,
+      {
+        "name": "Globex Ltd",
+        "kind": "organization",
+        "relations": [
+          {
+            "source": "Acme Corp",
+            "relation": "supplies",
+            "target": "Globex Ltd",
+            "refs": [
+              {
+                "doc": "1",
+                "page": 1
+              }
+            ],
+            "by": []
+          }
+        ],
+        "mentions": [
+          {
+            "doc": "1",
+            "page": 1
+          },
+          {
+            "doc": "1",
+            "page": 2
+          }
+        ]
+      },
+      3,
+      0,
+      null,
+      {
+        "name": "Acme Corp",
+        "kind": "person",
+        "relations": [
+          {
+            "source": "Jane Doe",
+            "relation": "founded",
+            "target": "Acme Corp",
+            "refs": [
+              {
+                "doc": "2",
+                "page": 4
+              }
+            ],
+            "by": []
+          }
+        ],
+        "mentions": [
+          {
+            "doc": "2",
+            "page": 4
+          }
+        ]
+      },
+      [
+        {
+          "doc": "1",
+          "page": 1
+        },
+        {
+          "doc": "1",
+          "page": 2
+        }
+      ]
+    ]
+  }
+}

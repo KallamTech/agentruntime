@@ -1,0 +1,226 @@
+{
+  "name": "125_files_loader",
+  "description": "loader(fetch, parsed) loads an attachment for Attachments: text the host has wins, else the fetched bytes are parsed; a PDF without text is rendered for a vision model and unavailable without vision; a fetch failure is retried; a file that can't be parsed has no text; images are passed through with their MIME type; other kinds are skipped.",
+  "helper": "files",
+  "args": {
+    "checks": [
+      {
+        "op": "load",
+        "att": {
+          "id": "a1",
+          "kind": "docx",
+          "file": "lease.docx"
+        },
+        "vision": true
+      },
+      {
+        "op": "load",
+        "att": {
+          "id": "a2",
+          "kind": "docx",
+          "file": "lease.docx",
+          "parsed_text": "stored at upload"
+        },
+        "host_text": true
+      },
+      {
+        "op": "load",
+        "att": {
+          "id": "a3",
+          "kind": "pdf",
+          "file": "scanned.pdf",
+          "parsed_text": ""
+        },
+        "host_text": true,
+        "vision": true,
+        "limits": {
+          "render_pages": 2
+        }
+      },
+      {
+        "op": "load",
+        "att": {
+          "id": "a4",
+          "kind": "PDF",
+          "file": "scanned.pdf"
+        },
+        "vision": true
+      },
+      {
+        "op": "load",
+        "att": {
+          "id": "a5",
+          "kind": "pdf",
+          "file": "scanned.pdf"
+        },
+        "vision": false
+      },
+      {
+        "op": "load",
+        "att": {
+          "id": "a6",
+          "kind": "csv",
+          "fetch_error": true
+        }
+      },
+      {
+        "op": "load",
+        "att": {
+          "id": "a7",
+          "kind": "pdf",
+          "fetch_error": true,
+          "parsed_text": ""
+        },
+        "host_text": true,
+        "vision": true
+      },
+      {
+        "op": "load",
+        "att": {
+          "id": "a8",
+          "kind": "xlsx",
+          "file": "corrupt.xlsx"
+        }
+      },
+      {
+        "op": "load",
+        "att": {
+          "id": "a9",
+          "kind": "text"
+        }
+      },
+      {
+        "op": "load",
+        "att": {
+          "id": "a10",
+          "kind": "image",
+          "file": "pixel.png",
+          "mime_type": "image/png"
+        },
+        "vision": true
+      },
+      {
+        "op": "load",
+        "att": {
+          "id": "a11",
+          "kind": "image",
+          "file": "pixel.png"
+        },
+        "vision": false
+      },
+      {
+        "op": "load",
+        "att": {
+          "id": "a12",
+          "kind": "image",
+          "fetch_error": true
+        },
+        "vision": true
+      },
+      {
+        "op": "load",
+        "att": {
+          "id": "a13",
+          "kind": "zip",
+          "file": "pixel.png"
+        },
+        "vision": true
+      },
+      {
+        "op": "load",
+        "att": {
+          "id": "a14",
+          "kind": "pdf",
+          "file": "corrupt.pdf"
+        },
+        "vision": true
+      }
+    ]
+  },
+  "expect": {
+    "other_model_calls": {},
+    "output": [
+      {
+        "kind": "docx",
+        "parsed_text": "Tenancy & Lease\nLandlord:\tAlice <A>\nTenant: Bob\nSee clause 4 (added)-end\nItem\tAmount\tNote\nRent\t1,200\nper month\t\n\tDeposit and fees\tDeposit and fees\nNested\ta\tb\nafter\tx\nInside a content control\nBefore box after box\n  spaced  \nInserted paragraph"
+      },
+      {
+        "kind": "docx",
+        "parsed_text": "stored at upload"
+      },
+      {
+        "kind": "pdf_scanned",
+        "images": [
+          {
+            "media_type": "image/png",
+            "png": true
+          },
+          {
+            "media_type": "image/png",
+            "png": true
+          }
+        ],
+        "total_pages": 3
+      },
+      {
+        "kind": "pdf_scanned",
+        "images": [
+          {
+            "media_type": "image/png",
+            "png": true
+          },
+          {
+            "media_type": "image/png",
+            "png": true
+          },
+          {
+            "media_type": "image/png",
+            "png": true
+          }
+        ],
+        "total_pages": 3
+      },
+      {
+        "kind": "pdf_scanned",
+        "unavailable": true
+      },
+      {
+        "kind": "csv",
+        "parsed_text": "",
+        "retry": true
+      },
+      {
+        "kind": "pdf_scanned",
+        "unavailable": true,
+        "retry": true
+      },
+      {
+        "kind": "xlsx",
+        "parsed_text": ""
+      },
+      {
+        "kind": "text",
+        "parsed_text": ""
+      },
+      {
+        "kind": "image",
+        "b64": "805924e65dff89cc",
+        "media_type": "image/png"
+      },
+      {
+        "kind": "image",
+        "unavailable": true
+      },
+      {
+        "kind": "image",
+        "unavailable": true,
+        "retry": true
+      },
+      null,
+      {
+        "kind": "pdf",
+        "parsed_text": ""
+      }
+    ]
+  }
+}

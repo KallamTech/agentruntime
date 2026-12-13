@@ -1,0 +1,585 @@
+{
+  "name": "72_plan_propose_approved",
+  "description": "propose_plan pauses for approval; once approved the rows are created and the plan block shows them with their ids. complete_step and cancel_step find a step by id or step key; an unknown step gets the run's ids; add_step appends a row.",
+  "host": {
+    "tools": [
+      {
+        "name": "search",
+        "params": {
+          "query": "string"
+        },
+        "result": "Found {query}."
+      }
+    ],
+    "plan": true
+  },
+  "configurable": {
+    "assistant_message_id": "m1"
+  },
+  "model": [
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "propose_plan",
+          "id": "pp1",
+          "args": {
+            "steps": [
+              {
+                "step_key": "search",
+                "label": "Find the leases"
+              },
+              {
+                "step_key": "compare",
+                "label": "Compare the rent clauses"
+              },
+              {
+                "step_key": "answer",
+                "label": "Write the answer"
+              }
+            ],
+            "reasoning": "Find both leases, compare them, then answer.",
+            "requires_approval": true
+          }
+        }
+      ]
+    },
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "complete_step",
+          "id": "c1",
+          "args": {
+            "step_id": "p1",
+            "notes": " Found both leases. "
+          }
+        },
+        {
+          "name": "cancel_step",
+          "id": "c2",
+          "args": {
+            "step_id": "compare",
+            "reason": "Only one lease applies."
+          }
+        },
+        {
+          "name": "complete_step",
+          "id": "c3",
+          "args": {
+            "step_id": "p9",
+            "notes": "x"
+          }
+        },
+        {
+          "name": "add_step",
+          "id": "c4",
+          "args": {
+            "step_key": "verify",
+            "label": " Verify the rent "
+          }
+        }
+      ]
+    },
+    {
+      "content": "Rent is 4,250."
+    }
+  ],
+  "steps": [
+    {
+      "user": "Compare the rent in the two leases."
+    },
+    {
+      "resume": {
+        "accepted": true
+      }
+    }
+  ],
+  "expect": {
+    "model_calls": [
+      {
+        "tools": [
+          "search",
+          "propose_plan",
+          "add_step",
+          "complete_step",
+          "cancel_step"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Compare the rent in the two leases."
+          }
+        ]
+      },
+      {
+        "tools": [
+          "search",
+          "propose_plan",
+          "add_step",
+          "complete_step",
+          "cancel_step"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Compare the rent in the two leases."
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "pp1",
+                "name": "propose_plan",
+                "args": {
+                  "steps": [
+                    {
+                      "step_key": "search",
+                      "label": "Find the leases"
+                    },
+                    {
+                      "step_key": "compare",
+                      "label": "Compare the rent clauses"
+                    },
+                    {
+                      "step_key": "answer",
+                      "label": "Write the answer"
+                    }
+                  ],
+                  "reasoning": "Find both leases, compare them, then answer.",
+                  "requires_approval": true
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "approved (step_ids: p1, p2, p3)",
+            "name": "propose_plan",
+            "tool_call_id": "pp1"
+          },
+          {
+            "role": "system",
+            "content": "## Current plan\n\n- [pending] (p1) Find the leases\n- [pending] (p2) Compare the rent clauses\n- [pending] (p3) Write the answer\n\nUse the step ids above when calling ``complete_step`` or\n``cancel_step``. Work the pending rows in order unless something has\nchanged. Before the final answer every row is either completed or\ncancelled with a reason, and the answer covers what each completed\nstep found: a step left out is a missing finding, not a skipped\nline."
+          }
+        ]
+      },
+      {
+        "tools": [
+          "search",
+          "propose_plan",
+          "add_step",
+          "complete_step",
+          "cancel_step"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Compare the rent in the two leases."
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "pp1",
+                "name": "propose_plan",
+                "args": {
+                  "steps": [
+                    {
+                      "step_key": "search",
+                      "label": "Find the leases"
+                    },
+                    {
+                      "step_key": "compare",
+                      "label": "Compare the rent clauses"
+                    },
+                    {
+                      "step_key": "answer",
+                      "label": "Write the answer"
+                    }
+                  ],
+                  "reasoning": "Find both leases, compare them, then answer.",
+                  "requires_approval": true
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "approved (step_ids: p1, p2, p3)",
+            "name": "propose_plan",
+            "tool_call_id": "pp1"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "c1",
+                "name": "complete_step",
+                "args": {
+                  "step_id": "p1",
+                  "notes": " Found both leases. "
+                }
+              },
+              {
+                "id": "c2",
+                "name": "cancel_step",
+                "args": {
+                  "step_id": "compare",
+                  "reason": "Only one lease applies."
+                }
+              },
+              {
+                "id": "c3",
+                "name": "complete_step",
+                "args": {
+                  "step_id": "p9",
+                  "notes": "x"
+                }
+              },
+              {
+                "id": "c4",
+                "name": "add_step",
+                "args": {
+                  "step_key": "verify",
+                  "label": " Verify the rent "
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "completed",
+            "name": "complete_step",
+            "tool_call_id": "c1"
+          },
+          {
+            "role": "tool",
+            "content": "cancelled",
+            "name": "cancel_step",
+            "tool_call_id": "c2"
+          },
+          {
+            "role": "tool",
+            "content": "error: no plan step 'p9' in this run. Plan step ids: p1 (search), p2 (compare), p3 (answer)",
+            "name": "complete_step",
+            "tool_call_id": "c3"
+          },
+          {
+            "role": "tool",
+            "content": "added: p4",
+            "name": "add_step",
+            "tool_call_id": "c4"
+          },
+          {
+            "role": "system",
+            "content": "## Current plan\n\n- [done] (p1) Find the leases\n- [cancelled] (p2) Compare the rent clauses\n- [pending] (p3) Write the answer\n- [pending] (p4) Verify the rent\n\nUse the step ids above when calling ``complete_step`` or\n``cancel_step``. Work the pending rows in order unless something has\nchanged. Before the final answer every row is either completed or\ncancelled with a reason, and the answer covers what each completed\nstep found: a step left out is a missing finding, not a skipped\nline."
+          }
+        ]
+      }
+    ],
+    "messages": [
+      {
+        "role": "user",
+        "content": "Compare the rent in the two leases."
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "pp1",
+            "name": "propose_plan",
+            "args": {
+              "steps": [
+                {
+                  "step_key": "search",
+                  "label": "Find the leases"
+                },
+                {
+                  "step_key": "compare",
+                  "label": "Compare the rent clauses"
+                },
+                {
+                  "step_key": "answer",
+                  "label": "Write the answer"
+                }
+              ],
+              "reasoning": "Find both leases, compare them, then answer.",
+              "requires_approval": true
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "content": "approved (step_ids: p1, p2, p3)",
+        "name": "propose_plan",
+        "tool_call_id": "pp1"
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "c1",
+            "name": "complete_step",
+            "args": {
+              "step_id": "p1",
+              "notes": " Found both leases. "
+            }
+          },
+          {
+            "id": "c2",
+            "name": "cancel_step",
+            "args": {
+              "step_id": "compare",
+              "reason": "Only one lease applies."
+            }
+          },
+          {
+            "id": "c3",
+            "name": "complete_step",
+            "args": {
+              "step_id": "p9",
+              "notes": "x"
+            }
+          },
+          {
+            "id": "c4",
+            "name": "add_step",
+            "args": {
+              "step_key": "verify",
+              "label": " Verify the rent "
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "content": "completed",
+        "name": "complete_step",
+        "tool_call_id": "c1"
+      },
+      {
+        "role": "tool",
+        "content": "cancelled",
+        "name": "cancel_step",
+        "tool_call_id": "c2"
+      },
+      {
+        "role": "tool",
+        "content": "error: no plan step 'p9' in this run. Plan step ids: p1 (search), p2 (compare), p3 (answer)",
+        "name": "complete_step",
+        "tool_call_id": "c3"
+      },
+      {
+        "role": "tool",
+        "content": "added: p4",
+        "name": "add_step",
+        "tool_call_id": "c4"
+      },
+      {
+        "role": "assistant",
+        "content": "Rent is 4,250."
+      }
+    ],
+    "steps": [
+      {
+        "events": [
+          {
+            "type": "model_start",
+            "phase": "question"
+          },
+          {
+            "type": "tool_status",
+            "text": "⏳ propose_plan"
+          }
+        ],
+        "pause": {
+          "type": "plan_confirmation",
+          "title": "Approve plan",
+          "prompt": "Approve this plan before I run it, or tell me what to change.",
+          "tool_call_id": "pp1",
+          "plan": [
+            {
+              "step_key": "search",
+              "label": "Find the leases",
+              "index": 0
+            },
+            {
+              "step_key": "compare",
+              "label": "Compare the rent clauses",
+              "index": 1
+            },
+            {
+              "step_key": "answer",
+              "label": "Write the answer",
+              "index": 2
+            }
+          ],
+          "planSummary": "1. Find the leases\n2. Compare the rent clauses\n3. Write the answer",
+          "inputRequest": {
+            "type": "plan_confirmation",
+            "field": "notes",
+            "prompt": "Approve this plan before I run it, or tell me what to change.",
+            "confirmLabel": "Approve",
+            "modifyLabel": "Modify",
+            "modifyPlaceholder": "What should I change?"
+          }
+        },
+        "run": "paused"
+      },
+      {
+        "events": [
+          {
+            "type": "tool_status",
+            "text": "⏳ propose_plan"
+          },
+          {
+            "type": "reasoning",
+            "content": "Find both leases, compare them, then answer."
+          },
+          {
+            "type": "plan_created",
+            "steps": [
+              {
+                "id": "p1",
+                "step_key": "search",
+                "label": "Find the leases",
+                "index": 0,
+                "stepType": "plan"
+              },
+              {
+                "id": "p2",
+                "step_key": "compare",
+                "label": "Compare the rent clauses",
+                "index": 1,
+                "stepType": "plan"
+              },
+              {
+                "id": "p3",
+                "step_key": "answer",
+                "label": "Write the answer",
+                "index": 2,
+                "stepType": "plan"
+              }
+            ]
+          },
+          {
+            "type": "model_start",
+            "phase": "user_answer"
+          },
+          {
+            "type": "tool_status",
+            "text": "⏳ complete_step"
+          },
+          {
+            "type": "step_end",
+            "stepType": "plan",
+            "status": "completed"
+          },
+          {
+            "type": "tool_status",
+            "text": "⏳ cancel_step"
+          },
+          {
+            "type": "step_end",
+            "stepType": "plan",
+            "status": "cancelled"
+          },
+          {
+            "type": "tool_status",
+            "text": "⏳ complete_step"
+          },
+          {
+            "type": "tool_status",
+            "text": "⏳ add_step"
+          },
+          {
+            "type": "plan_created",
+            "steps": [
+              {
+                "id": "p4",
+                "step_key": "verify",
+                "label": "Verify the rent",
+                "index": 3,
+                "stepType": "plan"
+              }
+            ]
+          },
+          {
+            "type": "model_start",
+            "phase": "results"
+          },
+          {
+            "type": "number_verify",
+            "unverified": [
+              "4,250"
+            ],
+            "total": 1
+          }
+        ],
+        "pause": null,
+        "run": "done"
+      }
+    ],
+    "tool_steps": [],
+    "plan": [
+      {
+        "run_id": "r2",
+        "id": "p1",
+        "step_key": "search",
+        "label": "Find the leases",
+        "step_index": 0,
+        "status": "completed",
+        "notes": "Found both leases."
+      },
+      {
+        "run_id": "r2",
+        "id": "p2",
+        "step_key": "compare",
+        "label": "Compare the rent clauses",
+        "step_index": 1,
+        "status": "cancelled",
+        "notes": "Only one lease applies."
+      },
+      {
+        "run_id": "r2",
+        "id": "p3",
+        "step_key": "answer",
+        "label": "Write the answer",
+        "step_index": 2,
+        "status": "pending",
+        "notes": ""
+      },
+      {
+        "run_id": "r2",
+        "id": "p4",
+        "step_key": "verify",
+        "label": "Verify the rent",
+        "step_index": 3,
+        "status": "pending",
+        "notes": ""
+      }
+    ]
+  }
+}

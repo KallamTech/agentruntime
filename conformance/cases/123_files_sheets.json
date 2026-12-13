@@ -1,0 +1,324 @@
+{
+  "name": "123_files_sheets",
+  "description": "Spreadsheets read as sheets: the header is the first row with enough text (banner rows above become the preamble), repeated header rows and constant unnamed columns are dropped, cells are shown by their number format, formula columns are described, CSV delimiters are sniffed; as text the sheets are capped at rows data rows across all of them with a banner.",
+  "helper": "files",
+  "args": {
+    "checks": [
+      {
+        "op": "sheets",
+        "file": "report.xlsx",
+        "kind": "xlsx"
+      },
+      {
+        "op": "parse",
+        "file": "report.xlsx",
+        "kind": "xlsx"
+      },
+      {
+        "op": "parse",
+        "file": "big.xlsx",
+        "kind": "xlsx",
+        "limits": {
+          "pdf_pages": 3,
+          "rows": 20,
+          "text_chars": 60,
+          "hint": "upload it as a document"
+        }
+      },
+      {
+        "op": "parse",
+        "file": "empty.xlsx",
+        "kind": "xlsx"
+      },
+      {
+        "op": "parse",
+        "file": "corrupt.xlsx",
+        "kind": "xlsx"
+      },
+      {
+        "op": "sheets",
+        "file": "semicolon.csv",
+        "kind": "csv"
+      },
+      {
+        "op": "sheets",
+        "file": "tabs.csv",
+        "kind": "csv"
+      },
+      {
+        "op": "sheets",
+        "file": "latin1.csv",
+        "kind": "csv"
+      },
+      {
+        "op": "sheets",
+        "file": "blank.csv",
+        "kind": "csv"
+      }
+    ]
+  },
+  "expect": {
+    "other_model_calls": {},
+    "output": [
+      [
+        {
+          "name": "Costs",
+          "index": 1,
+          "header": [
+            "Item",
+            "Planned",
+            "Share",
+            "Spent",
+            "Share (2)",
+            "Date",
+            "Done",
+            "Total"
+          ],
+          "preamble": [
+            "ACME Ltd — Cost report",
+            "Budget | Actual"
+          ],
+          "display": [
+            [
+              "Rent",
+              "1200",
+              "25.6 %",
+              "1180.5",
+              "25.12 %",
+              "2026-01-31",
+              "true",
+              "2380.5"
+            ],
+            [
+              "Fees",
+              "0.12",
+              "50 %",
+              "2.67",
+              "100 %",
+              "2026-02-01 14:30",
+              "false",
+              "2.8"
+            ],
+            [
+              "Big",
+              "10000000000000000000000",
+              "0 %",
+              "1234567.89",
+              "-33.33 %",
+              "2026-03-01",
+              "",
+              "10000000000000000000000"
+            ],
+            [
+              "Odd",
+              "",
+              "spaced text",
+              "0",
+              "300 %",
+              "09:15:00",
+              "yes",
+              ""
+            ],
+            [
+              "Rich text",
+              "7",
+              "",
+              "",
+              "",
+              "",
+              "",
+              ""
+            ]
+          ],
+          "first_data_row": 3,
+          "column_formulas": [
+            {
+              "role": "value",
+              "formula_preview": null,
+              "depends_on_columns": []
+            },
+            {
+              "role": "value",
+              "formula_preview": null,
+              "depends_on_columns": []
+            },
+            {
+              "role": "value",
+              "formula_preview": null,
+              "depends_on_columns": []
+            },
+            {
+              "role": "value",
+              "formula_preview": null,
+              "depends_on_columns": []
+            },
+            {
+              "role": "value",
+              "formula_preview": null,
+              "depends_on_columns": []
+            },
+            {
+              "role": "value",
+              "formula_preview": null,
+              "depends_on_columns": []
+            },
+            {
+              "role": "value",
+              "formula_preview": null,
+              "depends_on_columns": []
+            },
+            {
+              "role": "mixed",
+              "formula_preview": "=B5+D5",
+              "depends_on_columns": [
+                "B",
+                "D"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Numbers",
+          "index": 2,
+          "header": [
+            "col_0",
+            "col_1"
+          ],
+          "preamble": [],
+          "display": [
+            [
+              "1",
+              "1.5"
+            ],
+            [
+              "2",
+              "3"
+            ],
+            [
+              "3",
+              "4.5"
+            ],
+            [
+              "4",
+              "6"
+            ],
+            [
+              "5",
+              "7.5"
+            ]
+          ],
+          "first_data_row": 0,
+          "column_formulas": [
+            {
+              "role": "value",
+              "formula_preview": null,
+              "depends_on_columns": []
+            },
+            {
+              "role": "value",
+              "formula_preview": null,
+              "depends_on_columns": []
+            }
+          ]
+        }
+      ],
+      {
+        "kind": "xlsx",
+        "parsed_text": "# Sheet: Costs\nACME Ltd — Cost report\nBudget | Actual\nItem\tPlanned\tShare\tSpent\tShare (2)\tDate\tDone\tTotal\n\nRent\t1200\t25.6 %\t1180.5\t25.12 %\t2026-01-31\ttrue\t2380.5\nFees\t0.12\t50 %\t2.67\t100 %\t2026-02-01 14:30\tfalse\t2.8\nBig\t10000000000000000000000\t0 %\t1234567.89\t-33.33 %\t2026-03-01\t\t10000000000000000000000\nOdd\t\tspaced text\t0\t300 %\t09:15:00\tyes\nRich text\t7\n\n# Sheet: Numbers\ncol_0\tcol_1\n\n1\t1.5\n2\t3\n3\t4.5\n4\t6\n5\t7.5",
+        "truncated": false
+      },
+      {
+        "kind": "xlsx",
+        "parsed_text": "⚠️ Truncated to first 20 rows across all sheets (truncated; upload it as a document).\n\n# Sheet: First\nName\tValue\n\nFirst 0\t0\nFirst 1\t1\nFirst 2\t2\nFir\n… (truncated; upload it as a document)",
+        "truncated": true
+      },
+      {
+        "error": "empty",
+        "message": "xlsx has no readable cell data"
+      },
+      {
+        "error": "unreadable"
+      },
+      [
+        {
+          "name": "data",
+          "index": 1,
+          "header": [
+            "Name",
+            "Amount",
+            "Note"
+          ],
+          "preamble": [],
+          "display": [
+            [
+              "Rent",
+              "1.200,00",
+              "monthly; due 1st"
+            ],
+            [
+              "Fees",
+              "12,5",
+              "two lines"
+            ],
+            [
+              "Tax",
+              "",
+              "say \"hi\""
+            ]
+          ],
+          "first_data_row": 1,
+          "column_formulas": null
+        }
+      ],
+      [
+        {
+          "name": "data",
+          "index": 1,
+          "header": [
+            "a",
+            "b",
+            "c"
+          ],
+          "preamble": [],
+          "display": [
+            [
+              "1",
+              "2",
+              "3"
+            ],
+            [
+              "4",
+              "5",
+              "6"
+            ]
+          ],
+          "first_data_row": 1,
+          "column_formulas": null
+        }
+      ],
+      [
+        {
+          "name": "data",
+          "index": 1,
+          "header": [
+            "Straße",
+            "Größe"
+          ],
+          "preamble": [],
+          "display": [
+            [
+              "München",
+              "12"
+            ]
+          ],
+          "first_data_row": 1,
+          "column_formulas": null
+        }
+      ],
+      {
+        "error": "empty",
+        "message": "csv has no readable rows"
+      }
+    ]
+  }
+}

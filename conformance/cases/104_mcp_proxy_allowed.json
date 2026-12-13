@@ -1,0 +1,144 @@
+{
+  "name": "104_mcp_proxy_allowed",
+  "description": "With allow_proxy, a server the environment proxy carries is reached through the proxy, unpinned.",
+  "helper": "mcp_world",
+  "args": {
+    "policy": {
+      "allow_proxy": true
+    },
+    "dns": {
+      "mcp.example": [
+        "93.184.216.34"
+      ],
+      "dual.example": [
+        "93.184.216.34",
+        "2606:4700::1111"
+      ],
+      "mixed.example": [
+        "93.184.216.34",
+        "10.0.0.7"
+      ],
+      "lan.example": [
+        "192.168.1.20"
+      ],
+      "metadata.example": [
+        "169.254.169.254"
+      ],
+      "rebind.example": [
+        "127.0.0.1"
+      ],
+      "v6.example": [
+        "2001:4860:4860::8888"
+      ],
+      "mapped.example": [
+        "::ffff:10.0.0.1"
+      ],
+      "localhost": [
+        "127.0.0.1",
+        "::1"
+      ],
+      "sub.localhost": [
+        "127.0.0.1"
+      ],
+      "proxied.example": [
+        "93.184.216.34"
+      ]
+    },
+    "proxied": [
+      "proxied.example"
+    ],
+    "servers": [
+      {
+        "name": "proxied",
+        "url": "https://proxied.example/mcp"
+      }
+    ],
+    "routes": {
+      "https://proxied.example/mcp": {
+        "tools": [
+          {
+            "name": "lookup",
+            "description": "Look a term up.",
+            "inputSchema": {
+              "type": "object",
+              "properties": {
+                "term": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "expect": {
+    "other_model_calls": {},
+    "output": {
+      "servers": [
+        {
+          "tools": [
+            "proxied__lookup"
+          ],
+          "sent": [
+            {
+              "method": "POST",
+              "url": "https://proxied.example/mcp",
+              "rpc": "initialize",
+              "headers": {
+                "accept": "application/json, text/event-stream",
+                "content-type": "application/json",
+                "mcp-protocol-version": "2025-06-18"
+              },
+              "addresses": [],
+              "proxy": true,
+              "verify": true
+            },
+            {
+              "method": "POST",
+              "url": "https://proxied.example/mcp",
+              "rpc": "notifications/initialized",
+              "headers": {
+                "accept": "application/json, text/event-stream",
+                "content-type": "application/json",
+                "mcp-protocol-version": "2025-06-18",
+                "mcp-session-id": "s-1"
+              },
+              "addresses": [],
+              "proxy": true,
+              "verify": true
+            },
+            {
+              "method": "POST",
+              "url": "https://proxied.example/mcp",
+              "rpc": "tools/list",
+              "headers": {
+                "accept": "application/json, text/event-stream",
+                "content-type": "application/json",
+                "mcp-protocol-version": "2025-06-18",
+                "mcp-session-id": "s-1"
+              },
+              "addresses": [],
+              "proxy": true,
+              "verify": true
+            },
+            {
+              "method": "DELETE",
+              "url": "https://proxied.example/mcp",
+              "rpc": null,
+              "headers": {
+                "accept": "application/json, text/event-stream",
+                "content-type": "application/json",
+                "mcp-protocol-version": "2025-06-18",
+                "mcp-session-id": "s-1"
+              },
+              "addresses": [],
+              "proxy": true,
+              "verify": true
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

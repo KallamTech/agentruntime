@@ -1,0 +1,460 @@
+{
+  "name": "164_voice_relay_interject_and_cancel",
+  "description": "While a run is live, send_prompt is busy and interject goes to its inbox (delivered between steps). cancel_run asks a live run to stop; it ends stopped and the relay says so. cancel_run on a paused run releases it.",
+  "host": {
+    "tools": [
+      {
+        "name": "count",
+        "params": {
+          "item": "string"
+        },
+        "result": "{item}: 12 bags.",
+        "hold": true
+      },
+      {
+        "name": "ask",
+        "params": {
+          "question": "string"
+        },
+        "pause": "{question}",
+        "result": "{answer}"
+      }
+    ]
+  },
+  "model": [
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "count",
+          "id": "c1",
+          "args": {
+            "item": "flour"
+          }
+        }
+      ]
+    },
+    {
+      "content": "Flour only: 12 bags."
+    },
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "count",
+          "id": "c2",
+          "args": {
+            "item": "sugar"
+          }
+        }
+      ]
+    },
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "ask",
+          "id": "a1",
+          "args": {
+            "question": "Which shelf?"
+          }
+        }
+      ]
+    }
+  ],
+  "voice": [
+    {
+      "call": "send_prompt",
+      "args": {
+        "text": "Count the stock."
+      },
+      "wait": false
+    },
+    {
+      "held": "count"
+    },
+    {
+      "call": "send_prompt",
+      "args": {
+        "text": "Something else."
+      },
+      "wait": false
+    },
+    {
+      "call": "interject",
+      "args": {
+        "text": "Only flour."
+      },
+      "wait": false
+    },
+    {
+      "release": "count"
+    },
+    {
+      "call": "send_prompt",
+      "args": {
+        "text": "Count sugar."
+      },
+      "wait": false
+    },
+    {
+      "held": "count"
+    },
+    {
+      "call": "cancel_run",
+      "wait": false
+    },
+    {
+      "release": "count"
+    },
+    {
+      "call": "send_prompt",
+      "args": {
+        "text": "Where is it?"
+      }
+    },
+    {
+      "call": "cancel_run"
+    },
+    {
+      "call": "get_status"
+    }
+  ],
+  "expect": {
+    "model_calls": [
+      {
+        "tools": [
+          "count",
+          "ask"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Count the stock."
+          }
+        ]
+      },
+      {
+        "tools": [
+          "count",
+          "ask"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Count the stock."
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "c1",
+                "name": "count",
+                "args": {
+                  "item": "flour"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "flour: 12 bags.",
+            "name": "count",
+            "tool_call_id": "c1"
+          },
+          {
+            "role": "user",
+            "content": "Only flour."
+          }
+        ]
+      },
+      {
+        "tools": [
+          "count",
+          "ask"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Count the stock."
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "c1",
+                "name": "count",
+                "args": {
+                  "item": "flour"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "flour: 12 bags.",
+            "name": "count",
+            "tool_call_id": "c1"
+          },
+          {
+            "role": "user",
+            "content": "Only flour."
+          },
+          {
+            "role": "assistant",
+            "content": "Flour only: 12 bags."
+          },
+          {
+            "role": "user",
+            "content": "Count sugar."
+          }
+        ]
+      },
+      {
+        "tools": [
+          "count",
+          "ask"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Count the stock."
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "c1",
+                "name": "count",
+                "args": {
+                  "item": "flour"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "flour: 12 bags.",
+            "name": "count",
+            "tool_call_id": "c1"
+          },
+          {
+            "role": "user",
+            "content": "Only flour."
+          },
+          {
+            "role": "assistant",
+            "content": "Flour only: 12 bags."
+          },
+          {
+            "role": "user",
+            "content": "Count sugar."
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "c2",
+                "name": "count",
+                "args": {
+                  "item": "sugar"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "sugar: 12 bags.",
+            "name": "count",
+            "tool_call_id": "c2"
+          },
+          {
+            "role": "assistant",
+            "content": "<this answer was cut off before it finished. Answer the user's next message; carry on with the earlier request only if they ask>"
+          },
+          {
+            "role": "user",
+            "content": "Where is it?"
+          }
+        ]
+      }
+    ],
+    "messages": [
+      {
+        "role": "user",
+        "content": "Count the stock."
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "c1",
+            "name": "count",
+            "args": {
+              "item": "flour"
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "content": "flour: 12 bags.",
+        "name": "count",
+        "tool_call_id": "c1"
+      },
+      {
+        "role": "user",
+        "content": "Only flour."
+      },
+      {
+        "role": "assistant",
+        "content": "Flour only: 12 bags."
+      },
+      {
+        "role": "user",
+        "content": "Count sugar."
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "c2",
+            "name": "count",
+            "args": {
+              "item": "sugar"
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "content": "sugar: 12 bags.",
+        "name": "count",
+        "tool_call_id": "c2"
+      },
+      {
+        "role": "assistant",
+        "content": "<this answer was cut off before it finished. Answer the user's next message; carry on with the earlier request only if they ask>"
+      },
+      {
+        "role": "user",
+        "content": "Where is it?"
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "a1",
+            "name": "ask",
+            "args": {
+              "question": "Which shelf?"
+            }
+          }
+        ]
+      }
+    ],
+    "voice": [
+      {
+        "status": "sent",
+        "note": "The run started; results arrive as [event] messages."
+      },
+      null,
+      {
+        "status": "busy",
+        "hint": "Use interject."
+      },
+      {
+        "status": "delivered_to_running_agent"
+      },
+      null,
+      {
+        "status": "sent",
+        "note": "The run started; results arrive as [event] messages."
+      },
+      null,
+      {
+        "status": "cancelling"
+      },
+      null,
+      {
+        "status": "sent",
+        "note": "The run started; results arrive as [event] messages."
+      },
+      {
+        "status": "cancelled"
+      },
+      {
+        "active": false,
+        "status": "stopped",
+        "current_step": null,
+        "waiting_on_question": null,
+        "error": null
+      }
+    ],
+    "said": [
+      {
+        "text": "[event] silent: a run started: Count the stock.",
+        "speak": false
+      },
+      {
+        "text": "[event] silent: the agent is working on: count",
+        "speak": false
+      },
+      {
+        "text": "[event] The agent finished. Its answer: Flour only: 12 bags. Tell the user the outcome in one or two sentences; the full answer is on screen.",
+        "speak": true
+      },
+      {
+        "text": "[event] silent: a run started: Count sugar.",
+        "speak": false
+      },
+      {
+        "text": "[event] silent: the agent is working on: count",
+        "speak": false
+      },
+      {
+        "text": "[event] the run was cancelled.",
+        "speak": true
+      },
+      {
+        "text": "[event] silent: a run started: Where is it?",
+        "speak": false
+      },
+      {
+        "text": "[event] silent: the agent is working on: ask",
+        "speak": false
+      },
+      {
+        "text": "[event] The agent is asking the user: Which shelf? Relay the question, then call answer_question with their answer.",
+        "speak": true
+      }
+    ]
+  }
+}

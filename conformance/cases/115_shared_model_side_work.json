@@ -1,0 +1,246 @@
+{
+  "name": "115_shared_model_side_work",
+  "description": "With limits.shared_model, the title, the result digests and the turn hooks run after the run, one at a time, so the turn's own model calls never wait behind them: the title is saved but no title event reaches the stream. Their order is the order they were queued: title, digest, hooks.",
+  "host": {
+    "tools": [
+      {
+        "name": "search",
+        "params": {
+          "q": "string"
+        },
+        "result": "[Document 1, Page 1]\nRent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. "
+      }
+    ],
+    "limits": {
+      "shared_model": true
+    },
+    "results": true,
+    "digester": {
+      "model": "aux"
+    },
+    "titles": {
+      "model": "aux"
+    },
+    "turn_hooks": true,
+    "followups": {
+      "model": "aux"
+    }
+  },
+  "models": {
+    "aux": [
+      {
+        "content": "Rent question"
+      },
+      {
+        "content": "Rent is 3,500 a month."
+      },
+      {
+        "content": "[\"And the deposit?\"]"
+      }
+    ]
+  },
+  "model": [
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "search",
+          "id": "c1",
+          "args": {
+            "q": "rent"
+          }
+        }
+      ]
+    },
+    {
+      "content": "The rent is 3,500."
+    }
+  ],
+  "steps": [
+    {
+      "user": "What is the rent?"
+    }
+  ],
+  "expect": {
+    "model_calls": [
+      {
+        "tools": [
+          "search",
+          "recall_result"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "What is the rent?"
+          }
+        ]
+      },
+      {
+        "tools": [
+          "search",
+          "recall_result"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "What is the rent?"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "c1",
+                "name": "search",
+                "args": {
+                  "q": "rent"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "[Document 1, Page 1]\nRent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. ",
+            "name": "search",
+            "tool_call_id": "c1"
+          }
+        ]
+      }
+    ],
+    "other_model_calls": {
+      "aux": [
+        {
+          "tools": [],
+          "tool_choice": null,
+          "messages": [
+            {
+              "role": "system",
+              "content": "Generate concise, specific chat titles. Return only the title with no quotes or punctuation at the end. Prefer 3-7 words and include the concrete task when possible."
+            },
+            {
+              "role": "user",
+              "content": "Conversation:\nuser: What is the rent?\n\nTitle:"
+            }
+          ]
+        },
+        {
+          "tools": [],
+          "tool_choice": null,
+          "messages": [
+            {
+              "role": "system",
+              "content": "You write the note that replaces a tool result once it leaves an assistant's context. In at most three sentences, state the facts in the result that bear on the user's question: names, dates, amounts, conclusions. Keep every citation tag exactly as written. If nothing in it bears on the question, say what it covers. No preamble."
+            },
+            {
+              "role": "user",
+              "content": "Question: What is the rent?\n\nTool: search({\"q\": \"rent\"})\n\nResult:\n[Document 1, Page 1]\nRent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. "
+            }
+          ]
+        },
+        {
+          "tools": [],
+          "tool_choice": null,
+          "messages": [
+            {
+              "role": "system",
+              "content": "You suggest what the user could ask an AI assistant next, after its answer. Write 3 short follow-up requests that build on the conversation: go deeper, check something, or take the next step. Each is one sentence, at most 100 characters, written as the user would type it, in the language of the conversation. Return only a JSON array of 3 strings."
+            },
+            {
+              "role": "user",
+              "content": "User: What is the rent?\nAssistant: The rent is 3,500.\n\nJSON array:"
+            }
+          ]
+        }
+      ]
+    },
+    "messages": [
+      {
+        "role": "user",
+        "content": "What is the rent?"
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "c1",
+            "name": "search",
+            "args": {
+              "q": "rent"
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "content": "[Document 1, Page 1]\nRent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. Rent is 3,500 per month. ",
+        "name": "search",
+        "tool_call_id": "c1"
+      },
+      {
+        "role": "assistant",
+        "content": "The rent is 3,500."
+      }
+    ],
+    "steps": [
+      {
+        "events": [
+          {
+            "type": "model_start",
+            "phase": "question"
+          },
+          {
+            "type": "tool_status",
+            "text": "⏳ search"
+          },
+          {
+            "type": "step_start",
+            "stepType": "tool",
+            "stepKey": "search",
+            "index": 0,
+            "label": "search"
+          },
+          {
+            "type": "step_end",
+            "stepType": "tool",
+            "status": "completed"
+          },
+          {
+            "type": "model_start",
+            "phase": "results"
+          }
+        ],
+        "pause": null,
+        "run": "done"
+      }
+    ],
+    "turn_hooks": [
+      {
+        "thread_id": "t",
+        "run_id": "r1",
+        "turn": 1,
+        "question": "What is the rent?",
+        "answer": "The rent is 3,500.",
+        "content_seen": false
+      }
+    ],
+    "titles": [
+      "Rent question"
+    ],
+    "followups": [
+      [
+        "And the deposit?"
+      ]
+    ]
+  }
+}

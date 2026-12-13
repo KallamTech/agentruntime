@@ -1,0 +1,380 @@
+{
+  "name": "109_mcp_call_arguments",
+  "description": "A call checks its arguments against the flattened schema (as JSON Schema reads type, items, properties and required) and fails without reaching the server when they don't match; it sends only the declared properties that aren't null.",
+  "helper": "mcp_world",
+  "args": {
+    "dns": {
+      "mcp.example": [
+        "93.184.216.34"
+      ],
+      "dual.example": [
+        "93.184.216.34",
+        "2606:4700::1111"
+      ],
+      "mixed.example": [
+        "93.184.216.34",
+        "10.0.0.7"
+      ],
+      "lan.example": [
+        "192.168.1.20"
+      ],
+      "metadata.example": [
+        "169.254.169.254"
+      ],
+      "rebind.example": [
+        "127.0.0.1"
+      ],
+      "v6.example": [
+        "2001:4860:4860::8888"
+      ],
+      "mapped.example": [
+        "::ffff:10.0.0.1"
+      ],
+      "localhost": [
+        "127.0.0.1",
+        "::1"
+      ],
+      "sub.localhost": [
+        "127.0.0.1"
+      ],
+      "proxied.example": [
+        "93.184.216.34"
+      ]
+    },
+    "servers": [
+      {
+        "name": "Acme",
+        "url": "https://mcp.example/mcp"
+      }
+    ],
+    "routes": {
+      "https://mcp.example/mcp": {
+        "tools": [
+          {
+            "name": "lookup",
+            "inputSchema": {
+              "type": "object",
+              "properties": {
+                "term": {
+                  "type": "string"
+                },
+                "limit": {
+                  "type": "integer"
+                },
+                "anything": {},
+                "rows": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "integer"
+                      }
+                    },
+                    "required": [
+                      "id"
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "term"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "calls": [
+      {
+        "tool": "acme__lookup",
+        "arguments": {
+          "term": "lease",
+          "nope": 1,
+          "anything": null
+        }
+      },
+      {
+        "tool": "acme__lookup",
+        "arguments": {
+          "term": "lease",
+          "limit": 3,
+          "anything": {
+            "x": [
+              1
+            ]
+          },
+          "rows": [
+            {
+              "id": 1,
+              "extra": true
+            }
+          ]
+        }
+      },
+      {
+        "tool": "acme__lookup",
+        "arguments": {
+          "limit": 2
+        }
+      },
+      {
+        "tool": "acme__lookup",
+        "arguments": {
+          "term": "lease",
+          "limit": 2.5
+        }
+      },
+      {
+        "tool": "acme__lookup",
+        "arguments": {
+          "term": "lease",
+          "limit": null
+        }
+      },
+      {
+        "tool": "acme__lookup",
+        "arguments": {
+          "term": "lease",
+          "rows": [
+            {
+              "extra": true
+            }
+          ]
+        }
+      },
+      {
+        "tool": "acme__lookup",
+        "arguments": {
+          "term": true
+        }
+      }
+    ]
+  },
+  "expect": {
+    "other_model_calls": {},
+    "output": {
+      "servers": [
+        {
+          "tools": [
+            "acme__lookup"
+          ],
+          "sent": [
+            {
+              "method": "POST",
+              "url": "https://mcp.example/mcp",
+              "rpc": "initialize",
+              "headers": {
+                "accept": "application/json, text/event-stream",
+                "content-type": "application/json",
+                "mcp-protocol-version": "2025-06-18"
+              },
+              "addresses": [
+                "93.184.216.34"
+              ],
+              "proxy": false,
+              "verify": true
+            },
+            {
+              "method": "POST",
+              "url": "https://mcp.example/mcp",
+              "rpc": "notifications/initialized",
+              "headers": {
+                "accept": "application/json, text/event-stream",
+                "content-type": "application/json",
+                "mcp-protocol-version": "2025-06-18",
+                "mcp-session-id": "s-1"
+              },
+              "addresses": [
+                "93.184.216.34"
+              ],
+              "proxy": false,
+              "verify": true
+            },
+            {
+              "method": "POST",
+              "url": "https://mcp.example/mcp",
+              "rpc": "tools/list",
+              "headers": {
+                "accept": "application/json, text/event-stream",
+                "content-type": "application/json",
+                "mcp-protocol-version": "2025-06-18",
+                "mcp-session-id": "s-1"
+              },
+              "addresses": [
+                "93.184.216.34"
+              ],
+              "proxy": false,
+              "verify": true
+            },
+            {
+              "method": "DELETE",
+              "url": "https://mcp.example/mcp",
+              "rpc": null,
+              "headers": {
+                "accept": "application/json, text/event-stream",
+                "content-type": "application/json",
+                "mcp-protocol-version": "2025-06-18",
+                "mcp-session-id": "s-1"
+              },
+              "addresses": [
+                "93.184.216.34"
+              ],
+              "proxy": false,
+              "verify": true
+            },
+            {
+              "method": "POST",
+              "url": "https://mcp.example/mcp",
+              "rpc": "initialize",
+              "headers": {
+                "accept": "application/json, text/event-stream",
+                "content-type": "application/json",
+                "mcp-protocol-version": "2025-06-18"
+              },
+              "addresses": [
+                "93.184.216.34"
+              ],
+              "proxy": false,
+              "verify": true
+            },
+            {
+              "method": "POST",
+              "url": "https://mcp.example/mcp",
+              "rpc": "notifications/initialized",
+              "headers": {
+                "accept": "application/json, text/event-stream",
+                "content-type": "application/json",
+                "mcp-protocol-version": "2025-06-18",
+                "mcp-session-id": "s-1"
+              },
+              "addresses": [
+                "93.184.216.34"
+              ],
+              "proxy": false,
+              "verify": true
+            },
+            {
+              "method": "POST",
+              "url": "https://mcp.example/mcp",
+              "rpc": "tools/call",
+              "headers": {
+                "accept": "application/json, text/event-stream",
+                "content-type": "application/json",
+                "mcp-protocol-version": "2025-06-18",
+                "mcp-session-id": "s-1"
+              },
+              "addresses": [
+                "93.184.216.34"
+              ],
+              "proxy": false,
+              "verify": true
+            },
+            {
+              "method": "DELETE",
+              "url": "https://mcp.example/mcp",
+              "rpc": null,
+              "headers": {
+                "accept": "application/json, text/event-stream",
+                "content-type": "application/json",
+                "mcp-protocol-version": "2025-06-18",
+                "mcp-session-id": "s-1"
+              },
+              "addresses": [
+                "93.184.216.34"
+              ],
+              "proxy": false,
+              "verify": true
+            },
+            {
+              "method": "POST",
+              "url": "https://mcp.example/mcp",
+              "rpc": "initialize",
+              "headers": {
+                "accept": "application/json, text/event-stream",
+                "content-type": "application/json",
+                "mcp-protocol-version": "2025-06-18"
+              },
+              "addresses": [
+                "93.184.216.34"
+              ],
+              "proxy": false,
+              "verify": true
+            },
+            {
+              "method": "POST",
+              "url": "https://mcp.example/mcp",
+              "rpc": "notifications/initialized",
+              "headers": {
+                "accept": "application/json, text/event-stream",
+                "content-type": "application/json",
+                "mcp-protocol-version": "2025-06-18",
+                "mcp-session-id": "s-1"
+              },
+              "addresses": [
+                "93.184.216.34"
+              ],
+              "proxy": false,
+              "verify": true
+            },
+            {
+              "method": "POST",
+              "url": "https://mcp.example/mcp",
+              "rpc": "tools/call",
+              "headers": {
+                "accept": "application/json, text/event-stream",
+                "content-type": "application/json",
+                "mcp-protocol-version": "2025-06-18",
+                "mcp-session-id": "s-1"
+              },
+              "addresses": [
+                "93.184.216.34"
+              ],
+              "proxy": false,
+              "verify": true
+            },
+            {
+              "method": "DELETE",
+              "url": "https://mcp.example/mcp",
+              "rpc": null,
+              "headers": {
+                "accept": "application/json, text/event-stream",
+                "content-type": "application/json",
+                "mcp-protocol-version": "2025-06-18",
+                "mcp-session-id": "s-1"
+              },
+              "addresses": [
+                "93.184.216.34"
+              ],
+              "proxy": false,
+              "verify": true
+            }
+          ]
+        }
+      ],
+      "calls": [
+        {
+          "result": "{\"term\": \"lease\"}"
+        },
+        {
+          "result": "{\"anything\": {\"x\": [1]}, \"limit\": 3, \"rows\": [{\"extra\": true, \"id\": 1}], \"term\": \"lease\"}"
+        },
+        {
+          "error": "Received tool input did not match expected schema"
+        },
+        {
+          "error": "Received tool input did not match expected schema"
+        },
+        {
+          "error": "Received tool input did not match expected schema"
+        },
+        {
+          "error": "Received tool input did not match expected schema"
+        },
+        {
+          "error": "Received tool input did not match expected schema"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,151 @@
+{
+  "name": "181_search_extra_rankings",
+  "description": "PageIndex.search fuses the host's extra rankings of pages after the word and meaning rankings, each page once per ranking; refs to pages the index doesn't hold are dropped. A graph ranking (pages that mention the entities named in the query) lifts a page the words alone rank lower.",
+  "helper": "search",
+  "args": {
+    "embedder": false,
+    "ops": [
+      {
+        "op": "put",
+        "doc": "1",
+        "title": "Supply",
+        "pages": [
+          "Acme supplies widgets to Globex. Widgets, widgets.",
+          "The contract term is two years."
+        ]
+      },
+      {
+        "op": "put",
+        "doc": "2",
+        "title": "Board",
+        "pages": [
+          "The board met about widgets."
+        ]
+      },
+      {
+        "op": "search",
+        "query": "widgets"
+      },
+      {
+        "op": "search",
+        "query": "widgets",
+        "rankings": [
+          [
+            {
+              "doc": "2",
+              "page": 1
+            },
+            {
+              "doc": "2",
+              "page": 1
+            },
+            {
+              "doc": "9",
+              "page": 1
+            }
+          ]
+        ]
+      },
+      {
+        "op": "search",
+        "query": "widgets",
+        "rankings": [
+          [
+            {
+              "doc": "1",
+              "page": 2
+            }
+          ],
+          [
+            {
+              "doc": "1",
+              "page": 2
+            }
+          ]
+        ],
+        "limit": 2
+      },
+      {
+        "op": "search",
+        "query": "widgets",
+        "rankings": []
+      },
+      {
+        "op": "search",
+        "query": "...",
+        "rankings": [
+          [
+            {
+              "doc": "1",
+              "page": 1
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "expect": {
+    "other_model_calls": {},
+    "output": [
+      null,
+      null,
+      [
+        {
+          "doc": "1",
+          "title": "Supply",
+          "page": 1,
+          "text": "Acme supplies widgets to Globex. Widgets, widgets."
+        },
+        {
+          "doc": "2",
+          "title": "Board",
+          "page": 1,
+          "text": "The board met about widgets."
+        }
+      ],
+      [
+        {
+          "doc": "2",
+          "title": "Board",
+          "page": 1,
+          "text": "The board met about widgets."
+        },
+        {
+          "doc": "1",
+          "title": "Supply",
+          "page": 1,
+          "text": "Acme supplies widgets to Globex. Widgets, widgets."
+        }
+      ],
+      [
+        {
+          "doc": "1",
+          "title": "Supply",
+          "page": 2,
+          "text": "The contract term is two years."
+        },
+        {
+          "doc": "1",
+          "title": "Supply",
+          "page": 1,
+          "text": "Acme supplies widgets to Globex. Widgets, widgets."
+        }
+      ],
+      [
+        {
+          "doc": "1",
+          "title": "Supply",
+          "page": 1,
+          "text": "Acme supplies widgets to Globex. Widgets, widgets."
+        },
+        {
+          "doc": "2",
+          "title": "Board",
+          "page": 1,
+          "text": "The board met about widgets."
+        }
+      ],
+      []
+    ]
+  }
+}

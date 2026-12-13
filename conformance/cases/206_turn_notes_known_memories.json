@@ -1,0 +1,131 @@
+{
+  "name": "206_turn_notes_known_memories",
+  "description": "TurnNotes puts the extractor's known memories, numbered, between the exchange and \"JSON object:\", and reads its memories against them: a known memory unchanged is left out and \"replaces\" takes the known memory's key.",
+  "host": {
+    "memories": {
+      "entries": [
+        {
+          "type": "fact",
+          "content": "The oven repair is booked with Ovenfix for Thursday at 10:00; reference OF-2291."
+        },
+        {
+          "type": "fact",
+          "content": "The owner's bakery is named Linden Street Bakery."
+        }
+      ]
+    },
+    "memory_extract": {
+      "model": "memory",
+      "store": true
+    },
+    "followups": {
+      "model": "follow",
+      "count": 1
+    },
+    "turn_notes": {
+      "model": "notes"
+    }
+  },
+  "model": [
+    {
+      "content": "Noted: the repair is on Friday at 9:00 now."
+    }
+  ],
+  "models": {
+    "notes": [
+      {
+        "content": "{\"memories\": [{\"type\": \"fact\", \"content\": \"The oven repair is booked with Ovenfix for Friday at 9:00; reference OF-2291.\", \"replaces\": 1}, {\"type\": \"fact\", \"content\": \"The owner's bakery is named Linden Street Bakery.\"}], \"followups\": [\"Remind me on Thursday to clear the oven\"]}"
+      }
+    ]
+  },
+  "steps": [
+    {
+      "user": "The oven repair at the bakery moved to Friday at 9:00."
+    }
+  ],
+  "expect": {
+    "model_calls": [
+      {
+        "tools": [
+          "recall_memory",
+          "store_memory"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "The oven repair at the bakery moved to Friday at 9:00."
+          }
+        ]
+      }
+    ],
+    "other_model_calls": {
+      "notes": [
+        {
+          "tools": [],
+          "tool_choice": null,
+          "messages": [
+            {
+              "role": "system",
+              "content": "You review an exchange between a user and an AI assistant and do two things.\n\n1. Memories: extract the information worth remembering in later conversations. Kinds of memory:\n- fact: key facts about the subject at hand (dates, names, amounts)\n- decision: decisions or conclusions reached\n- finding: important findings from documents or tool results\n- preference: preferences the user expressed\nOnly extract genuinely important information. Skip greetings, small talk, questions without answers, and repetition of already-known information. Write each memory in one or two sentences.\n\n2. Follow-ups: suggest 1 short requests the user could make next that build on the conversation: go deeper, check something, or take the next step. Each is one sentence, at most 100 characters, written as the user would type it, in the language of the conversation.\n\nReply with one JSON object only: {\"memories\": [{\"type\": \"<kind>\", \"content\": \"<the memory>\"}], \"followups\": [\"<request>\"]}. Use [] for memories when nothing is worth remembering."
+            },
+            {
+              "role": "user",
+              "content": "User: The oven repair at the bakery moved to Friday at 9:00.\nAssistant: Noted: the repair is on Friday at 9:00 now.\n\nAlready remembered:\n1. [fact] The oven repair is booked with Ovenfix for Thursday at 10:00; reference OF-2291.\n2. [fact] The owner's bakery is named Linden Street Bakery.\n\nReturn only what is not already remembered, however it is worded. When the exchange changes one of these, write it as it now stands and add \"replaces\": <its number>.\n\nJSON object:"
+            }
+          ]
+        }
+      ]
+    },
+    "messages": [
+      {
+        "role": "user",
+        "content": "The oven repair at the bakery moved to Friday at 9:00."
+      },
+      {
+        "role": "assistant",
+        "content": "Noted: the repair is on Friday at 9:00 now."
+      }
+    ],
+    "steps": [
+      {
+        "events": [
+          {
+            "type": "model_start",
+            "phase": "question"
+          }
+        ],
+        "pause": null,
+        "run": "done"
+      }
+    ],
+    "memories": [
+      {
+        "key": "79b0aed855541724b9790cf76ad2aaad6f809165ed093d45b64b1bd8ac145a4f",
+        "type": "fact",
+        "content": "The oven repair is booked with Ovenfix for Friday at 9:00; reference OF-2291."
+      }
+    ],
+    "followups": [
+      [
+        "Remind me on Thursday to clear the oven"
+      ]
+    ],
+    "memory_store": [
+      {
+        "key": "79b0aed855541724b9790cf76ad2aaad6f809165ed093d45b64b1bd8ac145a4f",
+        "type": "fact",
+        "content": "The oven repair is booked with Ovenfix for Friday at 9:00; reference OF-2291."
+      },
+      {
+        "key": "52e8917dbc146aad928ff46175878d78704d251b9b6121a77293742ca45c1604",
+        "type": "fact",
+        "content": "The owner's bakery is named Linden Street Bakery."
+      }
+    ]
+  }
+}

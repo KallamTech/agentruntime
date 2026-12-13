@@ -1,0 +1,308 @@
+{
+  "name": "101_mcp_redirect_headers",
+  "description": "Redirects are followed by the module, each hop checked: a hop to the same origin keeps the server's headers, a hop to another origin loses all of them (Authorization and custom ones), and a session id goes back only to the origin that gave it. Invalid and duplicate tool names from a server are dropped without failing the rest.",
+  "helper": "mcp_world",
+  "args": {
+    "dns": {
+      "mcp.example": [
+        "93.184.216.34"
+      ],
+      "dual.example": [
+        "93.184.216.34",
+        "2606:4700::1111"
+      ],
+      "mixed.example": [
+        "93.184.216.34",
+        "10.0.0.7"
+      ],
+      "lan.example": [
+        "192.168.1.20"
+      ],
+      "metadata.example": [
+        "169.254.169.254"
+      ],
+      "rebind.example": [
+        "127.0.0.1"
+      ],
+      "v6.example": [
+        "2001:4860:4860::8888"
+      ],
+      "mapped.example": [
+        "::ffff:10.0.0.1"
+      ],
+      "localhost": [
+        "127.0.0.1",
+        "::1"
+      ],
+      "sub.localhost": [
+        "127.0.0.1"
+      ],
+      "proxied.example": [
+        "93.184.216.34"
+      ],
+      "other.example": [
+        "93.184.216.35"
+      ]
+    },
+    "servers": [
+      {
+        "name": "Acme",
+        "url": "https://mcp.example/mcp",
+        "headers": {
+          "Authorization": "Bearer secret-token",
+          "X-Api-Key": "k-123"
+        }
+      }
+    ],
+    "routes": {
+      "https://mcp.example/mcp": {
+        "redirect": 307,
+        "location": "/v2/mcp"
+      },
+      "https://mcp.example/v2/mcp": {
+        "redirect": 308,
+        "location": "https://other.example/mcp"
+      },
+      "https://other.example/mcp": {
+        "session": "s-other",
+        "tools": [
+          {
+            "name": "lookup",
+            "description": "Look a term up.",
+            "inputSchema": {
+              "type": "object",
+              "properties": {
+                "term": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          {
+            "name": "bad name"
+          },
+          {
+            "name": "lookup"
+          },
+          {
+            "name": "fetch"
+          }
+        ]
+      }
+    }
+  },
+  "expect": {
+    "other_model_calls": {},
+    "output": {
+      "servers": [
+        {
+          "tools": [
+            "acme__lookup",
+            "acme__fetch"
+          ],
+          "sent": [
+            {
+              "method": "POST",
+              "url": "https://mcp.example/mcp",
+              "rpc": "initialize",
+              "headers": {
+                "authorization": "Bearer secret-token",
+                "x-api-key": "k-123",
+                "accept": "application/json, text/event-stream",
+                "content-type": "application/json",
+                "mcp-protocol-version": "2025-06-18"
+              },
+              "addresses": [
+                "93.184.216.34"
+              ],
+              "proxy": false,
+              "verify": true
+            },
+            {
+              "method": "POST",
+              "url": "https://mcp.example/v2/mcp",
+              "rpc": "initialize",
+              "headers": {
+                "authorization": "Bearer secret-token",
+                "x-api-key": "k-123",
+                "accept": "application/json, text/event-stream",
+                "content-type": "application/json",
+                "mcp-protocol-version": "2025-06-18"
+              },
+              "addresses": [
+                "93.184.216.34"
+              ],
+              "proxy": false,
+              "verify": true
+            },
+            {
+              "method": "POST",
+              "url": "https://other.example/mcp",
+              "rpc": "initialize",
+              "headers": {
+                "accept": "application/json, text/event-stream",
+                "content-type": "application/json",
+                "mcp-protocol-version": "2025-06-18"
+              },
+              "addresses": [
+                "93.184.216.35"
+              ],
+              "proxy": false,
+              "verify": true
+            },
+            {
+              "method": "POST",
+              "url": "https://mcp.example/mcp",
+              "rpc": "notifications/initialized",
+              "headers": {
+                "authorization": "Bearer secret-token",
+                "x-api-key": "k-123",
+                "accept": "application/json, text/event-stream",
+                "content-type": "application/json",
+                "mcp-protocol-version": "2025-06-18"
+              },
+              "addresses": [
+                "93.184.216.34"
+              ],
+              "proxy": false,
+              "verify": true
+            },
+            {
+              "method": "POST",
+              "url": "https://mcp.example/v2/mcp",
+              "rpc": "notifications/initialized",
+              "headers": {
+                "authorization": "Bearer secret-token",
+                "x-api-key": "k-123",
+                "accept": "application/json, text/event-stream",
+                "content-type": "application/json",
+                "mcp-protocol-version": "2025-06-18"
+              },
+              "addresses": [
+                "93.184.216.34"
+              ],
+              "proxy": false,
+              "verify": true
+            },
+            {
+              "method": "POST",
+              "url": "https://other.example/mcp",
+              "rpc": "notifications/initialized",
+              "headers": {
+                "accept": "application/json, text/event-stream",
+                "content-type": "application/json",
+                "mcp-protocol-version": "2025-06-18",
+                "mcp-session-id": "s-other"
+              },
+              "addresses": [
+                "93.184.216.35"
+              ],
+              "proxy": false,
+              "verify": true
+            },
+            {
+              "method": "POST",
+              "url": "https://mcp.example/mcp",
+              "rpc": "tools/list",
+              "headers": {
+                "authorization": "Bearer secret-token",
+                "x-api-key": "k-123",
+                "accept": "application/json, text/event-stream",
+                "content-type": "application/json",
+                "mcp-protocol-version": "2025-06-18"
+              },
+              "addresses": [
+                "93.184.216.34"
+              ],
+              "proxy": false,
+              "verify": true
+            },
+            {
+              "method": "POST",
+              "url": "https://mcp.example/v2/mcp",
+              "rpc": "tools/list",
+              "headers": {
+                "authorization": "Bearer secret-token",
+                "x-api-key": "k-123",
+                "accept": "application/json, text/event-stream",
+                "content-type": "application/json",
+                "mcp-protocol-version": "2025-06-18"
+              },
+              "addresses": [
+                "93.184.216.34"
+              ],
+              "proxy": false,
+              "verify": true
+            },
+            {
+              "method": "POST",
+              "url": "https://other.example/mcp",
+              "rpc": "tools/list",
+              "headers": {
+                "accept": "application/json, text/event-stream",
+                "content-type": "application/json",
+                "mcp-protocol-version": "2025-06-18",
+                "mcp-session-id": "s-other"
+              },
+              "addresses": [
+                "93.184.216.35"
+              ],
+              "proxy": false,
+              "verify": true
+            },
+            {
+              "method": "DELETE",
+              "url": "https://mcp.example/mcp",
+              "rpc": null,
+              "headers": {
+                "authorization": "Bearer secret-token",
+                "x-api-key": "k-123",
+                "accept": "application/json, text/event-stream",
+                "content-type": "application/json",
+                "mcp-protocol-version": "2025-06-18"
+              },
+              "addresses": [
+                "93.184.216.34"
+              ],
+              "proxy": false,
+              "verify": true
+            },
+            {
+              "method": "DELETE",
+              "url": "https://mcp.example/v2/mcp",
+              "rpc": null,
+              "headers": {
+                "authorization": "Bearer secret-token",
+                "x-api-key": "k-123",
+                "accept": "application/json, text/event-stream",
+                "content-type": "application/json",
+                "mcp-protocol-version": "2025-06-18"
+              },
+              "addresses": [
+                "93.184.216.34"
+              ],
+              "proxy": false,
+              "verify": true
+            },
+            {
+              "method": "DELETE",
+              "url": "https://other.example/mcp",
+              "rpc": null,
+              "headers": {
+                "accept": "application/json, text/event-stream",
+                "content-type": "application/json",
+                "mcp-protocol-version": "2025-06-18",
+                "mcp-session-id": "s-other"
+              },
+              "addresses": [
+                "93.184.216.35"
+              ],
+              "proxy": false,
+              "verify": true
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

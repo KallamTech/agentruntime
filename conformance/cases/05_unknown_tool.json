@@ -1,0 +1,148 @@
+{
+  "name": "05_unknown_tool",
+  "description": "A call to a tool the host does not offer is answered, not run.",
+  "host": {
+    "tools": [
+      {
+        "name": "search",
+        "description": "Search the documents.",
+        "params": {
+          "query": "string"
+        },
+        "result": "Found {query}."
+      }
+    ]
+  },
+  "model": [
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "missing",
+          "id": "c1",
+          "args": {}
+        }
+      ]
+    },
+    {
+      "content": "Sorry."
+    }
+  ],
+  "steps": [
+    {
+      "user": "Q"
+    }
+  ],
+  "expect": {
+    "model_calls": [
+      {
+        "tools": [
+          "search"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Q"
+          }
+        ]
+      },
+      {
+        "tools": [
+          "search"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Q"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "c1",
+                "name": "missing",
+                "args": {}
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Unknown tool: missing",
+            "name": "missing",
+            "tool_call_id": "c1"
+          }
+        ]
+      }
+    ],
+    "messages": [
+      {
+        "role": "user",
+        "content": "Q"
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "c1",
+            "name": "missing",
+            "args": {}
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "content": "Unknown tool: missing",
+        "name": "missing",
+        "tool_call_id": "c1"
+      },
+      {
+        "role": "assistant",
+        "content": "Sorry."
+      }
+    ],
+    "steps": [
+      {
+        "events": [
+          {
+            "type": "model_start",
+            "phase": "question"
+          },
+          {
+            "type": "tool_status",
+            "text": "⏳ missing"
+          },
+          {
+            "type": "step_start",
+            "stepType": "tool",
+            "stepKey": "missing",
+            "index": 0,
+            "label": "missing"
+          },
+          {
+            "type": "step_end",
+            "stepType": "tool",
+            "status": "failed"
+          },
+          {
+            "type": "model_start",
+            "phase": "results"
+          }
+        ],
+        "pause": null,
+        "run": "done"
+      }
+    ]
+  }
+}

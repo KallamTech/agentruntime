@@ -1,0 +1,331 @@
+{
+  "name": "180_knowledge_tools",
+  "description": "knowledge_module offers explore_knowledge, and relate when writable. explore_knowledge shows an entity's relations and mentions with citations from the documents the run may read, or says nothing is known; relate stores a relation by the run's author, which every run then sees, after checking it.",
+  "helper": "knowledge",
+  "args": {
+    "ops": [
+      {
+        "op": "put",
+        "doc": "1",
+        "page": 1,
+        "entities": [
+          {
+            "name": "Acme Corp",
+            "kind": "organization"
+          },
+          {
+            "name": "Globex Ltd",
+            "kind": "organization"
+          },
+          {
+            "name": "Jane Doe",
+            "kind": "person"
+          }
+        ],
+        "relations": [
+          {
+            "source": "Jane Doe",
+            "relation": "works for",
+            "target": "Acme Corp"
+          },
+          {
+            "source": "Acme Corp",
+            "relation": "supplies",
+            "target": "Globex Ltd"
+          },
+          {
+            "source": "Acme Corp",
+            "relation": "owns",
+            "target": "Initech"
+          }
+        ]
+      },
+      {
+        "op": "put",
+        "doc": "1",
+        "page": 2,
+        "entities": [
+          {
+            "name": "ACME CORP",
+            "kind": "organization"
+          },
+          {
+            "name": "Globex Ltd",
+            "kind": "organization"
+          }
+        ],
+        "relations": [
+          {
+            "source": "acme corp",
+            "relation": "Supplies",
+            "target": "globex ltd"
+          }
+        ]
+      },
+      {
+        "op": "put",
+        "doc": "2",
+        "page": 4,
+        "entities": [
+          {
+            "name": "Acme",
+            "kind": "organization"
+          },
+          {
+            "name": "Acme Corp",
+            "kind": "person"
+          },
+          {
+            "name": "Jane Doe",
+            "kind": "person"
+          }
+        ],
+        "relations": [
+          {
+            "source": "Jane Doe",
+            "relation": "founded",
+            "target": "Acme Corp"
+          }
+        ]
+      },
+      {
+        "op": "tools"
+      },
+      {
+        "op": "tools",
+        "configurable": {
+          "writable": false
+        }
+      },
+      {
+        "op": "call",
+        "tool": "explore_knowledge",
+        "args": {
+          "name": "acme corp"
+        }
+      },
+      {
+        "op": "call",
+        "tool": "explore_knowledge",
+        "args": {
+          "name": "Acme Corp"
+        },
+        "configurable": {
+          "docs": [
+            "2"
+          ]
+        }
+      },
+      {
+        "op": "call",
+        "tool": "explore_knowledge",
+        "args": {
+          "name": " Initech "
+        },
+        "configurable": {
+          "docs": [
+            "2"
+          ]
+        }
+      },
+      {
+        "op": "call",
+        "tool": "explore_knowledge",
+        "args": {
+          "name": "  "
+        }
+      },
+      {
+        "op": "call",
+        "tool": "relate",
+        "args": {
+          "source": " Jane  Doe ",
+          "relation": "Is Married To",
+          "target": "John Doe"
+        },
+        "configurable": {
+          "by": "researcher"
+        }
+      },
+      {
+        "op": "call",
+        "tool": "relate",
+        "args": {
+          "source": "Jane Doe",
+          "relation": "is married to",
+          "target": "John Doe"
+        }
+      },
+      {
+        "op": "call",
+        "tool": "relate",
+        "args": {
+          "source": "Jane Doe",
+          "relation": "is married to",
+          "target": "john doe"
+        },
+        "configurable": {
+          "by": "researcher"
+        }
+      },
+      {
+        "op": "call",
+        "tool": "relate",
+        "args": {
+          "source": "Jane Doe",
+          "relation": " ",
+          "target": "John Doe"
+        }
+      },
+      {
+        "op": "call",
+        "tool": "relate",
+        "args": {
+          "source": "Jane Doe",
+          "relation": "is",
+          "target": " JANE doe"
+        }
+      },
+      {
+        "op": "call",
+        "tool": "relate",
+        "args": {
+          "source": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "relation": "is",
+          "target": "y"
+        }
+      },
+      {
+        "op": "call",
+        "tool": "relate",
+        "args": {
+          "source": "x",
+          "relation": "rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr",
+          "target": "y"
+        }
+      },
+      {
+        "op": "add",
+        "source": "Jane Doe",
+        "relation": "knows",
+        "target": "John Doe",
+        "by": "  "
+      },
+      {
+        "op": "call",
+        "tool": "explore_knowledge",
+        "args": {
+          "name": "Jane Doe"
+        },
+        "configurable": {
+          "docs": []
+        }
+      },
+      {
+        "op": "call",
+        "tool": "explore_knowledge",
+        "args": {
+          "name": "Jane Doe"
+        }
+      },
+      {
+        "op": "named",
+        "text": "Is John Doe related to anyone?",
+        "docs": []
+      },
+      {
+        "op": "remove",
+        "doc": "1"
+      },
+      {
+        "op": "remove",
+        "doc": "2"
+      },
+      {
+        "op": "about",
+        "name": "john doe"
+      },
+      {
+        "op": "label",
+        "tool": "explore_knowledge",
+        "args": {
+          "name": "Acme Corp"
+        }
+      },
+      {
+        "op": "label",
+        "tool": "relate",
+        "args": {
+          "source": "Jane Doe",
+          "relation": "works for",
+          "target": "Acme Corp"
+        }
+      }
+    ]
+  },
+  "expect": {
+    "other_model_calls": {},
+    "output": [
+      null,
+      null,
+      null,
+      [
+        "explore_knowledge",
+        "relate"
+      ],
+      [
+        "explore_knowledge"
+      ],
+      "Acme Corp (organization)\n\nRelations:\n- Acme Corp supplies Globex Ltd [Document 1, Page 1] [Document 1, Page 2]\n- Jane Doe works for Acme Corp [Document 1, Page 1]\n- Jane Doe founded Acme Corp [Document 2, Page 4]\n\nMentioned in: [Document 1, Page 1], [Document 1, Page 2], [Document 2, Page 4]",
+      "Acme Corp (person)\n\nRelations:\n- Jane Doe founded Acme Corp [Document 2, Page 4]\n\nMentioned in: [Document 2, Page 4]",
+      "Nothing is known about \"Initech\". Search the documents for it instead.",
+      {
+        "error": "Name something to look up."
+      },
+      "Noted: Jane Doe is married to John Doe.",
+      "Noted: Jane Doe is married to John Doe.",
+      "Noted: Jane Doe is married to john doe.",
+      {
+        "error": "A relation needs a source, a relation and a target."
+      },
+      {
+        "error": "A relation joins two different things."
+      },
+      {
+        "error": "A name is limited to 120 characters."
+      },
+      {
+        "error": "A relation is limited to 60 characters."
+      },
+      {
+        "error": "A relation needs someone who added it."
+      },
+      "Jane Doe (other)\n\nRelations:\n- Jane Doe is married to John Doe (added by agent, researcher)",
+      "Jane Doe (person)\n\nRelations:\n- Jane Doe is married to John Doe (added by agent, researcher)\n- Jane Doe works for Acme Corp [Document 1, Page 1]\n- Jane Doe founded Acme Corp [Document 2, Page 4]\n\nMentioned in: [Document 1, Page 1], [Document 2, Page 4]",
+      [
+        "John Doe"
+      ],
+      2,
+      1,
+      {
+        "name": "John Doe",
+        "kind": "other",
+        "relations": [
+          {
+            "source": "Jane Doe",
+            "relation": "is married to",
+            "target": "John Doe",
+            "refs": [],
+            "by": [
+              "agent",
+              "researcher"
+            ]
+          }
+        ],
+        "mentions": []
+      },
+      "Looking up Acme Corp",
+      "Noting how Jane Doe relates to Acme Corp"
+    ]
+  }
+}

@@ -1,0 +1,243 @@
+{
+  "name": "243_context_line",
+  "description": "With context_line, the trailing note ends its parts before the plan with a line saying how many tokens the conversation is, of which window, and where compaction starts; it is counted at the turn's first call and stays the same for the turn.",
+  "host": {
+    "tools": [
+      {
+        "name": "read",
+        "params": {
+          "doc": "string"
+        },
+        "result": "The lease runs three years."
+      }
+    ],
+    "context_window": 100000,
+    "limits": {
+      "context_line": true
+    }
+  },
+  "model": [
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "read",
+          "id": "r1",
+          "args": {
+            "doc": "lease"
+          }
+        }
+      ]
+    },
+    {
+      "content": "Three years."
+    },
+    {
+      "content": "4,250."
+    }
+  ],
+  "steps": [
+    {
+      "user": "How long?"
+    },
+    {
+      "user": "Rent?"
+    }
+  ],
+  "expect": {
+    "model_calls": [
+      {
+        "tools": [
+          "read"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "How long?"
+          },
+          {
+            "role": "system",
+            "content": "[Context] This conversation is about 7 tokens of your 100,000-token context window; from 60,000 tokens, its earlier messages are folded into a summary. Keep tool calls lean: edit rather than rewrite, and recall_result what was put away rather than fetching it again."
+          }
+        ]
+      },
+      {
+        "tools": [
+          "read"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "How long?"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "r1",
+                "name": "read",
+                "args": {
+                  "doc": "lease"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "The lease runs three years.",
+            "name": "read",
+            "tool_call_id": "r1"
+          },
+          {
+            "role": "system",
+            "content": "[Context] This conversation is about 7 tokens of your 100,000-token context window; from 60,000 tokens, its earlier messages are folded into a summary. Keep tool calls lean: edit rather than rewrite, and recall_result what was put away rather than fetching it again."
+          }
+        ]
+      },
+      {
+        "tools": [
+          "read"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "How long?"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "r1",
+                "name": "read",
+                "args": {
+                  "doc": "lease"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "The lease runs three years.",
+            "name": "read",
+            "tool_call_id": "r1"
+          },
+          {
+            "role": "assistant",
+            "content": "Three years."
+          },
+          {
+            "role": "user",
+            "content": "Rent?"
+          },
+          {
+            "role": "system",
+            "content": "[Context] This conversation is about 41 tokens of your 100,000-token context window; from 60,000 tokens, its earlier messages are folded into a summary. Keep tool calls lean: edit rather than rewrite, and recall_result what was put away rather than fetching it again."
+          }
+        ]
+      }
+    ],
+    "messages": [
+      {
+        "role": "user",
+        "content": "How long?"
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "r1",
+            "name": "read",
+            "args": {
+              "doc": "lease"
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "content": "The lease runs three years.",
+        "name": "read",
+        "tool_call_id": "r1"
+      },
+      {
+        "role": "assistant",
+        "content": "Three years."
+      },
+      {
+        "role": "user",
+        "content": "Rent?"
+      },
+      {
+        "role": "assistant",
+        "content": "4,250."
+      }
+    ],
+    "steps": [
+      {
+        "events": [
+          {
+            "type": "model_start",
+            "phase": "question"
+          },
+          {
+            "type": "tool_status",
+            "text": "⏳ read"
+          },
+          {
+            "type": "step_start",
+            "stepType": "tool",
+            "stepKey": "read",
+            "index": 0,
+            "label": "read"
+          },
+          {
+            "type": "step_end",
+            "stepType": "tool",
+            "status": "completed"
+          },
+          {
+            "type": "model_start",
+            "phase": "results"
+          }
+        ],
+        "pause": null,
+        "run": "done"
+      },
+      {
+        "events": [
+          {
+            "type": "model_start",
+            "phase": "question"
+          },
+          {
+            "type": "number_verify",
+            "unverified": [
+              "4,250"
+            ],
+            "total": 1
+          }
+        ],
+        "pause": null,
+        "run": "done"
+      }
+    ]
+  }
+}

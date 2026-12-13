@@ -1,0 +1,253 @@
+{
+  "name": "196_draft_kinds_code",
+  "description": "A draft of kind code is source text with a language (stripped and ASCII-lower-cased); it is edited and proposed like a document. read_draft and list_drafts name the kind (python code). A document exports as markdown, code as plain text with its language's extension (txt for a language the sandbox doesn't run). With a sandbox, the module also offers run_draft, which runs a code draft's latest or given version and returns what the program printed as run_code does; other kinds and languages the sandbox can't run come back as text.",
+  "helper": "drafting",
+  "args": {
+    "sandbox": true,
+    "ops": [
+      {
+        "op": "tools"
+      },
+      {
+        "op": "create",
+        "title": "Totals",
+        "content": "print(1 + 1)",
+        "by": "agent",
+        "kind": "code",
+        "language": " Python "
+      },
+      {
+        "op": "create",
+        "title": "Query",
+        "content": "SELECT 1;",
+        "by": "agent",
+        "kind": "code",
+        "language": "SQL"
+      },
+      {
+        "op": "create",
+        "title": "Nameless",
+        "content": "x",
+        "by": "agent",
+        "kind": "code"
+      },
+      {
+        "op": "create",
+        "title": "Odd",
+        "content": "x",
+        "by": "agent",
+        "kind": "code",
+        "language": "c sharp"
+      },
+      {
+        "op": "create",
+        "title": "Memo",
+        "content": "# Memo",
+        "by": "agent"
+      },
+      {
+        "op": "apply",
+        "id": "1",
+        "edit": {
+          "operation": "append",
+          "content": "print(2)"
+        },
+        "by": "agent"
+      },
+      {
+        "op": "call",
+        "tool": "edit_draft",
+        "args": {
+          "draft": "1",
+          "operation": "replace",
+          "content": "print(3)"
+        },
+        "configurable": {
+          "compose": {
+            "draft": "1"
+          }
+        }
+      },
+      {
+        "op": "pending",
+        "id": "1"
+      },
+      {
+        "op": "call",
+        "tool": "read_draft",
+        "args": {
+          "draft": "1"
+        }
+      },
+      {
+        "op": "call",
+        "tool": "list_drafts",
+        "args": {}
+      },
+      {
+        "op": "export",
+        "id": "1"
+      },
+      {
+        "op": "export",
+        "id": "2"
+      },
+      {
+        "op": "export",
+        "id": "3"
+      },
+      {
+        "op": "call",
+        "tool": "run_draft",
+        "args": {
+          "draft": "1"
+        }
+      },
+      {
+        "op": "call",
+        "tool": "run_draft",
+        "args": {
+          "draft": "1",
+          "version": 1
+        }
+      },
+      {
+        "op": "call",
+        "tool": "run_draft",
+        "args": {
+          "draft": "1",
+          "version": 7
+        }
+      },
+      {
+        "op": "call",
+        "tool": "run_draft",
+        "args": {
+          "draft": "2"
+        }
+      },
+      {
+        "op": "call",
+        "tool": "run_draft",
+        "args": {
+          "draft": "3"
+        }
+      },
+      {
+        "op": "call",
+        "tool": "run_draft",
+        "args": {
+          "draft": "9"
+        }
+      },
+      {
+        "op": "label",
+        "tool": "run_draft",
+        "args": {
+          "draft": "1"
+        }
+      }
+    ]
+  },
+  "expect": {
+    "other_model_calls": {},
+    "output": [
+      [
+        "write_draft",
+        "edit_draft",
+        "read_draft",
+        "list_drafts",
+        "run_draft"
+      ],
+      {
+        "draft": "1",
+        "version": 1,
+        "title": "Totals",
+        "content": "print(1 + 1)",
+        "description": "",
+        "by": "agent",
+        "at": "2026-01-01T00:00:00.000Z",
+        "kind": "code",
+        "language": "python"
+      },
+      {
+        "draft": "2",
+        "version": 1,
+        "title": "Query",
+        "content": "SELECT 1;",
+        "description": "",
+        "by": "agent",
+        "at": "2026-01-01T00:00:01.000Z",
+        "kind": "code",
+        "language": "sql"
+      },
+      {
+        "error": "A code draft needs a language, such as python."
+      },
+      {
+        "error": "A code draft needs a language, such as python."
+      },
+      {
+        "draft": "3",
+        "version": 1,
+        "title": "Memo",
+        "content": "# Memo",
+        "description": "",
+        "by": "agent",
+        "at": "2026-01-01T00:00:02.000Z",
+        "kind": "document",
+        "language": null
+      },
+      {
+        "draft": "1",
+        "version": 2,
+        "title": "Totals",
+        "content": "print(1 + 1)\n\nprint(2)",
+        "description": "",
+        "by": "agent",
+        "at": "2026-01-01T00:00:03.000Z",
+        "kind": "code",
+        "language": "python"
+      },
+      "Proposal 1 on draft 1 (whole draft replaced) is waiting for the user to accept or reject it.",
+      [
+        {
+          "id": "1",
+          "draft": "1",
+          "base": 2,
+          "operation": "replace",
+          "position": null,
+          "selection": null,
+          "content": "print(3)",
+          "description": "",
+          "by": "agent",
+          "at": "2026-01-01T00:00:04.000Z"
+        }
+      ],
+      "Draft 1: Totals (python code, version 2 of 2)\n\nprint(1 + 1)\n\nprint(2)",
+      "1: Totals (python code, version 2)\n3: Memo (version 1)\n2: Query (sql code, version 1)",
+      {
+        "media_type": "text/plain; charset=utf-8",
+        "extension": "py",
+        "text": "print(1 + 1)\n\nprint(2)"
+      },
+      {
+        "media_type": "text/plain; charset=utf-8",
+        "extension": "txt",
+        "text": "SELECT 1;"
+      },
+      {
+        "media_type": "text/markdown; charset=utf-8",
+        "extension": "md",
+        "text": "# Memo"
+      },
+      "python:\nprint(1 + 1)\n\nprint(2)",
+      "python:\nprint(1 + 1)",
+      "Draft 1 has no version 7; its latest is 2.",
+      "Unknown language sql. Use one of: python, typescript, javascript.",
+      "Draft 3 is a document; run_draft runs code drafts.",
+      "No draft 9.",
+      "Running draft 1"
+    ]
+  }
+}

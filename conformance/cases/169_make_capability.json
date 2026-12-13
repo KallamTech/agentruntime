@@ -1,0 +1,494 @@
+{
+  "name": "169_make_capability",
+  "description": "With a capability shelf, make_capability checks the tools it names against the host's and the made ones, pauses for the owner, and once kept the capability is a guide that load_guidance serves beside the host's guides.",
+  "host": {
+    "tools": [
+      {
+        "name": "web_search",
+        "params": {
+          "query": "string"
+        },
+        "result": "Flour is 0.80 a kilo."
+      }
+    ],
+    "toolmaker": {
+      "results": [
+        {
+          "status": "exited",
+          "exit_code": 0,
+          "stdout": "5\n"
+        }
+      ],
+      "tools": [
+        {
+          "name": "add_up",
+          "description": "Adds a and b.",
+          "language": "javascript",
+          "code": "const { a, b } = JSON.parse(input.text('input.json')); console.log(a + b);"
+        }
+      ],
+      "capabilities": [],
+      "reserved": [
+        "web_search"
+      ],
+      "guides": {
+        "house_style": {
+          "description": "Writing letters.",
+          "text": "Sign as the bakery."
+        }
+      }
+    }
+  },
+  "model": [
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "make_capability",
+          "id": "c1",
+          "args": {
+            "name": "check_supplier_price",
+            "description": "When the owner asks whether a supplier's price is fair.",
+            "instructions": "1. Search the web for the product's market price.\n2. Add up the supplier's lines with add_up.\n3. Compare the two.",
+            "tools": [
+              "web_search",
+              "fly"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "make_capability",
+          "id": "c2",
+          "args": {
+            "name": "check_supplier_price",
+            "description": "When the owner asks whether a supplier's price is fair.",
+            "instructions": "1. Search the web for the product's market price.\n2. Add up the supplier's lines with add_up.\n3. Compare the two.",
+            "tools": [
+              " web_search",
+              "add_up",
+              "web_search"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "load_guidance",
+          "id": "g1",
+          "args": {
+            "name": "check_supplier_price"
+          }
+        }
+      ]
+    },
+    {
+      "content": "Ready to check prices."
+    }
+  ],
+  "steps": [
+    {
+      "user": "Remember how to check a supplier's price."
+    },
+    {
+      "resume": true
+    }
+  ],
+  "expect": {
+    "model_calls": [
+      {
+        "tools": [
+          "web_search",
+          "make_tool",
+          "add_up",
+          "make_capability",
+          "load_guidance"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Remember how to check a supplier's price."
+          }
+        ]
+      },
+      {
+        "tools": [
+          "web_search",
+          "make_tool",
+          "add_up",
+          "make_capability",
+          "load_guidance"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Remember how to check a supplier's price."
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "c1",
+                "name": "make_capability",
+                "args": {
+                  "name": "check_supplier_price",
+                  "description": "When the owner asks whether a supplier's price is fair.",
+                  "instructions": "1. Search the web for the product's market price.\n2. Add up the supplier's lines with add_up.\n3. Compare the two.",
+                  "tools": [
+                    "web_search",
+                    "fly"
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Error executing make_capability: You have no tool called fly. Make it first, or leave it out.",
+            "name": "make_capability",
+            "tool_call_id": "c1"
+          }
+        ]
+      },
+      {
+        "tools": [
+          "web_search",
+          "make_tool",
+          "add_up",
+          "make_capability",
+          "load_guidance"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Remember how to check a supplier's price."
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "c1",
+                "name": "make_capability",
+                "args": {
+                  "name": "check_supplier_price",
+                  "description": "When the owner asks whether a supplier's price is fair.",
+                  "instructions": "1. Search the web for the product's market price.\n2. Add up the supplier's lines with add_up.\n3. Compare the two.",
+                  "tools": [
+                    "web_search",
+                    "fly"
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Error executing make_capability: You have no tool called fly. Make it first, or leave it out.",
+            "name": "make_capability",
+            "tool_call_id": "c1"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "c2",
+                "name": "make_capability",
+                "args": {
+                  "name": "check_supplier_price",
+                  "description": "When the owner asks whether a supplier's price is fair.",
+                  "instructions": "1. Search the web for the product's market price.\n2. Add up the supplier's lines with add_up.\n3. Compare the two.",
+                  "tools": [
+                    " web_search",
+                    "add_up",
+                    "web_search"
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Made the capability check_supplier_price. When a job matches it, load it with load_guidance and follow it.",
+            "name": "make_capability",
+            "tool_call_id": "c2"
+          }
+        ]
+      },
+      {
+        "tools": [
+          "web_search",
+          "make_tool",
+          "add_up",
+          "make_capability",
+          "load_guidance"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Remember how to check a supplier's price."
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "c1",
+                "name": "make_capability",
+                "args": {
+                  "name": "check_supplier_price",
+                  "description": "When the owner asks whether a supplier's price is fair.",
+                  "instructions": "1. Search the web for the product's market price.\n2. Add up the supplier's lines with add_up.\n3. Compare the two.",
+                  "tools": [
+                    "web_search",
+                    "fly"
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Error executing make_capability: You have no tool called fly. Make it first, or leave it out.",
+            "name": "make_capability",
+            "tool_call_id": "c1"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "c2",
+                "name": "make_capability",
+                "args": {
+                  "name": "check_supplier_price",
+                  "description": "When the owner asks whether a supplier's price is fair.",
+                  "instructions": "1. Search the web for the product's market price.\n2. Add up the supplier's lines with add_up.\n3. Compare the two.",
+                  "tools": [
+                    " web_search",
+                    "add_up",
+                    "web_search"
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Made the capability check_supplier_price. When a job matches it, load it with load_guidance and follow it.",
+            "name": "make_capability",
+            "tool_call_id": "c2"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "g1",
+                "name": "load_guidance",
+                "args": {
+                  "name": "check_supplier_price"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "1. Search the web for the product's market price.\n2. Add up the supplier's lines with add_up.\n3. Compare the two.\n\nTools this uses: web_search, add_up.",
+            "name": "load_guidance",
+            "tool_call_id": "g1"
+          }
+        ]
+      }
+    ],
+    "messages": [
+      {
+        "role": "user",
+        "content": "Remember how to check a supplier's price."
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "c1",
+            "name": "make_capability",
+            "args": {
+              "name": "check_supplier_price",
+              "description": "When the owner asks whether a supplier's price is fair.",
+              "instructions": "1. Search the web for the product's market price.\n2. Add up the supplier's lines with add_up.\n3. Compare the two.",
+              "tools": [
+                "web_search",
+                "fly"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "content": "Error executing make_capability: You have no tool called fly. Make it first, or leave it out.",
+        "name": "make_capability",
+        "tool_call_id": "c1"
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "c2",
+            "name": "make_capability",
+            "args": {
+              "name": "check_supplier_price",
+              "description": "When the owner asks whether a supplier's price is fair.",
+              "instructions": "1. Search the web for the product's market price.\n2. Add up the supplier's lines with add_up.\n3. Compare the two.",
+              "tools": [
+                " web_search",
+                "add_up",
+                "web_search"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "content": "Made the capability check_supplier_price. When a job matches it, load it with load_guidance and follow it.",
+        "name": "make_capability",
+        "tool_call_id": "c2"
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "g1",
+            "name": "load_guidance",
+            "args": {
+              "name": "check_supplier_price"
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "content": "1. Search the web for the product's market price.\n2. Add up the supplier's lines with add_up.\n3. Compare the two.\n\nTools this uses: web_search, add_up.",
+        "name": "load_guidance",
+        "tool_call_id": "g1"
+      },
+      {
+        "role": "assistant",
+        "content": "Ready to check prices."
+      }
+    ],
+    "steps": [
+      {
+        "events": [
+          {
+            "type": "model_start",
+            "phase": "question"
+          },
+          {
+            "type": "tool_status",
+            "text": "⏳ Making a capability: check_supplier_price"
+          },
+          {
+            "type": "model_start",
+            "phase": "results"
+          },
+          {
+            "type": "tool_status",
+            "text": "⏳ Making a capability: check_supplier_price"
+          }
+        ],
+        "pause": {
+          "type": "capability_approval",
+          "prompt": "Keep the capability \"check_supplier_price\"?",
+          "capability": {
+            "name": "check_supplier_price",
+            "description": "When the owner asks whether a supplier's price is fair.",
+            "instructions": "1. Search the web for the product's market price.\n2. Add up the supplier's lines with add_up.\n3. Compare the two.",
+            "tools": [
+              "web_search",
+              "add_up"
+            ]
+          }
+        },
+        "run": "paused"
+      },
+      {
+        "events": [
+          {
+            "type": "tool_status",
+            "text": "⏳ Making a capability: check_supplier_price"
+          },
+          {
+            "type": "model_start",
+            "phase": "user_answer"
+          },
+          {
+            "type": "tool_status",
+            "text": "⏳ Following check_supplier_price"
+          },
+          {
+            "type": "model_start",
+            "phase": "results"
+          }
+        ],
+        "pause": null,
+        "run": "done"
+      }
+    ],
+    "toolmaker_runs": [],
+    "made": {
+      "tools": [
+        {
+          "name": "add_up",
+          "description": "Adds a and b.",
+          "language": "javascript",
+          "code": "const { a, b } = JSON.parse(input.text('input.json')); console.log(a + b);"
+        }
+      ],
+      "capabilities": [
+        {
+          "name": "check_supplier_price",
+          "description": "When the owner asks whether a supplier's price is fair.",
+          "instructions": "1. Search the web for the product's market price.\n2. Add up the supplier's lines with add_up.\n3. Compare the two.",
+          "tools": [
+            "web_search",
+            "add_up"
+          ]
+        }
+      ]
+    }
+  }
+}

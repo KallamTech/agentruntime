@@ -1,0 +1,229 @@
+{
+  "name": "151_tool_schema",
+  "description": "A tool's parameters as sent: `title` and `$schema` keywords and null defaults dropped; an optional property's null alternative (in `anyOf` or a `type` list) dropped, inlined when one alternative is left; a required property keeps its null; property names are never keywords.",
+  "helper": "tool_schema",
+  "args": {
+    "schema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "title": "Args",
+      "type": "object",
+      "properties": {
+        "title": {
+          "title": "Title",
+          "type": "string",
+          "description": "The sheet's title."
+        },
+        "limit": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "How many.",
+          "title": "Limit"
+        },
+        "kind": {
+          "anyOf": [
+            {
+              "enum": [
+                "a",
+                "b"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "either": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "note": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "must": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Must"
+        },
+        "count": {
+          "type": "integer",
+          "default": 3
+        },
+        "rows": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Row"
+              }
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "properties": {
+          "type": "object",
+          "properties": {
+            "default": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            }
+          },
+          "required": []
+        }
+      },
+      "required": [
+        "title",
+        "must"
+      ],
+      "$defs": {
+        "Row": {
+          "title": "Row",
+          "type": "object",
+          "properties": {
+            "cells": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "title": "Cell"
+              }
+            },
+            "label": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            }
+          },
+          "required": [
+            "cells"
+          ]
+        }
+      }
+    }
+  },
+  "expect": {
+    "other_model_calls": {},
+    "output": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "description": "The sheet's title."
+        },
+        "limit": {
+          "type": "integer",
+          "description": "How many."
+        },
+        "kind": {
+          "enum": [
+            "a",
+            "b"
+          ],
+          "type": "string"
+        },
+        "either": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "note": {
+          "type": "string"
+        },
+        "must": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "count": {
+          "type": "integer",
+          "default": 3
+        },
+        "rows": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Row"
+          }
+        },
+        "properties": {
+          "type": "object",
+          "properties": {
+            "default": {
+              "type": "integer"
+            }
+          },
+          "required": []
+        }
+      },
+      "required": [
+        "title",
+        "must"
+      ],
+      "$defs": {
+        "Row": {
+          "type": "object",
+          "properties": {
+            "cells": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "label": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "cells"
+          ]
+        }
+      }
+    }
+  }
+}

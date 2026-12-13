@@ -1,0 +1,279 @@
+{
+  "name": "185_drafting_tools",
+  "description": "drafting_module offers write_draft, edit_draft, read_draft and list_drafts. write_draft creates a draft and tells the host; edit_draft applies an edit at once when the draft isn't open; read_draft shows a version with its title; list_drafts lists what the run may see. A run sees only the drafts it is allowed, plus those it creates. A bad edit, an unknown draft or version, and replace_selection without an open draft come back as text the model can act on, not errors.",
+  "helper": "drafting",
+  "args": {
+    "ops": [
+      {
+        "op": "tools"
+      },
+      {
+        "op": "call",
+        "tool": "list_drafts",
+        "args": {}
+      },
+      {
+        "op": "call",
+        "tool": "write_draft",
+        "args": {
+          "title": "Engagement letter",
+          "content": "Dear client,\n\nThank you.",
+          "description": "First draft"
+        },
+        "configurable": {
+          "by": "lawyer-bot"
+        }
+      },
+      {
+        "op": "call",
+        "tool": "write_draft",
+        "args": {
+          "title": "Notes",
+          "content": "# Notes"
+        },
+        "configurable": {
+          "drafts": []
+        }
+      },
+      {
+        "op": "call",
+        "tool": "write_draft",
+        "args": {
+          "title": "Empty",
+          "content": "  "
+        }
+      },
+      {
+        "op": "created"
+      },
+      {
+        "op": "call",
+        "tool": "edit_draft",
+        "args": {
+          "draft": "1",
+          "operation": "append",
+          "content": "Kind regards.",
+          "description": "Sign-off"
+        }
+      },
+      {
+        "op": "call",
+        "tool": "edit_draft",
+        "args": {
+          "draft": "1",
+          "operation": "append",
+          "content": "# Letter",
+          "position": "start"
+        }
+      },
+      {
+        "op": "call",
+        "tool": "edit_draft",
+        "args": {
+          "draft": "1",
+          "operation": "replace",
+          "content": "Dear client,\n\nThanks."
+        }
+      },
+      {
+        "op": "call",
+        "tool": "edit_draft",
+        "args": {
+          "draft": "1",
+          "operation": "replace_selection",
+          "content": "x"
+        }
+      },
+      {
+        "op": "call",
+        "tool": "edit_draft",
+        "args": {
+          "draft": "1",
+          "operation": "replace",
+          "content": ""
+        }
+      },
+      {
+        "op": "call",
+        "tool": "edit_draft",
+        "args": {
+          "draft": "1",
+          "operation": "append",
+          "content": "x"
+        },
+        "configurable": {
+          "drafts": [
+            "2"
+          ]
+        }
+      },
+      {
+        "op": "call",
+        "tool": "edit_draft",
+        "args": {
+          "draft": "42",
+          "operation": "append",
+          "content": "x"
+        }
+      },
+      {
+        "op": "call",
+        "tool": "read_draft",
+        "args": {
+          "draft": "1"
+        }
+      },
+      {
+        "op": "call",
+        "tool": "read_draft",
+        "args": {
+          "draft": "1",
+          "version": 1
+        }
+      },
+      {
+        "op": "call",
+        "tool": "read_draft",
+        "args": {
+          "draft": "1",
+          "version": 9
+        }
+      },
+      {
+        "op": "call",
+        "tool": "read_draft",
+        "args": {
+          "draft": "1"
+        },
+        "configurable": {
+          "drafts": [
+            "2"
+          ]
+        }
+      },
+      {
+        "op": "call",
+        "tool": "list_drafts",
+        "args": {}
+      },
+      {
+        "op": "call",
+        "tool": "list_drafts",
+        "args": {},
+        "configurable": {
+          "drafts": [
+            "2"
+          ]
+        }
+      },
+      {
+        "op": "versions",
+        "id": "1"
+      },
+      {
+        "op": "label",
+        "tool": "write_draft",
+        "args": {
+          "title": "Engagement letter"
+        }
+      },
+      {
+        "op": "label",
+        "tool": "edit_draft",
+        "args": {
+          "draft": "1"
+        }
+      },
+      {
+        "op": "label",
+        "tool": "read_draft",
+        "args": {
+          "draft": "1"
+        }
+      },
+      {
+        "op": "label",
+        "tool": "list_drafts",
+        "args": {}
+      }
+    ]
+  },
+  "expect": {
+    "other_model_calls": {},
+    "output": [
+      [
+        "write_draft",
+        "edit_draft",
+        "read_draft",
+        "list_drafts"
+      ],
+      "No drafts yet.",
+      "Draft 1 created: Engagement letter (version 1).",
+      "Draft 2 created: Notes (version 1).",
+      "The content is empty.",
+      [
+        {
+          "id": "1",
+          "title": "Engagement letter",
+          "version": 1,
+          "updated": "2026-01-01T00:00:00.000Z",
+          "by": "lawyer-bot",
+          "kind": "document",
+          "language": null
+        },
+        {
+          "id": "2",
+          "title": "Notes",
+          "version": 1,
+          "updated": "2026-01-01T00:00:01.000Z",
+          "by": "agent",
+          "kind": "document",
+          "language": null
+        }
+      ],
+      "Draft 1 updated to version 2 (added at the end).",
+      "Draft 1 updated to version 3 (added at the start).",
+      "Draft 1 updated to version 4 (whole draft replaced).",
+      "replace_selection works on text the user has selected in the open draft, and there is none. Use replace or append, or ask the user to select the passage.",
+      "The content is empty.",
+      "No draft 1.",
+      "No draft 42.",
+      "Draft 1: Engagement letter (version 4 of 4)\n\nDear client,\n\nThanks.",
+      "Draft 1: Engagement letter (version 1 of 4)\n\nDear client,\n\nThank you.",
+      "Draft 1 has no version 9; its latest is 4.",
+      "No draft 1.",
+      "1: Engagement letter (version 4)\n2: Notes (version 1)",
+      "2: Notes (version 1)",
+      [
+        {
+          "version": 1,
+          "description": "First draft",
+          "by": "lawyer-bot",
+          "at": "2026-01-01T00:00:00.000Z"
+        },
+        {
+          "version": 2,
+          "description": "Sign-off",
+          "by": "agent",
+          "at": "2026-01-01T00:00:02.000Z"
+        },
+        {
+          "version": 3,
+          "description": "",
+          "by": "agent",
+          "at": "2026-01-01T00:00:03.000Z"
+        },
+        {
+          "version": 4,
+          "description": "",
+          "by": "agent",
+          "at": "2026-01-01T00:00:04.000Z"
+        }
+      ],
+      "Writing Engagement letter",
+      "Editing draft 1",
+      "Reading draft 1",
+      "Listing drafts"
+    ]
+  }
+}

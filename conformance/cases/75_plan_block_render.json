@@ -1,0 +1,49 @@
+{
+  "name": "75_plan_block_render",
+  "description": "format_plan_block renders the plan byte for byte: status markers, ids, stripped and shortened labels, the fallbacks, and the variant without status.",
+  "helper": "plan_block",
+  "args": {
+    "plan": [
+      {
+        "id": "s1",
+        "step_key": "search",
+        "label": "  Search the leases  ",
+        "status": "completed"
+      },
+      {
+        "id": "s2",
+        "step_key": "compare",
+        "label": "",
+        "status": "running"
+      },
+      {
+        "step_key": "",
+        "label": "",
+        "status": "weird"
+      },
+      {
+        "id": 7,
+        "label": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx yz",
+        "status": "FAILED"
+      },
+      {
+        "id": "s5",
+        "label": "Cancelled step",
+        "status": "cancelled"
+      },
+      {
+        "id": "s6",
+        "label": "Pending",
+        "status": null
+      },
+      "not a row"
+    ]
+  },
+  "expect": {
+    "other_model_calls": {},
+    "output": {
+      "with_status": "\n\n## Current plan\n\n- [done] (s1) Search the leases\n- [in progress] (s2) compare\n- [pending] (unnamed step)\n- [failed] (7) xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx y…\n- [cancelled] (s5) Cancelled step\n- [pending] (s6) Pending\n\nUse the step ids above when calling ``complete_step`` or\n``cancel_step``. Work the pending rows in order unless something has\nchanged. Before the final answer every row is either completed or\ncancelled with a reason, and the answer covers what each completed\nstep found: a step left out is a missing finding, not a skipped\nline.",
+      "without_status": "\n\n## Current plan\n\n- (s1) Search the leases\n- (s2) compare\n- (unnamed step)\n- (7) xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx y…\n- (s5) Cancelled step\n- (s6) Pending\n\nUse the step ids above when calling ``complete_step`` or\n``cancel_step``. Work the pending rows in order unless something has\nchanged. Before the final answer every row is either completed or\ncancelled with a reason, and the answer covers what each completed\nstep found: a step left out is a missing finding, not a skipped\nline. Which steps are done is in the ``<plan_status>`` note at the\nend of the conversation."
+    }
+  }
+}

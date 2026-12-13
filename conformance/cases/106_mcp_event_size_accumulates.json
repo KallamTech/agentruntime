@@ -1,0 +1,205 @@
+{
+  "name": "106_mcp_event_size_accumulates",
+  "description": "The event cap counts all of an event's data lines together: an event of many lines, each well under max_event_bytes, that add up to more fails that server's discovery; an event of a few such lines gives its tools.",
+  "helper": "mcp_world",
+  "args": {
+    "policy": {
+      "max_event_bytes": 2048
+    },
+    "dns": {
+      "mcp.example": [
+        "93.184.216.34"
+      ],
+      "dual.example": [
+        "93.184.216.34",
+        "2606:4700::1111"
+      ],
+      "mixed.example": [
+        "93.184.216.34",
+        "10.0.0.7"
+      ],
+      "lan.example": [
+        "192.168.1.20"
+      ],
+      "metadata.example": [
+        "169.254.169.254"
+      ],
+      "rebind.example": [
+        "127.0.0.1"
+      ],
+      "v6.example": [
+        "2001:4860:4860::8888"
+      ],
+      "mapped.example": [
+        "::ffff:10.0.0.1"
+      ],
+      "localhost": [
+        "127.0.0.1",
+        "::1"
+      ],
+      "sub.localhost": [
+        "127.0.0.1"
+      ],
+      "proxied.example": [
+        "93.184.216.34"
+      ],
+      "many.example": [
+        "93.184.216.36"
+      ],
+      "few.example": [
+        "93.184.216.37"
+      ]
+    },
+    "servers": [
+      {
+        "name": "many",
+        "url": "https://many.example/mcp"
+      },
+      {
+        "name": "few",
+        "url": "https://few.example/mcp"
+      }
+    ],
+    "routes": {
+      "https://many.example/mcp": {
+        "tools": [
+          {
+            "name": "lookup",
+            "description": "Look a term up.",
+            "inputSchema": {
+              "type": "object",
+              "properties": {
+                "term": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        ],
+        "sse": true,
+        "pad_lines": [
+          6,
+          500
+        ]
+      },
+      "https://few.example/mcp": {
+        "tools": [
+          {
+            "name": "lookup",
+            "description": "Look a term up.",
+            "inputSchema": {
+              "type": "object",
+              "properties": {
+                "term": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        ],
+        "sse": true,
+        "pad_lines": [
+          2,
+          500
+        ]
+      }
+    }
+  },
+  "expect": {
+    "other_model_calls": {},
+    "output": {
+      "servers": [
+        {
+          "tools": [],
+          "sent": [
+            {
+              "method": "POST",
+              "url": "https://many.example/mcp",
+              "rpc": "initialize",
+              "headers": {
+                "accept": "application/json, text/event-stream",
+                "content-type": "application/json",
+                "mcp-protocol-version": "2025-06-18"
+              },
+              "addresses": [
+                "93.184.216.36"
+              ],
+              "proxy": false,
+              "verify": true
+            }
+          ]
+        },
+        {
+          "tools": [
+            "few__lookup"
+          ],
+          "sent": [
+            {
+              "method": "POST",
+              "url": "https://few.example/mcp",
+              "rpc": "initialize",
+              "headers": {
+                "accept": "application/json, text/event-stream",
+                "content-type": "application/json",
+                "mcp-protocol-version": "2025-06-18"
+              },
+              "addresses": [
+                "93.184.216.37"
+              ],
+              "proxy": false,
+              "verify": true
+            },
+            {
+              "method": "POST",
+              "url": "https://few.example/mcp",
+              "rpc": "notifications/initialized",
+              "headers": {
+                "accept": "application/json, text/event-stream",
+                "content-type": "application/json",
+                "mcp-protocol-version": "2025-06-18",
+                "mcp-session-id": "s-1"
+              },
+              "addresses": [
+                "93.184.216.37"
+              ],
+              "proxy": false,
+              "verify": true
+            },
+            {
+              "method": "POST",
+              "url": "https://few.example/mcp",
+              "rpc": "tools/list",
+              "headers": {
+                "accept": "application/json, text/event-stream",
+                "content-type": "application/json",
+                "mcp-protocol-version": "2025-06-18",
+                "mcp-session-id": "s-1"
+              },
+              "addresses": [
+                "93.184.216.37"
+              ],
+              "proxy": false,
+              "verify": true
+            },
+            {
+              "method": "DELETE",
+              "url": "https://few.example/mcp",
+              "rpc": null,
+              "headers": {
+                "accept": "application/json, text/event-stream",
+                "content-type": "application/json",
+                "mcp-protocol-version": "2025-06-18",
+                "mcp-session-id": "s-1"
+              },
+              "addresses": [
+                "93.184.216.37"
+              ],
+              "proxy": false,
+              "verify": true
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

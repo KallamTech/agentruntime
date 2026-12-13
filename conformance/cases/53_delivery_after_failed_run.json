@@ -1,0 +1,161 @@
+{
+  "name": "53_delivery_after_failed_run",
+  "description": "A run started from a delivery after a run that failed ends the unfinished turn with the delivery cut-off note, not the one for a user message.",
+  "host": {
+    "tools": []
+  },
+  "model": [
+    {
+      "error": "boom"
+    },
+    {
+      "content": "Bob replied: the 2024 lease."
+    }
+  ],
+  "steps": [
+    {
+      "user": "Ask Bob."
+    },
+    {
+      "deliver": {
+        "name": "ask_peer",
+        "args": {
+          "request": "p1"
+        },
+        "content": "The 2024 lease."
+      }
+    }
+  ],
+  "expect": {
+    "model_calls": [
+      {
+        "tools": [],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Ask Bob."
+          }
+        ]
+      },
+      {
+        "tools": [],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Ask Bob."
+          },
+          {
+            "role": "assistant",
+            "content": "<this answer was cut off before it finished. What follows is a result that arrived for this conversation, not a new request; carry on with the earlier request only if the user asks>"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "meta": {
+              "delivery_id": "d2"
+            },
+            "tool_calls": [
+              {
+                "id": "d2_delivery",
+                "name": "ask_peer",
+                "args": {
+                  "request": "p1"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "The 2024 lease.",
+            "name": "ask_peer",
+            "meta": {
+              "delivery_id": "d2"
+            },
+            "tool_call_id": "d2_delivery"
+          }
+        ]
+      }
+    ],
+    "messages": [
+      {
+        "role": "user",
+        "content": "Ask Bob."
+      },
+      {
+        "role": "assistant",
+        "content": "<this answer was cut off before it finished. What follows is a result that arrived for this conversation, not a new request; carry on with the earlier request only if the user asks>"
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "meta": {
+          "delivery_id": "d2"
+        },
+        "tool_calls": [
+          {
+            "id": "d2_delivery",
+            "name": "ask_peer",
+            "args": {
+              "request": "p1"
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "content": "The 2024 lease.",
+        "name": "ask_peer",
+        "meta": {
+          "delivery_id": "d2"
+        },
+        "tool_call_id": "d2_delivery"
+      },
+      {
+        "role": "assistant",
+        "content": "Bob replied: the 2024 lease."
+      }
+    ],
+    "steps": [
+      {
+        "events": [
+          {
+            "type": "model_start",
+            "phase": "question"
+          }
+        ],
+        "pause": null,
+        "run": "failed",
+        "raised": true
+      },
+      {
+        "events": [
+          {
+            "type": "delivered",
+            "deliveries": [
+              {
+                "id": "d2",
+                "name": "ask_peer"
+              }
+            ]
+          },
+          {
+            "type": "model_start",
+            "phase": "delivery"
+          }
+        ],
+        "pause": null,
+        "run": "done"
+      }
+    ]
+  }
+}

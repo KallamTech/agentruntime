@@ -1,0 +1,88 @@
+{
+  "name": "18_enhancer_accepted",
+  "description": "With the enhancer on, the run pauses on a proposed rewrite; accepting replaces the user message.",
+  "host": {
+    "enhancer": {
+      "proposal": "Summarize the 2023 lease's rent terms.",
+      "rationale": "There are two leases."
+    }
+  },
+  "configurable": {
+    "features": {
+      "prompt_enhancer": true
+    }
+  },
+  "model": [
+    {
+      "content": "Rent is 4,250."
+    }
+  ],
+  "steps": [
+    {
+      "user": "rent?"
+    },
+    {
+      "resume": {
+        "accepted": true
+      }
+    }
+  ],
+  "expect": {
+    "model_calls": [
+      {
+        "tools": [],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Summarize the 2023 lease's rent terms."
+          }
+        ]
+      }
+    ],
+    "messages": [
+      {
+        "role": "user",
+        "content": "Summarize the 2023 lease's rent terms."
+      },
+      {
+        "role": "assistant",
+        "content": "Rent is 4,250."
+      }
+    ],
+    "steps": [
+      {
+        "events": [],
+        "pause": {
+          "type": "input_request",
+          "title": "Did you mean…?",
+          "prompt": "I read your request as:\n\nSummarize the 2023 lease's rent terms.\n\nThere are two leases.",
+          "inputRequest": {
+            "type": "confirm",
+            "field": "response",
+            "prompt": "Use this refined version?",
+            "confirmLabel": "Use refined",
+            "modifyLabel": "Edit",
+            "modifyPlaceholder": "Rewrite your request…",
+            "defaultText": "Summarize the 2023 lease's rent terms."
+          }
+        },
+        "run": "paused"
+      },
+      {
+        "events": [
+          {
+            "type": "model_start",
+            "phase": "question"
+          }
+        ],
+        "pause": null,
+        "run": "done"
+      }
+    ]
+  }
+}

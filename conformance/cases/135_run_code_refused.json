@@ -1,0 +1,378 @@
+{
+  "name": "135_run_code_refused",
+  "description": "A call the tool refuses never reaches the sandbox: a language the module doesn't offer, empty code, code over the limit. Each is a tool error and its step fails; the call after them runs.",
+  "host": {
+    "tools": [],
+    "code": {
+      "languages": [
+        "python",
+        "typescript"
+      ],
+      "limits": {
+        "code_chars": 20
+      },
+      "results": [
+        {
+          "status": "exited",
+          "exit_code": 0,
+          "stdout": "2\n"
+        }
+      ]
+    }
+  },
+  "model": [
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "run_code",
+          "id": "c1",
+          "args": {
+            "language": "javascript",
+            "code": "console.log(1)"
+          }
+        },
+        {
+          "name": "run_code",
+          "id": "c2",
+          "args": {
+            "language": "bash",
+            "code": "ls /"
+          }
+        },
+        {
+          "name": "run_code",
+          "id": "c3",
+          "args": {
+            "language": "python",
+            "code": " \n\t"
+          }
+        },
+        {
+          "name": "run_code",
+          "id": "c4",
+          "args": {
+            "language": "python",
+            "code": "print('📄' * 2, 'this is too long')"
+          }
+        },
+        {
+          "name": "run_code",
+          "id": "c5",
+          "args": {
+            "language": "python",
+            "code": "print('📄📄📄📄', 1+1)"
+          }
+        }
+      ]
+    },
+    {
+      "content": "Done."
+    }
+  ],
+  "steps": [
+    {
+      "user": "Try these."
+    }
+  ],
+  "expect": {
+    "model_calls": [
+      {
+        "tools": [
+          "run_code"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Try these."
+          }
+        ]
+      },
+      {
+        "tools": [
+          "run_code"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Try these."
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "c1",
+                "name": "run_code",
+                "args": {
+                  "language": "javascript",
+                  "code": "console.log(1)"
+                }
+              },
+              {
+                "id": "c2",
+                "name": "run_code",
+                "args": {
+                  "language": "bash",
+                  "code": "ls /"
+                }
+              },
+              {
+                "id": "c3",
+                "name": "run_code",
+                "args": {
+                  "language": "python",
+                  "code": " \n\t"
+                }
+              },
+              {
+                "id": "c4",
+                "name": "run_code",
+                "args": {
+                  "language": "python",
+                  "code": "print('📄' * 2, 'this is too long')"
+                }
+              },
+              {
+                "id": "c5",
+                "name": "run_code",
+                "args": {
+                  "language": "python",
+                  "code": "print('📄📄📄📄', 1+1)"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Error executing run_code: Unknown language javascript. Use one of: python, typescript.",
+            "name": "run_code",
+            "tool_call_id": "c1"
+          },
+          {
+            "role": "tool",
+            "content": "Error executing run_code: Unknown language bash. Use one of: python, typescript.",
+            "name": "run_code",
+            "tool_call_id": "c2"
+          },
+          {
+            "role": "tool",
+            "content": "Error executing run_code: The code is empty.",
+            "name": "run_code",
+            "tool_call_id": "c3"
+          },
+          {
+            "role": "tool",
+            "content": "Error executing run_code: The code is 34 characters; the limit is 20.",
+            "name": "run_code",
+            "tool_call_id": "c4"
+          },
+          {
+            "role": "tool",
+            "content": "2",
+            "name": "run_code",
+            "tool_call_id": "c5"
+          }
+        ]
+      }
+    ],
+    "messages": [
+      {
+        "role": "user",
+        "content": "Try these."
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "c1",
+            "name": "run_code",
+            "args": {
+              "language": "javascript",
+              "code": "console.log(1)"
+            }
+          },
+          {
+            "id": "c2",
+            "name": "run_code",
+            "args": {
+              "language": "bash",
+              "code": "ls /"
+            }
+          },
+          {
+            "id": "c3",
+            "name": "run_code",
+            "args": {
+              "language": "python",
+              "code": " \n\t"
+            }
+          },
+          {
+            "id": "c4",
+            "name": "run_code",
+            "args": {
+              "language": "python",
+              "code": "print('📄' * 2, 'this is too long')"
+            }
+          },
+          {
+            "id": "c5",
+            "name": "run_code",
+            "args": {
+              "language": "python",
+              "code": "print('📄📄📄📄', 1+1)"
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "content": "Error executing run_code: Unknown language javascript. Use one of: python, typescript.",
+        "name": "run_code",
+        "tool_call_id": "c1"
+      },
+      {
+        "role": "tool",
+        "content": "Error executing run_code: Unknown language bash. Use one of: python, typescript.",
+        "name": "run_code",
+        "tool_call_id": "c2"
+      },
+      {
+        "role": "tool",
+        "content": "Error executing run_code: The code is empty.",
+        "name": "run_code",
+        "tool_call_id": "c3"
+      },
+      {
+        "role": "tool",
+        "content": "Error executing run_code: The code is 34 characters; the limit is 20.",
+        "name": "run_code",
+        "tool_call_id": "c4"
+      },
+      {
+        "role": "tool",
+        "content": "2",
+        "name": "run_code",
+        "tool_call_id": "c5"
+      },
+      {
+        "role": "assistant",
+        "content": "Done."
+      }
+    ],
+    "steps": [
+      {
+        "events": [
+          {
+            "type": "model_start",
+            "phase": "question"
+          },
+          {
+            "type": "tool_status",
+            "text": "⏳ Running JavaScript code"
+          },
+          {
+            "type": "step_start",
+            "stepType": "tool",
+            "stepKey": "run_code",
+            "index": 0,
+            "label": "Running JavaScript code"
+          },
+          {
+            "type": "step_end",
+            "stepType": "tool",
+            "status": "failed"
+          },
+          {
+            "type": "tool_status",
+            "text": "⏳ Running code"
+          },
+          {
+            "type": "step_start",
+            "stepType": "tool",
+            "stepKey": "run_code",
+            "index": 1,
+            "label": "Running code"
+          },
+          {
+            "type": "step_end",
+            "stepType": "tool",
+            "status": "failed"
+          },
+          {
+            "type": "tool_status",
+            "text": "⏳ Running Python code"
+          },
+          {
+            "type": "step_start",
+            "stepType": "tool",
+            "stepKey": "run_code",
+            "index": 2,
+            "label": "Running Python code"
+          },
+          {
+            "type": "step_end",
+            "stepType": "tool",
+            "status": "failed"
+          },
+          {
+            "type": "tool_status",
+            "text": "⏳ Running Python code"
+          },
+          {
+            "type": "step_start",
+            "stepType": "tool",
+            "stepKey": "run_code",
+            "index": 3,
+            "label": "Running Python code"
+          },
+          {
+            "type": "step_end",
+            "stepType": "tool",
+            "status": "failed"
+          },
+          {
+            "type": "tool_status",
+            "text": "⏳ Running Python code"
+          },
+          {
+            "type": "step_start",
+            "stepType": "tool",
+            "stepKey": "run_code",
+            "index": 4,
+            "label": "Running Python code"
+          },
+          {
+            "type": "step_end",
+            "stepType": "tool",
+            "status": "completed"
+          },
+          {
+            "type": "model_start",
+            "phase": "results"
+          }
+        ],
+        "pause": null,
+        "run": "done"
+      }
+    ],
+    "code_runs": [
+      {
+        "language": "python",
+        "code": "print('📄📄📄📄', 1+1)"
+      }
+    ]
+  }
+}

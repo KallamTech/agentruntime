@@ -1,0 +1,103 @@
+{
+  "name": "13_terminal_tool",
+  "description": "A terminal tool ends the run after its batch, with no further model call.",
+  "host": {
+    "tools": [
+      {
+        "name": "finish",
+        "params": {
+          "answer": "string"
+        },
+        "result": "Submitted."
+      }
+    ],
+    "policy": {
+      "terminal": [
+        "finish"
+      ],
+      "untracked": [
+        "finish"
+      ]
+    }
+  },
+  "model": [
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "finish",
+          "id": "f1",
+          "args": {
+            "answer": "42"
+          }
+        }
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "user": "Q"
+    }
+  ],
+  "expect": {
+    "model_calls": [
+      {
+        "tools": [
+          "finish"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Q"
+          }
+        ]
+      }
+    ],
+    "messages": [
+      {
+        "role": "user",
+        "content": "Q"
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "f1",
+            "name": "finish",
+            "args": {
+              "answer": "42"
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "content": "Submitted.",
+        "name": "finish",
+        "tool_call_id": "f1"
+      }
+    ],
+    "steps": [
+      {
+        "events": [
+          {
+            "type": "model_start",
+            "phase": "question"
+          },
+          {
+            "type": "tool_status",
+            "text": "⏳ finish"
+          }
+        ],
+        "pause": null,
+        "run": "done"
+      }
+    ]
+  }
+}

@@ -1,0 +1,262 @@
+{
+  "name": "30_subagent",
+  "description": "A sub-agent runs its task on its own model; the caller sees only its answer and its status lines.",
+  "host": {
+    "tools": [
+      {
+        "name": "search",
+        "description": "Search the documents.",
+        "params": {
+          "query": "string"
+        },
+        "result": "Found {query}."
+      }
+    ],
+    "offered": [],
+    "subagents": [
+      {
+        "name": "reader",
+        "description": "Reads the documents.",
+        "instructions": "Read, then answer in one line.",
+        "tools": [
+          "search"
+        ],
+        "model": "cheap"
+      }
+    ]
+  },
+  "model": [
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "reader",
+          "id": "r1",
+          "args": {
+            "request": "Find the rent."
+          }
+        }
+      ]
+    },
+    {
+      "content": "Rent is 4,250."
+    }
+  ],
+  "models": {
+    "cheap": [
+      {
+        "content": "",
+        "tool_calls": [
+          {
+            "name": "search",
+            "id": "s1",
+            "args": {
+              "query": "rent"
+            }
+          }
+        ]
+      },
+      {
+        "content": "Rent: 4,250 a month."
+      }
+    ]
+  },
+  "steps": [
+    {
+      "user": "What is the rent?"
+    }
+  ],
+  "expect": {
+    "model_calls": [
+      {
+        "tools": [
+          "reader"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "What is the rent?"
+          }
+        ]
+      },
+      {
+        "tools": [
+          "reader"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "What is the rent?"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "r1",
+                "name": "reader",
+                "args": {
+                  "request": "Find the rent."
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Rent: 4,250 a month.",
+            "name": "reader",
+            "tool_call_id": "r1"
+          }
+        ]
+      }
+    ],
+    "other_model_calls": {
+      "cheap": [
+        {
+          "tools": [
+            "search"
+          ],
+          "tool_choice": null,
+          "messages": [
+            {
+              "role": "system",
+              "content": "Read, then answer in one line."
+            },
+            {
+              "role": "user",
+              "content": "Find the rent."
+            }
+          ]
+        },
+        {
+          "tools": [
+            "search"
+          ],
+          "tool_choice": null,
+          "messages": [
+            {
+              "role": "system",
+              "content": "Read, then answer in one line."
+            },
+            {
+              "role": "user",
+              "content": "Find the rent."
+            },
+            {
+              "role": "assistant",
+              "content": "",
+              "tool_calls": [
+                {
+                  "id": "s1",
+                  "name": "search",
+                  "args": {
+                    "query": "rent"
+                  }
+                }
+              ]
+            },
+            {
+              "role": "tool",
+              "content": "Found rent.",
+              "name": "search",
+              "tool_call_id": "s1"
+            }
+          ]
+        }
+      ]
+    },
+    "messages": [
+      {
+        "role": "user",
+        "content": "What is the rent?"
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "r1",
+            "name": "reader",
+            "args": {
+              "request": "Find the rent."
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "content": "Rent: 4,250 a month.",
+        "name": "reader",
+        "tool_call_id": "r1"
+      },
+      {
+        "role": "assistant",
+        "content": "Rent is 4,250."
+      }
+    ],
+    "steps": [
+      {
+        "events": [
+          {
+            "type": "model_start",
+            "phase": "question"
+          },
+          {
+            "type": "tool_status",
+            "text": "⏳ reader"
+          },
+          {
+            "type": "step_start",
+            "stepType": "tool",
+            "stepKey": "reader",
+            "index": 0,
+            "label": "reader"
+          },
+          {
+            "model": "cheap",
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cached_tokens": 0,
+            "reasoning_tokens": 0,
+            "type": "usage",
+            "task": "reader"
+          },
+          {
+            "type": "tool_status",
+            "text": "⏳ reader: search"
+          },
+          {
+            "model": "cheap",
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cached_tokens": 0,
+            "reasoning_tokens": 0,
+            "type": "usage",
+            "task": "reader"
+          },
+          {
+            "type": "step_end",
+            "stepType": "tool",
+            "status": "completed"
+          },
+          {
+            "type": "model_start",
+            "phase": "results"
+          }
+        ],
+        "pause": null,
+        "run": "done"
+      }
+    ]
+  }
+}

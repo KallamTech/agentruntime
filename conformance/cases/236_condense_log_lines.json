@@ -1,0 +1,160 @@
+{
+  "name": "236_condense_log_lines",
+  "description": "Repeated log lines fold into one with a count; past 100 lines, the first 40, the last 20 and the notable lines between are kept.",
+  "host": {
+    "tools": [
+      {
+        "name": "logs",
+        "params": {
+          "q": "string"
+        },
+        "result": "10:00:00 INFO heartbeat ok\n10:00:01 INFO heartbeat ok\n10:00:02 INFO heartbeat ok\n10:00:03 INFO heartbeat ok\n10:00:04 INFO heartbeat ok\n10:00:05 INFO heartbeat ok\n10:00:06 INFO heartbeat ok\n10:00:07 INFO heartbeat ok\n10:00:08 INFO heartbeat ok\n10:00:09 INFO heartbeat ok\n10:00:10 INFO heartbeat ok\n10:00:11 INFO heartbeat ok\n10:00:12 INFO heartbeat ok\n10:00:13 INFO heartbeat ok\n10:00:14 INFO heartbeat ok\n10:00:15 INFO heartbeat ok\n10:00:16 INFO heartbeat ok\n10:00:17 INFO heartbeat ok\n10:00:18 INFO heartbeat ok\n10:00:19 INFO heartbeat ok\n10:00:20 INFO heartbeat ok\n10:00:21 INFO heartbeat ok\n10:00:22 INFO heartbeat ok\n10:00:23 INFO heartbeat ok\n10:00:24 INFO heartbeat ok\n10:00:25 INFO heartbeat ok\n10:00:26 INFO heartbeat ok\n10:00:27 INFO heartbeat ok\n10:00:28 INFO heartbeat ok\n10:00:29 INFO heartbeat ok\nstep 0: copied file-Aa\nstep 1: copied file-Bb\nstep 2: copied file-Cc\nstep 3: copied file-Dd\nstep 4: copied file-Ee\nstep 5: copied file-Ff\nstep 6: copied file-Gg\nstep 7: copied file-Ha\nstep 8: copied file-Ib\nstep 9: copied file-Jc\nstep 10: copied file-Kd\nstep 11: copied file-Le\nstep 12: copied file-Mf\nstep 13: copied file-Ng\nstep 14: copied file-Oa\nstep 15: copied file-Pb\nstep 16: copied file-Qc\nstep 17: copied file-Rd\nstep 18: copied file-Se\nstep 19: copied file-Tf\nstep 20: copied file-Ug\nstep 21: copied file-Va\nstep 22: copied file-Wb\nstep 23: copied file-Xc\nstep 24: copied file-Yd\nstep 25: copied file-Ze\nstep 26: copied file-Af\nstep 27: copied file-Bg\nstep 28: copied file-Ca\nstep 29: copied file-Db\nstep 30: copied file-Ec\nstep 31: copied file-Fd\nstep 32: copied file-Ge\nstep 33: copied file-Hf\nstep 34: copied file-Ig\nstep 35: copied file-Ja\nstep 36: copied file-Kb\nstep 37: copied file-Lc\nstep 38: copied file-Md\nstep 39: copied file-Ne\nstep 40: copied file-Of\nstep 41: copied file-Pg\nstep 42: copied file-Qa\nstep 43: copied file-Rb\nstep 44: copied file-Sc\nstep 45: copied file-Td\nstep 46: copied file-Ue\nstep 47: copied file-Vf\nstep 48: copied file-Wg\nstep 49: copied file-Xa\nstep 50: copied file-Yb\nstep 51: copied file-Zc\nstep 52: copied file-Ad\nstep 53: copied file-Be\nstep 54: copied file-Cf\nstep 55: copied file-Dg\nstep 56: copied file-Ea\nstep 57: copied file-Fb\nstep 58: copied file-Gc\nstep 59: copied file-Hd\nstep 60: copied file-Ie\nstep 61: copied file-Jf\nstep 62: copied file-Kg\nstep 63: copied file-La\nstep 64: copied file-Mb\nstep 65: copied file-Nc\nstep 66: copied file-Od\nstep 67: copied file-Pe\nstep 68: copied file-Qf\nstep 69: copied file-Rg\nstep 70: copied file-Sa\nstep 71: copied file-Tb\nstep 72: copied file-Uc\nstep 73: copied file-Vd\nstep 74: copied file-We\nstep 75: copied file-Xf\nstep 76: copied file-Yg\nstep 77: copied file-Za\nstep 78: copied file-Ab\nstep 79: copied file-Bc\nstep 80: copied file-Cd\nstep 81: copied file-De\nstep 82: copied file-Ef\nstep 83: copied file-Fg\nstep 84: copied file-Ga\nstep 85: copied file-Hb\nstep 86: copied file-Ic\nstep 87: copied file-Jd\nstep 88: copied file-Ke\nstep 89: copied file-Lf\nstep 90: copied file-Mg\nstep 91: copied file-Na\nstep 92: copied file-Ob\nstep 93: copied file-Pc\nstep 94: copied file-Qd\nstep 95: copied file-Re\nstep 96: copied file-Sf\nstep 97: copied file-Tg\nstep 98: copied file-Ua\nstep 99: copied file-Vb\nstep 100: copied file-Wc\nstep 101: copied file-Xd\nstep 102: copied file-Ye\nstep 103: copied file-Zf\nstep 104: copied file-Ag\nstep 105: copied file-Ba\nstep 106: copied file-Cb\nstep 107: copied file-Dc\nstep 108: copied file-Ed\nstep 109: copied file-Fe\nstep 110: copied file-Gf\nstep 111: copied file-Hg\nstep 112: copied file-Ia\nstep 113: copied file-Jb\nstep 114: copied file-Kc\nstep 115: copied file-Ld\nstep 116: copied file-Me\nstep 117: copied file-Nf\nstep 118: copied file-Og\nstep 119: copied file-Pa\nstep 120: copied file-Qb\nstep 121: copied file-Rc\nstep 122: copied file-Sd\nstep 123: copied file-Te\nstep 124: copied file-Uf\nstep 125: copied file-Vg\nstep 126: copied file-Wa\nstep 127: copied file-Xb\nstep 128: copied file-Yc\nstep 129: copied file-Zd\nstep 130: copied file-Ae\nstep 131: copied file-Bf\nstep 132: copied file-Cg\nstep 133: copied file-Da\nstep 134: copied file-Eb\nstep 135: copied file-Fc\nstep 136: copied file-Gd\nstep 137: copied file-He\nstep 138: copied file-If\nstep 139: copied file-Jg\nstep 140: copied file-Ka\nstep 141: copied file-Lb\nstep 142: copied file-Mc\nstep 143: copied file-Nd\nstep 144: copied file-Oe\nstep 145: copied file-Pf\nstep 146: copied file-Qg\nstep 147: copied file-Ra\nstep 148: copied file-Sb\nstep 149: copied file-Tc\n10:05:00 FATAL disk full while copying\ndone"
+      }
+    ],
+    "results": true,
+    "limits": {
+      "store_results_from_chars": 100,
+      "condense_results_from_chars": 500
+    }
+  },
+  "model": [
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "logs",
+          "id": "r1",
+          "args": {
+            "q": "all"
+          }
+        }
+      ]
+    },
+    {
+      "content": "Done."
+    }
+  ],
+  "steps": [
+    {
+      "user": "Why did the copy stop?"
+    }
+  ],
+  "expect": {
+    "model_calls": [
+      {
+        "tools": [
+          "logs",
+          "recall_result"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Why did the copy stop?"
+          }
+        ]
+      },
+      {
+        "tools": [
+          "logs",
+          "recall_result"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Why did the copy stop?"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "r1",
+                "name": "logs",
+                "args": {
+                  "q": "all"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "[Condensed: long lists and repeated lines shortened. The whole result: recall_result(ref=\"r1\").]\n10:00:00 INFO heartbeat ok\n[… the line above 29 more times]\nstep 0: copied file-Aa\nstep 1: copied file-Bb\nstep 2: copied file-Cc\nstep 3: copied file-Dd\nstep 4: copied file-Ee\nstep 5: copied file-Ff\nstep 6: copied file-Gg\nstep 7: copied file-Ha\nstep 8: copied file-Ib\nstep 9: copied file-Jc\nstep 10: copied file-Kd\nstep 11: copied file-Le\nstep 12: copied file-Mf\nstep 13: copied file-Ng\nstep 14: copied file-Oa\nstep 15: copied file-Pb\nstep 16: copied file-Qc\nstep 17: copied file-Rd\nstep 18: copied file-Se\nstep 19: copied file-Tf\nstep 20: copied file-Ug\nstep 21: copied file-Va\nstep 22: copied file-Wb\nstep 23: copied file-Xc\nstep 24: copied file-Yd\nstep 25: copied file-Ze\nstep 26: copied file-Af\nstep 27: copied file-Bg\nstep 28: copied file-Ca\nstep 29: copied file-Db\nstep 30: copied file-Ec\nstep 31: copied file-Fd\nstep 32: copied file-Ge\nstep 33: copied file-Hf\nstep 34: copied file-Ig\nstep 35: copied file-Ja\nstep 36: copied file-Kb\nstep 37: copied file-Lc\n[… 94 lines left out]\nstep 132: copied file-Cg\nstep 133: copied file-Da\nstep 134: copied file-Eb\nstep 135: copied file-Fc\nstep 136: copied file-Gd\nstep 137: copied file-He\nstep 138: copied file-If\nstep 139: copied file-Jg\nstep 140: copied file-Ka\nstep 141: copied file-Lb\nstep 142: copied file-Mc\nstep 143: copied file-Nd\nstep 144: copied file-Oe\nstep 145: copied file-Pf\nstep 146: copied file-Qg\nstep 147: copied file-Ra\nstep 148: copied file-Sb\nstep 149: copied file-Tc\n10:05:00 FATAL disk full while copying\ndone",
+            "name": "logs",
+            "tool_call_id": "r1"
+          }
+        ]
+      }
+    ],
+    "messages": [
+      {
+        "role": "user",
+        "content": "Why did the copy stop?"
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "r1",
+            "name": "logs",
+            "args": {
+              "q": "all"
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "content": "[Condensed: long lists and repeated lines shortened. The whole result: recall_result(ref=\"r1\").]\n10:00:00 INFO heartbeat ok\n[… the line above 29 more times]\nstep 0: copied file-Aa\nstep 1: copied file-Bb\nstep 2: copied file-Cc\nstep 3: copied file-Dd\nstep 4: copied file-Ee\nstep 5: copied file-Ff\nstep 6: copied file-Gg\nstep 7: copied file-Ha\nstep 8: copied file-Ib\nstep 9: copied file-Jc\nstep 10: copied file-Kd\nstep 11: copied file-Le\nstep 12: copied file-Mf\nstep 13: copied file-Ng\nstep 14: copied file-Oa\nstep 15: copied file-Pb\nstep 16: copied file-Qc\nstep 17: copied file-Rd\nstep 18: copied file-Se\nstep 19: copied file-Tf\nstep 20: copied file-Ug\nstep 21: copied file-Va\nstep 22: copied file-Wb\nstep 23: copied file-Xc\nstep 24: copied file-Yd\nstep 25: copied file-Ze\nstep 26: copied file-Af\nstep 27: copied file-Bg\nstep 28: copied file-Ca\nstep 29: copied file-Db\nstep 30: copied file-Ec\nstep 31: copied file-Fd\nstep 32: copied file-Ge\nstep 33: copied file-Hf\nstep 34: copied file-Ig\nstep 35: copied file-Ja\nstep 36: copied file-Kb\nstep 37: copied file-Lc\n[… 94 lines left out]\nstep 132: copied file-Cg\nstep 133: copied file-Da\nstep 134: copied file-Eb\nstep 135: copied file-Fc\nstep 136: copied file-Gd\nstep 137: copied file-He\nstep 138: copied file-If\nstep 139: copied file-Jg\nstep 140: copied file-Ka\nstep 141: copied file-Lb\nstep 142: copied file-Mc\nstep 143: copied file-Nd\nstep 144: copied file-Oe\nstep 145: copied file-Pf\nstep 146: copied file-Qg\nstep 147: copied file-Ra\nstep 148: copied file-Sb\nstep 149: copied file-Tc\n10:05:00 FATAL disk full while copying\ndone",
+        "name": "logs",
+        "tool_call_id": "r1"
+      },
+      {
+        "role": "assistant",
+        "content": "Done."
+      }
+    ],
+    "steps": [
+      {
+        "events": [
+          {
+            "type": "model_start",
+            "phase": "question"
+          },
+          {
+            "type": "tool_status",
+            "text": "⏳ logs"
+          },
+          {
+            "type": "step_start",
+            "stepType": "tool",
+            "stepKey": "logs",
+            "index": 0,
+            "label": "logs"
+          },
+          {
+            "type": "step_end",
+            "stepType": "tool",
+            "status": "completed"
+          },
+          {
+            "type": "model_start",
+            "phase": "results"
+          }
+        ],
+        "pause": null,
+        "run": "done"
+      }
+    ]
+  }
+}

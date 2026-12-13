@@ -1,0 +1,1397 @@
+{
+  "name": "214_browser_stays_on_site",
+  "description": "The browser stays on the site it was opened on. A click that leads to another site is stopped and reported, with the page as it is; a page that moves to another site when opened is not followed; an address the policy refuses is never given to the browser.",
+  "host": {
+    "browser": {
+      "dns": {
+        "intranet.example": [
+          "10.0.0.7"
+        ]
+      },
+      "pages": {
+        "https://shop.example/": {
+          "title": "Mill shop",
+          "text": "- link \"Our bank\" [ref=e1]\n- link \"Flour\" [ref=e2]",
+          "refs": {
+            "e1": {
+              "to": "https://bank.example/pay?account=7"
+            },
+            "e2": {
+              "to": "https://shop.example/flour"
+            }
+          }
+        },
+        "https://shop.example/flour": {
+          "title": "Flour",
+          "text": "- paragraph [ref=e1]: T55 costs EUR 0.84 per kg."
+        },
+        "https://old.example/": {
+          "moved": "https://new.example/"
+        },
+        "https://new.example/": {
+          "text": "- paragraph [ref=e1]: New."
+        },
+        "https://shop.example/home": {
+          "moved": "https://shop.example/"
+        }
+      }
+    }
+  },
+  "model": [
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "browser_open",
+          "id": "b1",
+          "args": {
+            "url": "https://shop.example/home"
+          }
+        }
+      ]
+    },
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "browser_click",
+          "id": "b2",
+          "args": {
+            "ref": "e1"
+          }
+        }
+      ]
+    },
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "browser_open",
+          "id": "b3",
+          "args": {
+            "url": "https://old.example/"
+          }
+        }
+      ]
+    },
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "browser_open",
+          "id": "b4",
+          "args": {
+            "url": "http://shop.example/"
+          }
+        }
+      ]
+    },
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "browser_open",
+          "id": "b5",
+          "args": {
+            "url": "https://intranet.example/"
+          }
+        }
+      ]
+    },
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "browser_open",
+          "id": "b6",
+          "args": {
+            "url": "shop.example"
+          }
+        }
+      ]
+    },
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "browser_open",
+          "id": "b7",
+          "args": {
+            "url": "https://shop.example/missing"
+          }
+        }
+      ]
+    },
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "browser_click",
+          "id": "b8",
+          "args": {
+            "ref": "e2"
+          }
+        }
+      ]
+    },
+    {
+      "content": "T55 costs EUR 0.84 per kg."
+    }
+  ],
+  "steps": [
+    {
+      "user": "What does T55 cost?"
+    }
+  ],
+  "expect": {
+    "model_calls": [
+      {
+        "tools": [
+          "browser_open",
+          "browser_read",
+          "browser_click",
+          "browser_type",
+          "browser_select",
+          "browser_press",
+          "browser_back",
+          "browser_hand_over"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "What does T55 cost?"
+          }
+        ]
+      },
+      {
+        "tools": [
+          "browser_open",
+          "browser_read",
+          "browser_click",
+          "browser_type",
+          "browser_select",
+          "browser_press",
+          "browser_back",
+          "browser_hand_over"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "What does T55 cost?"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "b1",
+                "name": "browser_open",
+                "args": {
+                  "url": "https://shop.example/home"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Title: Mill shop\nAddress: https://shop.example/\n\n- link \"Our bank\" [ref=e1]\n- link \"Flour\" [ref=e2]",
+            "name": "browser_open",
+            "tool_call_id": "b1"
+          }
+        ]
+      },
+      {
+        "tools": [
+          "browser_open",
+          "browser_read",
+          "browser_click",
+          "browser_type",
+          "browser_select",
+          "browser_press",
+          "browser_back",
+          "browser_hand_over"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "What does T55 cost?"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "b1",
+                "name": "browser_open",
+                "args": {
+                  "url": "https://shop.example/home"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Title: Mill shop\nAddress: https://shop.example/\n\n- link \"Our bank\" [ref=e1]\n- link \"Flour\" [ref=e2]",
+            "name": "browser_open",
+            "tool_call_id": "b1"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "b2",
+                "name": "browser_click",
+                "args": {
+                  "ref": "e1"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "The page tried to move to another site, which was stopped: https://bank.example/pay?account=7\nOpen that address with browser_open if you need it.\n\nTitle: Mill shop\nAddress: https://shop.example/\n\n- link \"Our bank\" [ref=e1]\n- link \"Flour\" [ref=e2]",
+            "name": "browser_click",
+            "tool_call_id": "b2"
+          }
+        ]
+      },
+      {
+        "tools": [
+          "browser_open",
+          "browser_read",
+          "browser_click",
+          "browser_type",
+          "browser_select",
+          "browser_press",
+          "browser_back",
+          "browser_hand_over"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "What does T55 cost?"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "b1",
+                "name": "browser_open",
+                "args": {
+                  "url": "https://shop.example/home"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Title: Mill shop\nAddress: https://shop.example/\n\n- link \"Our bank\" [ref=e1]\n- link \"Flour\" [ref=e2]",
+            "name": "browser_open",
+            "tool_call_id": "b1"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "b2",
+                "name": "browser_click",
+                "args": {
+                  "ref": "e1"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "The page tried to move to another site, which was stopped: https://bank.example/pay?account=7\nOpen that address with browser_open if you need it.\n\nTitle: Mill shop\nAddress: https://shop.example/\n\n- link \"Our bank\" [ref=e1]\n- link \"Flour\" [ref=e2]",
+            "name": "browser_click",
+            "tool_call_id": "b2"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "b3",
+                "name": "browser_open",
+                "args": {
+                  "url": "https://old.example/"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "The page has moved to another site: https://new.example/\nOpen that address instead.",
+            "name": "browser_open",
+            "tool_call_id": "b3"
+          }
+        ]
+      },
+      {
+        "tools": [
+          "browser_open",
+          "browser_read",
+          "browser_click",
+          "browser_type",
+          "browser_select",
+          "browser_press",
+          "browser_back",
+          "browser_hand_over"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "What does T55 cost?"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "b1",
+                "name": "browser_open",
+                "args": {
+                  "url": "https://shop.example/home"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Title: Mill shop\nAddress: https://shop.example/\n\n- link \"Our bank\" [ref=e1]\n- link \"Flour\" [ref=e2]",
+            "name": "browser_open",
+            "tool_call_id": "b1"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "b2",
+                "name": "browser_click",
+                "args": {
+                  "ref": "e1"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "The page tried to move to another site, which was stopped: https://bank.example/pay?account=7\nOpen that address with browser_open if you need it.\n\nTitle: Mill shop\nAddress: https://shop.example/\n\n- link \"Our bank\" [ref=e1]\n- link \"Flour\" [ref=e2]",
+            "name": "browser_click",
+            "tool_call_id": "b2"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "b3",
+                "name": "browser_open",
+                "args": {
+                  "url": "https://old.example/"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "The page has moved to another site: https://new.example/\nOpen that address instead.",
+            "name": "browser_open",
+            "tool_call_id": "b3"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "b4",
+                "name": "browser_open",
+                "args": {
+                  "url": "http://shop.example/"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "That address can't be opened: the URL must be https.",
+            "name": "browser_open",
+            "tool_call_id": "b4"
+          }
+        ]
+      },
+      {
+        "tools": [
+          "browser_open",
+          "browser_read",
+          "browser_click",
+          "browser_type",
+          "browser_select",
+          "browser_press",
+          "browser_back",
+          "browser_hand_over"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "What does T55 cost?"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "b1",
+                "name": "browser_open",
+                "args": {
+                  "url": "https://shop.example/home"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Title: Mill shop\nAddress: https://shop.example/\n\n- link \"Our bank\" [ref=e1]\n- link \"Flour\" [ref=e2]",
+            "name": "browser_open",
+            "tool_call_id": "b1"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "b2",
+                "name": "browser_click",
+                "args": {
+                  "ref": "e1"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "The page tried to move to another site, which was stopped: https://bank.example/pay?account=7\nOpen that address with browser_open if you need it.\n\nTitle: Mill shop\nAddress: https://shop.example/\n\n- link \"Our bank\" [ref=e1]\n- link \"Flour\" [ref=e2]",
+            "name": "browser_click",
+            "tool_call_id": "b2"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "b3",
+                "name": "browser_open",
+                "args": {
+                  "url": "https://old.example/"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "The page has moved to another site: https://new.example/\nOpen that address instead.",
+            "name": "browser_open",
+            "tool_call_id": "b3"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "b4",
+                "name": "browser_open",
+                "args": {
+                  "url": "http://shop.example/"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "That address can't be opened: the URL must be https.",
+            "name": "browser_open",
+            "tool_call_id": "b4"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "b5",
+                "name": "browser_open",
+                "args": {
+                  "url": "https://intranet.example/"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "That address can't be opened: the host resolves to a non-public address.",
+            "name": "browser_open",
+            "tool_call_id": "b5"
+          }
+        ]
+      },
+      {
+        "tools": [
+          "browser_open",
+          "browser_read",
+          "browser_click",
+          "browser_type",
+          "browser_select",
+          "browser_press",
+          "browser_back",
+          "browser_hand_over"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "What does T55 cost?"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "b1",
+                "name": "browser_open",
+                "args": {
+                  "url": "https://shop.example/home"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Title: Mill shop\nAddress: https://shop.example/\n\n- link \"Our bank\" [ref=e1]\n- link \"Flour\" [ref=e2]",
+            "name": "browser_open",
+            "tool_call_id": "b1"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "b2",
+                "name": "browser_click",
+                "args": {
+                  "ref": "e1"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "The page tried to move to another site, which was stopped: https://bank.example/pay?account=7\nOpen that address with browser_open if you need it.\n\nTitle: Mill shop\nAddress: https://shop.example/\n\n- link \"Our bank\" [ref=e1]\n- link \"Flour\" [ref=e2]",
+            "name": "browser_click",
+            "tool_call_id": "b2"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "b3",
+                "name": "browser_open",
+                "args": {
+                  "url": "https://old.example/"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "The page has moved to another site: https://new.example/\nOpen that address instead.",
+            "name": "browser_open",
+            "tool_call_id": "b3"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "b4",
+                "name": "browser_open",
+                "args": {
+                  "url": "http://shop.example/"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "That address can't be opened: the URL must be https.",
+            "name": "browser_open",
+            "tool_call_id": "b4"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "b5",
+                "name": "browser_open",
+                "args": {
+                  "url": "https://intranet.example/"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "That address can't be opened: the host resolves to a non-public address.",
+            "name": "browser_open",
+            "tool_call_id": "b5"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "b6",
+                "name": "browser_open",
+                "args": {
+                  "url": "shop.example"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Give a full web address, starting with https://.",
+            "name": "browser_open",
+            "tool_call_id": "b6"
+          }
+        ]
+      },
+      {
+        "tools": [
+          "browser_open",
+          "browser_read",
+          "browser_click",
+          "browser_type",
+          "browser_select",
+          "browser_press",
+          "browser_back",
+          "browser_hand_over"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "What does T55 cost?"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "b1",
+                "name": "browser_open",
+                "args": {
+                  "url": "https://shop.example/home"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Title: Mill shop\nAddress: https://shop.example/\n\n- link \"Our bank\" [ref=e1]\n- link \"Flour\" [ref=e2]",
+            "name": "browser_open",
+            "tool_call_id": "b1"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "b2",
+                "name": "browser_click",
+                "args": {
+                  "ref": "e1"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "The page tried to move to another site, which was stopped: https://bank.example/pay?account=7\nOpen that address with browser_open if you need it.\n\nTitle: Mill shop\nAddress: https://shop.example/\n\n- link \"Our bank\" [ref=e1]\n- link \"Flour\" [ref=e2]",
+            "name": "browser_click",
+            "tool_call_id": "b2"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "b3",
+                "name": "browser_open",
+                "args": {
+                  "url": "https://old.example/"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "The page has moved to another site: https://new.example/\nOpen that address instead.",
+            "name": "browser_open",
+            "tool_call_id": "b3"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "b4",
+                "name": "browser_open",
+                "args": {
+                  "url": "http://shop.example/"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "That address can't be opened: the URL must be https.",
+            "name": "browser_open",
+            "tool_call_id": "b4"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "b5",
+                "name": "browser_open",
+                "args": {
+                  "url": "https://intranet.example/"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "That address can't be opened: the host resolves to a non-public address.",
+            "name": "browser_open",
+            "tool_call_id": "b5"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "b6",
+                "name": "browser_open",
+                "args": {
+                  "url": "shop.example"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Give a full web address, starting with https://.",
+            "name": "browser_open",
+            "tool_call_id": "b6"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "b7",
+                "name": "browser_open",
+                "args": {
+                  "url": "https://shop.example/missing"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "The browser could not do that: the site answered 404.",
+            "name": "browser_open",
+            "tool_call_id": "b7"
+          }
+        ]
+      },
+      {
+        "tools": [
+          "browser_open",
+          "browser_read",
+          "browser_click",
+          "browser_type",
+          "browser_select",
+          "browser_press",
+          "browser_back",
+          "browser_hand_over"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "What does T55 cost?"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "b1",
+                "name": "browser_open",
+                "args": {
+                  "url": "https://shop.example/home"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Title: Mill shop\nAddress: https://shop.example/\n\n- link \"Our bank\" [ref=e1]\n- link \"Flour\" [ref=e2]",
+            "name": "browser_open",
+            "tool_call_id": "b1"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "b2",
+                "name": "browser_click",
+                "args": {
+                  "ref": "e1"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "The page tried to move to another site, which was stopped: https://bank.example/pay?account=7\nOpen that address with browser_open if you need it.\n\nTitle: Mill shop\nAddress: https://shop.example/\n\n- link \"Our bank\" [ref=e1]\n- link \"Flour\" [ref=e2]",
+            "name": "browser_click",
+            "tool_call_id": "b2"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "b3",
+                "name": "browser_open",
+                "args": {
+                  "url": "https://old.example/"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "The page has moved to another site: https://new.example/\nOpen that address instead.",
+            "name": "browser_open",
+            "tool_call_id": "b3"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "b4",
+                "name": "browser_open",
+                "args": {
+                  "url": "http://shop.example/"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "That address can't be opened: the URL must be https.",
+            "name": "browser_open",
+            "tool_call_id": "b4"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "b5",
+                "name": "browser_open",
+                "args": {
+                  "url": "https://intranet.example/"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "That address can't be opened: the host resolves to a non-public address.",
+            "name": "browser_open",
+            "tool_call_id": "b5"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "b6",
+                "name": "browser_open",
+                "args": {
+                  "url": "shop.example"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Give a full web address, starting with https://.",
+            "name": "browser_open",
+            "tool_call_id": "b6"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "b7",
+                "name": "browser_open",
+                "args": {
+                  "url": "https://shop.example/missing"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "The browser could not do that: the site answered 404.",
+            "name": "browser_open",
+            "tool_call_id": "b7"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "b8",
+                "name": "browser_click",
+                "args": {
+                  "ref": "e2"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Title: Flour\nAddress: https://shop.example/flour\n\n- paragraph [ref=e1]: T55 costs EUR 0.84 per kg.",
+            "name": "browser_click",
+            "tool_call_id": "b8"
+          }
+        ]
+      }
+    ],
+    "messages": [
+      {
+        "role": "user",
+        "content": "What does T55 cost?"
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "b1",
+            "name": "browser_open",
+            "args": {
+              "url": "https://shop.example/home"
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "content": "Title: Mill shop\nAddress: https://shop.example/\n\n- link \"Our bank\" [ref=e1]\n- link \"Flour\" [ref=e2]",
+        "name": "browser_open",
+        "tool_call_id": "b1"
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "b2",
+            "name": "browser_click",
+            "args": {
+              "ref": "e1"
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "content": "The page tried to move to another site, which was stopped: https://bank.example/pay?account=7\nOpen that address with browser_open if you need it.\n\nTitle: Mill shop\nAddress: https://shop.example/\n\n- link \"Our bank\" [ref=e1]\n- link \"Flour\" [ref=e2]",
+        "name": "browser_click",
+        "tool_call_id": "b2"
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "b3",
+            "name": "browser_open",
+            "args": {
+              "url": "https://old.example/"
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "content": "The page has moved to another site: https://new.example/\nOpen that address instead.",
+        "name": "browser_open",
+        "tool_call_id": "b3"
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "b4",
+            "name": "browser_open",
+            "args": {
+              "url": "http://shop.example/"
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "content": "That address can't be opened: the URL must be https.",
+        "name": "browser_open",
+        "tool_call_id": "b4"
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "b5",
+            "name": "browser_open",
+            "args": {
+              "url": "https://intranet.example/"
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "content": "That address can't be opened: the host resolves to a non-public address.",
+        "name": "browser_open",
+        "tool_call_id": "b5"
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "b6",
+            "name": "browser_open",
+            "args": {
+              "url": "shop.example"
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "content": "Give a full web address, starting with https://.",
+        "name": "browser_open",
+        "tool_call_id": "b6"
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "b7",
+            "name": "browser_open",
+            "args": {
+              "url": "https://shop.example/missing"
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "content": "The browser could not do that: the site answered 404.",
+        "name": "browser_open",
+        "tool_call_id": "b7"
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "b8",
+            "name": "browser_click",
+            "args": {
+              "ref": "e2"
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "content": "Title: Flour\nAddress: https://shop.example/flour\n\n- paragraph [ref=e1]: T55 costs EUR 0.84 per kg.",
+        "name": "browser_click",
+        "tool_call_id": "b8"
+      },
+      {
+        "role": "assistant",
+        "content": "T55 costs EUR 0.84 per kg."
+      }
+    ],
+    "steps": [
+      {
+        "events": [
+          {
+            "type": "model_start",
+            "phase": "question"
+          },
+          {
+            "type": "tool_status",
+            "text": "⏳ Opening shop.example"
+          },
+          {
+            "type": "step_start",
+            "stepType": "tool",
+            "stepKey": "browser_open",
+            "index": 0,
+            "label": "Opening shop.example"
+          },
+          {
+            "type": "step_end",
+            "stepType": "tool",
+            "status": "completed"
+          },
+          {
+            "type": "model_start",
+            "phase": "results"
+          },
+          {
+            "type": "tool_status",
+            "text": "⏳ Clicking on the page"
+          },
+          {
+            "type": "step_start",
+            "stepType": "tool",
+            "stepKey": "browser_click",
+            "index": 0,
+            "label": "Clicking on the page"
+          },
+          {
+            "type": "step_end",
+            "stepType": "tool",
+            "status": "completed"
+          },
+          {
+            "type": "model_start",
+            "phase": "results"
+          },
+          {
+            "type": "tool_status",
+            "text": "⏳ Opening old.example"
+          },
+          {
+            "type": "step_start",
+            "stepType": "tool",
+            "stepKey": "browser_open",
+            "index": 0,
+            "label": "Opening old.example"
+          },
+          {
+            "type": "step_end",
+            "stepType": "tool",
+            "status": "completed"
+          },
+          {
+            "type": "model_start",
+            "phase": "results"
+          },
+          {
+            "type": "tool_status",
+            "text": "⏳ Opening shop.example"
+          },
+          {
+            "type": "step_start",
+            "stepType": "tool",
+            "stepKey": "browser_open",
+            "index": 0,
+            "label": "Opening shop.example"
+          },
+          {
+            "type": "step_end",
+            "stepType": "tool",
+            "status": "completed"
+          },
+          {
+            "type": "model_start",
+            "phase": "results"
+          },
+          {
+            "type": "tool_status",
+            "text": "⏳ Opening intranet.example"
+          },
+          {
+            "type": "step_start",
+            "stepType": "tool",
+            "stepKey": "browser_open",
+            "index": 0,
+            "label": "Opening intranet.example"
+          },
+          {
+            "type": "step_end",
+            "stepType": "tool",
+            "status": "completed"
+          },
+          {
+            "type": "model_start",
+            "phase": "results"
+          },
+          {
+            "type": "tool_status",
+            "text": "⏳ Opening a page"
+          },
+          {
+            "type": "step_start",
+            "stepType": "tool",
+            "stepKey": "browser_open",
+            "index": 0,
+            "label": "Opening a page"
+          },
+          {
+            "type": "step_end",
+            "stepType": "tool",
+            "status": "completed"
+          },
+          {
+            "type": "model_start",
+            "phase": "results"
+          },
+          {
+            "type": "tool_status",
+            "text": "⏳ Opening shop.example"
+          },
+          {
+            "type": "step_start",
+            "stepType": "tool",
+            "stepKey": "browser_open",
+            "index": 0,
+            "label": "Opening shop.example"
+          },
+          {
+            "type": "step_end",
+            "stepType": "tool",
+            "status": "completed"
+          },
+          {
+            "type": "model_start",
+            "phase": "results"
+          },
+          {
+            "type": "tool_status",
+            "text": "⏳ Clicking on the page"
+          },
+          {
+            "type": "step_start",
+            "stepType": "tool",
+            "stepKey": "browser_click",
+            "index": 0,
+            "label": "Clicking on the page"
+          },
+          {
+            "type": "step_end",
+            "stepType": "tool",
+            "status": "completed"
+          },
+          {
+            "type": "model_start",
+            "phase": "results"
+          }
+        ],
+        "pause": null,
+        "run": "done"
+      }
+    ],
+    "browser_actions": [
+      [
+        "open",
+        "https://shop.example/home"
+      ],
+      [
+        "click",
+        "e1"
+      ],
+      [
+        "open",
+        "https://old.example/"
+      ],
+      [
+        "open",
+        "https://shop.example/missing"
+      ],
+      [
+        "click",
+        "e2"
+      ]
+    ]
+  }
+}

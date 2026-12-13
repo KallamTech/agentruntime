@@ -1,0 +1,149 @@
+{
+  "machine": {
+    "python": "3.11.15",
+    "implementation": "CPython",
+    "platform": "macOS-27.0.1-arm64-arm-64bit",
+    "machine": "arm64",
+    "cpus": 15,
+    "git": "31df3bec",
+    "at": "2026-10-24T12:56:37+00:00"
+  },
+  "settings": {
+    "repeat": 15,
+    "model_latency_ms": 0.0,
+    "checkpointer": "postgres"
+  },
+  "results": {
+    "turn.answer_only": {
+      "group": "turn",
+      "n": 15,
+      "median_ms": 4.37,
+      "p95_ms": 4.79,
+      "min_ms": 4.12,
+      "profile_median_ms": {
+        "model_ms": 0.53,
+        "tool_ms": 0,
+        "host_ms": 0.0,
+        "engine_ms": 0.02,
+        "checkpoint_ms": 3.89,
+        "unattributed_ms": 0.48,
+        "engine.number_verify_ms": 0.001,
+        "engine.sanitize_ms": 0.002,
+        "engine.tokens_ms": 0.012,
+        "engine.trim_ms": 0.002
+      },
+      "engine_ms_per_model_call": 0.5,
+      "checkpoint_ms_per_model_call": 3.89
+    },
+    "turn.10_tool_rounds": {
+      "group": "turn",
+      "n": 15,
+      "median_ms": 41.2,
+      "p95_ms": 43.05,
+      "min_ms": 40.45,
+      "profile_median_ms": {
+        "model_ms": 3.94,
+        "tool_ms": 2.15,
+        "host_ms": 1.2,
+        "engine_ms": 1.47,
+        "checkpoint_ms": 40.21,
+        "unattributed_ms": 0.99,
+        "engine.citations_ms": 0.056,
+        "engine.number_verify_ms": 0.514,
+        "engine.sanitize_ms": 0.07,
+        "engine.tokens_ms": 0.292,
+        "engine.trim_ms": 0.536
+      },
+      "engine_ms_per_model_call": 0.224,
+      "checkpoint_ms_per_model_call": 3.655
+    },
+    "turn.40_tool_rounds": {
+      "group": "turn",
+      "n": 15,
+      "median_ms": 163.87,
+      "p95_ms": 169.15,
+      "min_ms": 162.98,
+      "profile_median_ms": {
+        "model_ms": 14.35,
+        "tool_ms": 3.3,
+        "host_ms": 1.75,
+        "engine_ms": 5.54,
+        "checkpoint_ms": 161.06,
+        "unattributed_ms": 2.81,
+        "engine.citations_ms": 0.084,
+        "engine.number_verify_ms": 0.85,
+        "engine.sanitize_ms": 0.617,
+        "engine.tokens_ms": 2.683,
+        "engine.trim_ms": 1.29
+      },
+      "engine_ms_per_model_call": 0.204,
+      "checkpoint_ms_per_model_call": 3.928
+    },
+    "turn.5_rounds_x_8_parallel": {
+      "group": "turn",
+      "n": 15,
+      "median_ms": 32.62,
+      "p95_ms": 33.8,
+      "min_ms": 31.1,
+      "profile_median_ms": {
+        "model_ms": 2.48,
+        "tool_ms": 3.28,
+        "host_ms": 1.63,
+        "engine_ms": 1.53,
+        "checkpoint_ms": 31.8,
+        "unattributed_ms": 0.81,
+        "engine.citations_ms": 0.086,
+        "engine.number_verify_ms": 0.897,
+        "engine.sanitize_ms": 0.048,
+        "engine.tokens_ms": 0.38,
+        "engine.trim_ms": 0.11
+      },
+      "engine_ms_per_model_call": 0.39,
+      "checkpoint_ms_per_model_call": 5.3
+    },
+    "turn.5_rounds_long_history": {
+      "group": "turn",
+      "n": 15,
+      "median_ms": 148.73,
+      "p95_ms": 153.34,
+      "min_ms": 147.65,
+      "profile_median_ms": {
+        "model_ms": 3.3,
+        "tool_ms": 1.39,
+        "host_ms": 0.56,
+        "engine_ms": 21.31,
+        "checkpoint_ms": 147.8,
+        "unattributed_ms": 0.96,
+        "engine.citations_ms": 0.035,
+        "engine.number_verify_ms": 8.864,
+        "engine.sanitize_ms": 0.454,
+        "engine.tokens_ms": 2.366,
+        "engine.trim_ms": 9.613
+      },
+      "engine_ms_per_model_call": 3.712,
+      "checkpoint_ms_per_model_call": 24.633
+    },
+    "turn.5_rounds_big_results": {
+      "group": "turn",
+      "n": 15,
+      "median_ms": 66.4,
+      "p95_ms": 67.08,
+      "min_ms": 64.54,
+      "profile_median_ms": {
+        "model_ms": 2.16,
+        "tool_ms": 5.13,
+        "host_ms": 0.6,
+        "engine_ms": 40.19,
+        "checkpoint_ms": 65.82,
+        "unattributed_ms": 0.49,
+        "engine.citations_ms": 0.136,
+        "engine.number_verify_ms": 2.703,
+        "engine.sanitize_ms": 0.026,
+        "engine.tokens_ms": 33.975,
+        "engine.trim_ms": 3.365
+      },
+      "engine_ms_per_model_call": 6.78,
+      "checkpoint_ms_per_model_call": 10.97
+    }
+  }
+}

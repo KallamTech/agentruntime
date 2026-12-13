@@ -1,0 +1,347 @@
+{
+  "name": "239_put_away_call_arguments",
+  "description": "At a new turn, a text argument of an earlier turn's call from put_away_args_from_chars characters on goes to the result store under <call id>:<its path>, and a reference takes its place in the conversation; recall_result gives it back word for word. Arguments of the current turn stay whole.",
+  "host": {
+    "tools": [
+      {
+        "name": "write_page",
+        "params": {
+          "title": "string",
+          "content": "string"
+        },
+        "result": "Saved."
+      }
+    ],
+    "results": true,
+    "limits": {
+      "put_away_args_from_chars": 200
+    }
+  },
+  "model": [
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "write_page",
+          "id": "w1",
+          "args": {
+            "title": "Report",
+            "content": "<html><body><p>Quarterly figures row.</p><p>Quarterly figures row.</p><p>Quarterly figures row.</p><p>Quarterly figures row.</p><p>Quarterly figures row.</p><p>Quarterly figures row.</p><p>Quarterly figures row.</p><p>Quarterly figures row.</p><p>Quarterly figures row.</p><p>Quarterly figures row.</p><p>Quarterly figures row.</p><p>Quarterly figures row.</p></body></html>"
+          }
+        }
+      ]
+    },
+    {
+      "content": "Written."
+    },
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "recall_result",
+          "id": "g1",
+          "args": {
+            "ref": "w1:content"
+          }
+        }
+      ]
+    },
+    {
+      "content": "It has twelve rows."
+    }
+  ],
+  "steps": [
+    {
+      "user": "Write the report page."
+    },
+    {
+      "user": "How many rows does it have?"
+    }
+  ],
+  "expect": {
+    "model_calls": [
+      {
+        "tools": [
+          "write_page",
+          "recall_result"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Write the report page."
+          }
+        ]
+      },
+      {
+        "tools": [
+          "write_page",
+          "recall_result"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Write the report page."
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "w1",
+                "name": "write_page",
+                "args": {
+                  "title": "Report",
+                  "content": "<html><body><p>Quarterly figures row.</p><p>Quarterly figures row.</p><p>Quarterly figures row.</p><p>Quarterly figures row.</p><p>Quarterly figures row.</p><p>Quarterly figures row.</p><p>Quarterly figures row.</p><p>Quarterly figures row.</p><p>Quarterly figures row.</p><p>Quarterly figures row.</p><p>Quarterly figures row.</p><p>Quarterly figures row.</p></body></html>"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Saved.",
+            "name": "write_page",
+            "tool_call_id": "w1"
+          }
+        ]
+      },
+      {
+        "tools": [
+          "write_page",
+          "recall_result"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Write the report page."
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "w1",
+                "name": "write_page",
+                "args": {
+                  "title": "Report",
+                  "content": "[Put away ref='w1:content': 374 characters this call sent, from an earlier turn. Exact text: recall_result(ref=\"w1:content\").]"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Saved.",
+            "name": "write_page",
+            "tool_call_id": "w1"
+          },
+          {
+            "role": "assistant",
+            "content": "Written."
+          },
+          {
+            "role": "user",
+            "content": "How many rows does it have?"
+          }
+        ]
+      },
+      {
+        "tools": [
+          "write_page",
+          "recall_result"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Write the report page."
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "w1",
+                "name": "write_page",
+                "args": {
+                  "title": "Report",
+                  "content": "[Put away ref='w1:content': 374 characters this call sent, from an earlier turn. Exact text: recall_result(ref=\"w1:content\").]"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Saved.",
+            "name": "write_page",
+            "tool_call_id": "w1"
+          },
+          {
+            "role": "assistant",
+            "content": "Written."
+          },
+          {
+            "role": "user",
+            "content": "How many rows does it have?"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "g1",
+                "name": "recall_result",
+                "args": {
+                  "ref": "w1:content"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "<html><body><p>Quarterly figures row.</p><p>Quarterly figures row.</p><p>Quarterly figures row.</p><p>Quarterly figures row.</p><p>Quarterly figures row.</p><p>Quarterly figures row.</p><p>Quarterly figures row.</p><p>Quarterly figures row.</p><p>Quarterly figures row.</p><p>Quarterly figures row.</p><p>Quarterly figures row.</p><p>Quarterly figures row.</p></body></html>",
+            "name": "recall_result",
+            "tool_call_id": "g1"
+          }
+        ]
+      }
+    ],
+    "messages": [
+      {
+        "role": "user",
+        "content": "Write the report page."
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "w1",
+            "name": "write_page",
+            "args": {
+              "title": "Report",
+              "content": "[Put away ref='w1:content': 374 characters this call sent, from an earlier turn. Exact text: recall_result(ref=\"w1:content\").]"
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "content": "Saved.",
+        "name": "write_page",
+        "tool_call_id": "w1"
+      },
+      {
+        "role": "assistant",
+        "content": "Written."
+      },
+      {
+        "role": "user",
+        "content": "How many rows does it have?"
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "g1",
+            "name": "recall_result",
+            "args": {
+              "ref": "w1:content"
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "content": "<html><body><p>Quarterly figures row.</p><p>Quarterly figures row.</p><p>Quarterly figures row.</p><p>Quarterly figures row.</p><p>Quarterly figures row.</p><p>Quarterly figures row.</p><p>Quarterly figures row.</p><p>Quarterly figures row.</p><p>Quarterly figures row.</p><p>Quarterly figures row.</p><p>Quarterly figures row.</p><p>Quarterly figures row.</p></body></html>",
+        "name": "recall_result",
+        "tool_call_id": "g1"
+      },
+      {
+        "role": "assistant",
+        "content": "It has twelve rows."
+      }
+    ],
+    "steps": [
+      {
+        "events": [
+          {
+            "type": "model_start",
+            "phase": "question"
+          },
+          {
+            "type": "tool_status",
+            "text": "⏳ write_page"
+          },
+          {
+            "type": "step_start",
+            "stepType": "tool",
+            "stepKey": "write_page",
+            "index": 0,
+            "label": "write_page"
+          },
+          {
+            "type": "step_end",
+            "stepType": "tool",
+            "status": "completed"
+          },
+          {
+            "type": "model_start",
+            "phase": "results"
+          }
+        ],
+        "pause": null,
+        "run": "done"
+      },
+      {
+        "events": [
+          {
+            "type": "model_start",
+            "phase": "question"
+          },
+          {
+            "type": "tool_status",
+            "text": "⏳ recall_result"
+          },
+          {
+            "type": "step_start",
+            "stepType": "tool",
+            "stepKey": "recall_result",
+            "index": 0,
+            "label": "recall_result"
+          },
+          {
+            "type": "step_end",
+            "stepType": "tool",
+            "status": "completed"
+          },
+          {
+            "type": "model_start",
+            "phase": "results"
+          }
+        ],
+        "pause": null,
+        "run": "done"
+      }
+    ]
+  }
+}

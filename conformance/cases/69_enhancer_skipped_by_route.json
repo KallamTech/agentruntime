@@ -1,0 +1,73 @@
+{
+  "name": "69_enhancer_skipped_by_route",
+  "description": "When the router says the prompt needs no rewrite, the enhancer is not asked and the turn runs on the prompt as written.",
+  "host": {
+    "router": {
+      "effort": "fast",
+      "rewrite": "no"
+    },
+    "enhancer": {
+      "proposal": "What is the 2023 lease's rent?"
+    }
+  },
+  "configurable": {
+    "features": {
+      "prompt_enhancer": true
+    }
+  },
+  "model": [
+    {
+      "content": "Rent is 4,250."
+    }
+  ],
+  "steps": [
+    {
+      "user": "rent?"
+    }
+  ],
+  "expect": {
+    "model_calls": [
+      {
+        "tools": [],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "rent?"
+          }
+        ]
+      }
+    ],
+    "messages": [
+      {
+        "role": "user",
+        "content": "rent?"
+      },
+      {
+        "role": "assistant",
+        "content": "Rent is 4,250."
+      }
+    ],
+    "steps": [
+      {
+        "events": [
+          {
+            "type": "effort_routed",
+            "requested": "thinking",
+            "effort": "fast"
+          },
+          {
+            "type": "model_start",
+            "phase": "question"
+          }
+        ],
+        "pause": null,
+        "run": "done"
+      }
+    ]
+  }
+}

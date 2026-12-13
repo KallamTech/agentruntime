@@ -1,0 +1,65 @@
+{
+  "name": "132_guard_attachment_text",
+  "description": "The text of the turn's attachments (configurable chat_attachments parsed_text) joins the seen text after the messages, so a call copying a passage from an attached file is caught.",
+  "helper": "guard",
+  "args": {
+    "config": {
+      "outbound": [
+        "web_lookup"
+      ]
+    },
+    "checks": [
+      {
+        "exposure": {
+          "configurable": {
+            "chat_attachments": [
+              {
+                "id": "a",
+                "parsed_text": "Clause 7:  The SECRET payment of 4,250 is due."
+              },
+              {
+                "id": "b"
+              },
+              "junk"
+            ]
+          }
+        }
+      },
+      {
+        "exposure": {
+          "configurable": {
+            "chat_attachments": [
+              {
+                "id": "a",
+                "parsed_text": "Attached text"
+              }
+            ]
+          },
+          "messages": [
+            {
+              "role": "tool",
+              "name": "case_search",
+              "content": "Tool text",
+              "tool_call_id": "t"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "expect": {
+    "other_model_calls": {},
+    "output": [
+      {
+        "tainted": true,
+        "seen_text": "clause 7: the secret payment of 4,250 is due.",
+        "allowed_hosts": []
+      },
+      {
+        "tainted": true,
+        "seen_text": "tool text attached text",
+        "allowed_hosts": []
+      }
+    ]
+  }
+}

@@ -1,0 +1,458 @@
+{
+  "name": "240_summary_transcript_shortened",
+  "description": "The summarizer's transcript shows a call's arguments up to their first 2,000 characters and a tool result up to its first 8,000, each followed by how many more characters there were.",
+  "host": {
+    "tools": [
+      {
+        "name": "read",
+        "params": {
+          "doc": "string"
+        },
+        "result": "[Document 1, Page 1]\nThe lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. "
+      },
+      {
+        "name": "note_it",
+        "params": {
+          "text": "string"
+        },
+        "result": "Noted."
+      }
+    ],
+    "summarizer": {
+      "model": "summary"
+    },
+    "limits": {
+      "compact_threshold_tokens": 1000,
+      "keep_tokens": 400
+    }
+  },
+  "model": [
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "note_it",
+          "id": "n1",
+          "args": {
+            "text": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+          }
+        },
+        {
+          "name": "read",
+          "id": "r1",
+          "args": {
+            "doc": "lease"
+          }
+        }
+      ]
+    },
+    {
+      "content": "Three years."
+    },
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "note_it",
+          "id": "n2",
+          "args": {
+            "text": "figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure"
+          }
+        }
+      ]
+    },
+    {
+      "content": "Noted."
+    },
+    {
+      "content": "Done."
+    }
+  ],
+  "models": {
+    "summary": [
+      {
+        "content": "Noted a long text; the lease runs three years."
+      }
+    ]
+  },
+  "steps": [
+    {
+      "user": "Note this and read the lease."
+    },
+    {
+      "user": "Note the figures."
+    },
+    {
+      "user": "Thanks."
+    }
+  ],
+  "expect": {
+    "model_calls": [
+      {
+        "tools": [
+          "read",
+          "note_it"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Note this and read the lease."
+          }
+        ]
+      },
+      {
+        "tools": [
+          "read",
+          "note_it"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Note this and read the lease."
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "n1",
+                "name": "note_it",
+                "args": {
+                  "text": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+                }
+              },
+              {
+                "id": "r1",
+                "name": "read",
+                "args": {
+                  "doc": "lease"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Noted.",
+            "name": "note_it",
+            "tool_call_id": "n1"
+          },
+          {
+            "role": "tool",
+            "content": "[Document 1, Page 1]\nThe lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. ",
+            "name": "read",
+            "tool_call_id": "r1"
+          }
+        ]
+      },
+      {
+        "tools": [
+          "read",
+          "note_it"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Note this and read the lease."
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "n1",
+                "name": "note_it",
+                "args": {
+                  "text": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+                }
+              },
+              {
+                "id": "r1",
+                "name": "read",
+                "args": {
+                  "doc": "lease"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Noted.",
+            "name": "note_it",
+            "tool_call_id": "n1"
+          },
+          {
+            "role": "tool",
+            "content": "[Document 1, Page 1]\nThe lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. ",
+            "name": "read",
+            "tool_call_id": "r1"
+          },
+          {
+            "role": "assistant",
+            "content": "Three years."
+          },
+          {
+            "role": "user",
+            "content": "Note the figures."
+          }
+        ]
+      },
+      {
+        "tools": [
+          "read",
+          "note_it"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Note the figures."
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "n2",
+                "name": "note_it",
+                "args": {
+                  "text": "figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Noted.",
+            "name": "note_it",
+            "tool_call_id": "n2"
+          },
+          {
+            "role": "system",
+            "content": "## Earlier in this conversation\nNoted a long text; the lease runs three years."
+          }
+        ]
+      },
+      {
+        "tools": [
+          "read",
+          "note_it"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Note the figures."
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "n2",
+                "name": "note_it",
+                "args": {
+                  "text": "figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Noted.",
+            "name": "note_it",
+            "tool_call_id": "n2"
+          },
+          {
+            "role": "assistant",
+            "content": "Noted."
+          },
+          {
+            "role": "user",
+            "content": "Thanks."
+          },
+          {
+            "role": "system",
+            "content": "## Earlier in this conversation\nNoted a long text; the lease runs three years."
+          }
+        ]
+      }
+    ],
+    "other_model_calls": {
+      "summary": [
+        {
+          "tools": [],
+          "tool_choice": null,
+          "messages": [
+            {
+              "role": "system",
+              "content": "You maintain a running summary of an ongoing conversation between a user and an AI assistant. The conversation just exceeded its message-window budget, so the messages you are given are about to be removed from the live history. Your job is to absorb their gist into the running summary BEFORE they are dropped.\n\nPreserve every fact, decision, citation, and pending question that mattered; these messages will not be visible to the assistant on its next turn. Tool results contain the substance: capture the findings, not just \"ran tool X\". Keep the existing summary intact; this is an additive update, not a rewrite.\n\nStay under 25000 tokens. If the result would exceed that, compress the OLDER portions of the previous summary first, since the messages you are absorbing now are the most relevant new content.\n\nReply with the updated summary only, as plain text, with no preamble."
+            },
+            {
+              "role": "user",
+              "content": "PREVIOUS SUMMARY:\nNone yet.\n\nMESSAGES BEING DROPPED (in order):\nUSER: Note this and read the lease.\n  → tool_call: note_it({\"text\": \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx … [612 more characters])\n  → tool_call: read({\"doc\": \"lease\"})\nTOOL[note_it]: Noted.\nTOOL[read]: [Document 1, Page 1]\nThe lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. The lease runs three years. … [1,260 more characters]\nASSISTANT: Three years."
+            }
+          ]
+        }
+      ]
+    },
+    "messages": [
+      {
+        "role": "user",
+        "content": "Note the figures."
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "n2",
+            "name": "note_it",
+            "args": {
+              "text": "figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure figure"
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "content": "Noted.",
+        "name": "note_it",
+        "tool_call_id": "n2"
+      },
+      {
+        "role": "assistant",
+        "content": "Noted."
+      },
+      {
+        "role": "user",
+        "content": "Thanks."
+      },
+      {
+        "role": "assistant",
+        "content": "Done."
+      }
+    ],
+    "steps": [
+      {
+        "events": [
+          {
+            "type": "model_start",
+            "phase": "question"
+          },
+          {
+            "type": "tool_status",
+            "text": "⏳ note_it"
+          },
+          {
+            "type": "step_start",
+            "stepType": "tool",
+            "stepKey": "note_it",
+            "index": 0,
+            "label": "note_it"
+          },
+          {
+            "type": "step_end",
+            "stepType": "tool",
+            "status": "completed"
+          },
+          {
+            "type": "tool_status",
+            "text": "⏳ read"
+          },
+          {
+            "type": "step_start",
+            "stepType": "tool",
+            "stepKey": "read",
+            "index": 1,
+            "label": "read"
+          },
+          {
+            "type": "step_end",
+            "stepType": "tool",
+            "status": "completed"
+          },
+          {
+            "type": "model_start",
+            "phase": "results"
+          }
+        ],
+        "pause": null,
+        "run": "done"
+      },
+      {
+        "events": [
+          {
+            "type": "model_start",
+            "phase": "question"
+          },
+          {
+            "type": "tool_status",
+            "text": "⏳ note_it"
+          },
+          {
+            "type": "step_start",
+            "stepType": "tool",
+            "stepKey": "note_it",
+            "index": 0,
+            "label": "note_it"
+          },
+          {
+            "type": "step_end",
+            "stepType": "tool",
+            "status": "completed"
+          },
+          {
+            "type": "live_progress",
+            "current": 0,
+            "total": 5,
+            "text": "Compacting earlier turns (5 messages)…",
+            "canCancel": false
+          },
+          {
+            "type": "live_progress_done"
+          },
+          {
+            "type": "model_start",
+            "phase": "results"
+          }
+        ],
+        "pause": null,
+        "run": "done"
+      },
+      {
+        "events": [
+          {
+            "type": "model_start",
+            "phase": "question"
+          }
+        ],
+        "pause": null,
+        "run": "done"
+      }
+    ],
+    "summary": "Noted a long text; the lease runs three years."
+  }
+}

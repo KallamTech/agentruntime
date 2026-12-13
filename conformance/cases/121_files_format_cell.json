@@ -1,0 +1,133 @@
+{
+  "name": "121_files_format_cell",
+  "description": "A cell as text: whitespace collapsed, Excel errors blank, booleans lowercase, whole numbers without decimals, a number format's decimals used (ties to even), percentages times 100 with a space and %, otherwise 2 decimals (4 below 1) with trailing zeros cut.",
+  "helper": "files",
+  "args": {
+    "checks": [
+      {
+        "op": "format_cell",
+        "value": null
+      },
+      {
+        "op": "format_cell",
+        "value": true
+      },
+      {
+        "op": "format_cell",
+        "value": "  a \n b\t "
+      },
+      {
+        "op": "format_cell",
+        "value": "#N/A"
+      },
+      {
+        "op": "format_cell",
+        "value": 1200
+      },
+      {
+        "op": "format_cell",
+        "value": 1200.0
+      },
+      {
+        "op": "format_cell",
+        "value": -0.0
+      },
+      {
+        "op": "format_cell",
+        "value": 0.125,
+        "number_format": "#,##0.00"
+      },
+      {
+        "op": "format_cell",
+        "value": 0.375,
+        "number_format": "0.00"
+      },
+      {
+        "op": "format_cell",
+        "value": 2.675,
+        "number_format": "0.00"
+      },
+      {
+        "op": "format_cell",
+        "value": 1234567.891
+      },
+      {
+        "op": "format_cell",
+        "value": 0.000123456
+      },
+      {
+        "op": "format_cell",
+        "value": -0.5
+      },
+      {
+        "op": "format_cell",
+        "value": 0.256,
+        "number_format": "0.0%"
+      },
+      {
+        "op": "format_cell",
+        "value": 0.5,
+        "number_format": "0%"
+      },
+      {
+        "op": "format_cell",
+        "value": 3,
+        "number_format": "0%"
+      },
+      {
+        "op": "format_cell",
+        "value": 0.12345,
+        "number_format": "0.000%"
+      },
+      {
+        "op": "format_cell",
+        "value": 1000000000000000.0
+      },
+      {
+        "op": "format_cell",
+        "value": 1e+22
+      },
+      {
+        "op": "format_cell",
+        "value": 123456789012.5
+      },
+      {
+        "op": "format_cell",
+        "value": 1.005,
+        "number_format": "0.00"
+      },
+      {
+        "op": "format_cell",
+        "value": 7.5,
+        "number_format": "General"
+      }
+    ]
+  },
+  "expect": {
+    "other_model_calls": {},
+    "output": [
+      "",
+      "true",
+      "a b",
+      "",
+      "1200",
+      "1200",
+      "0",
+      "0.12",
+      "0.38",
+      "2.67",
+      "1234567.89",
+      "0.0001",
+      "-0.5",
+      "25.6 %",
+      "50 %",
+      "300 %",
+      "12.345 %",
+      "1000000000000000",
+      "10000000000000000000000",
+      "123456789012.5",
+      "1",
+      "7.5"
+    ]
+  }
+}

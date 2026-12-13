@@ -1,0 +1,184 @@
+{
+  "name": "52_delivery_refused_while_paused",
+  "description": "A run can't start from a delivery while the thread waits for the user's answer: it raises and the pause stays.",
+  "host": {
+    "tools": [
+      {
+        "name": "ask",
+        "params": {
+          "question": "string"
+        },
+        "pause": "{question}",
+        "result": "User said: {answer}"
+      }
+    ],
+    "policy": {
+      "pausing": [
+        "ask"
+      ],
+      "untracked": [
+        "ask"
+      ]
+    }
+  },
+  "model": [
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "ask",
+          "id": "q1",
+          "args": {
+            "question": "Which lease?"
+          }
+        }
+      ]
+    },
+    {
+      "content": "The 2024 one."
+    }
+  ],
+  "steps": [
+    {
+      "user": "Summarize."
+    },
+    {
+      "deliver": {
+        "name": "ask_peer",
+        "args": {
+          "request": "p1"
+        },
+        "content": "Reply."
+      }
+    },
+    {
+      "resume": "2024"
+    }
+  ],
+  "expect": {
+    "model_calls": [
+      {
+        "tools": [
+          "ask"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Summarize."
+          }
+        ]
+      },
+      {
+        "tools": [
+          "ask"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Summarize."
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "q1",
+                "name": "ask",
+                "args": {
+                  "question": "Which lease?"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "User said: 2024",
+            "name": "ask",
+            "tool_call_id": "q1"
+          }
+        ]
+      }
+    ],
+    "messages": [
+      {
+        "role": "user",
+        "content": "Summarize."
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "q1",
+            "name": "ask",
+            "args": {
+              "question": "Which lease?"
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "content": "User said: 2024",
+        "name": "ask",
+        "tool_call_id": "q1"
+      },
+      {
+        "role": "assistant",
+        "content": "The 2024 one."
+      }
+    ],
+    "steps": [
+      {
+        "events": [
+          {
+            "type": "model_start",
+            "phase": "question"
+          },
+          {
+            "type": "tool_status",
+            "text": "⏳ ask"
+          }
+        ],
+        "pause": {
+          "type": "input_request",
+          "prompt": "Which lease?"
+        },
+        "run": "paused"
+      },
+      {
+        "events": [],
+        "pause": {
+          "type": "input_request",
+          "prompt": "Which lease?"
+        },
+        "run": "paused",
+        "raised": true
+      },
+      {
+        "events": [
+          {
+            "type": "tool_status",
+            "text": "⏳ ask"
+          },
+          {
+            "type": "model_start",
+            "phase": "user_answer"
+          }
+        ],
+        "pause": null,
+        "run": "done"
+      }
+    ]
+  }
+}

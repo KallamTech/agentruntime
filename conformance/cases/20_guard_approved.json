@@ -1,0 +1,175 @@
+{
+  "name": "20_guard_approved",
+  "description": "A gated call waits for the user's confirmation and runs once approved.",
+  "host": {
+    "tools": [
+      {
+        "name": "send",
+        "params": {
+          "to": "string"
+        },
+        "result": "Sent to {to}."
+      }
+    ],
+    "guard": {
+      "gated": [
+        "send"
+      ],
+      "prompt": "Send an email to {to}?"
+    }
+  },
+  "model": [
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "send",
+          "id": "s1",
+          "args": {
+            "to": "counsel"
+          }
+        }
+      ]
+    },
+    {
+      "content": "Sent."
+    }
+  ],
+  "steps": [
+    {
+      "user": "Email counsel."
+    },
+    {
+      "resume": {
+        "approved": true
+      }
+    }
+  ],
+  "expect": {
+    "model_calls": [
+      {
+        "tools": [
+          "send"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Email counsel."
+          }
+        ]
+      },
+      {
+        "tools": [
+          "send"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Email counsel."
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "s1",
+                "name": "send",
+                "args": {
+                  "to": "counsel"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Sent to counsel.",
+            "name": "send",
+            "tool_call_id": "s1"
+          }
+        ]
+      }
+    ],
+    "messages": [
+      {
+        "role": "user",
+        "content": "Email counsel."
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "s1",
+            "name": "send",
+            "args": {
+              "to": "counsel"
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "content": "Sent to counsel.",
+        "name": "send",
+        "tool_call_id": "s1"
+      },
+      {
+        "role": "assistant",
+        "content": "Sent."
+      }
+    ],
+    "steps": [
+      {
+        "events": [
+          {
+            "type": "model_start",
+            "phase": "question"
+          }
+        ],
+        "pause": {
+          "type": "input_request",
+          "title": "Allow this action?",
+          "prompt": "Send an email to counsel?",
+          "tool_call_id": "s1"
+        },
+        "run": "paused"
+      },
+      {
+        "events": [
+          {
+            "type": "tool_status",
+            "text": "⏳ send"
+          },
+          {
+            "type": "step_start",
+            "stepType": "tool",
+            "stepKey": "send",
+            "index": 0,
+            "label": "send"
+          },
+          {
+            "type": "step_end",
+            "stepType": "tool",
+            "status": "completed"
+          },
+          {
+            "type": "model_start",
+            "phase": "user_answer"
+          }
+        ],
+        "pause": null,
+        "run": "done"
+      }
+    ]
+  }
+}

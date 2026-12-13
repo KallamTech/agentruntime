@@ -1,0 +1,23 @@
+{
+  "name": "150_open_tools_description",
+  "description": "open_tools' description: OPEN_TOOLS_DESCRIPTION, a blank line, `Groups:` and one `- <name>: <summary, stripped>` line per deferred module, in the host's order.",
+  "helper": "open_tools",
+  "args": {
+    "groups": [
+      {
+        "name": "spreadsheets",
+        "summary": "  Build and read spreadsheets. "
+      },
+      {
+        "name": "graph",
+        "summary": "Find people and events in the case graph."
+      }
+    ]
+  },
+  "expect": {
+    "other_model_calls": {},
+    "output": {
+      "description": "Open groups of tools. A group's tools are offered only once the group is open. When the work needs tools from a group below, open it first, then call them. An opened group stays open.\n\nGroups:\n- spreadsheets: Build and read spreadsheets.\n- graph: Find people and events in the case graph."
+    }
+  }
+}

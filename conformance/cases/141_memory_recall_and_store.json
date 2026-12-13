@@ -1,0 +1,650 @@
+{
+  "name": "141_memory_recall_and_store",
+  "description": "recall_memory ranks the scope's memories by the query's words, newest first among equals, and narrows them to the types asked for. store_memory checks the type and the content and writes the memory under its content key; a later recall finds it.",
+  "host": {
+    "memories": {
+      "entries": [
+        {
+          "type": "fact",
+          "content": "The lease ends on 30 June 2027."
+        },
+        {
+          "type": "decision",
+          "content": "We will not renew the lease."
+        },
+        {
+          "type": "preference",
+          "content": "The user wants short answers."
+        }
+      ]
+    }
+  },
+  "model": [
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "recall_memory",
+          "id": "r1",
+          "args": {
+            "query": "When does the lease end?"
+          }
+        },
+        {
+          "name": "recall_memory",
+          "id": "r2",
+          "args": {
+            "query": "lease",
+            "memory_types": [
+              "Decision",
+              " "
+            ],
+            "limit": 50
+          }
+        }
+      ]
+    },
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "store_memory",
+          "id": "s1",
+          "args": {
+            "content": "  Rent is 1,200 a month. ",
+            "memory_type": " Fact"
+          }
+        },
+        {
+          "name": "store_memory",
+          "id": "s2",
+          "args": {
+            "content": "A rumour.",
+            "memory_type": "rumour"
+          }
+        },
+        {
+          "name": "store_memory",
+          "id": "s3",
+          "args": {
+            "content": "   "
+          }
+        }
+      ]
+    },
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "recall_memory",
+          "id": "r3",
+          "args": {
+            "query": "rent",
+            "limit": 0
+          }
+        }
+      ]
+    },
+    {
+      "content": "Noted."
+    }
+  ],
+  "steps": [
+    {
+      "user": "What do we know about the lease?"
+    }
+  ],
+  "expect": {
+    "model_calls": [
+      {
+        "tools": [
+          "recall_memory",
+          "store_memory"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "What do we know about the lease?"
+          }
+        ]
+      },
+      {
+        "tools": [
+          "recall_memory",
+          "store_memory"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "What do we know about the lease?"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "r1",
+                "name": "recall_memory",
+                "args": {
+                  "query": "When does the lease end?"
+                }
+              },
+              {
+                "id": "r2",
+                "name": "recall_memory",
+                "args": {
+                  "query": "lease",
+                  "memory_types": [
+                    "Decision",
+                    " "
+                  ],
+                  "limit": 50
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "[decision]\nWe will not renew the lease.\n\n---\n\n[fact]\nThe lease ends on 30 June 2027.\n\n---\n\n[preference]\nThe user wants short answers.",
+            "name": "recall_memory",
+            "tool_call_id": "r1"
+          },
+          {
+            "role": "tool",
+            "content": "[decision]\nWe will not renew the lease.",
+            "name": "recall_memory",
+            "tool_call_id": "r2"
+          }
+        ]
+      },
+      {
+        "tools": [
+          "recall_memory",
+          "store_memory"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "What do we know about the lease?"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "r1",
+                "name": "recall_memory",
+                "args": {
+                  "query": "When does the lease end?"
+                }
+              },
+              {
+                "id": "r2",
+                "name": "recall_memory",
+                "args": {
+                  "query": "lease",
+                  "memory_types": [
+                    "Decision",
+                    " "
+                  ],
+                  "limit": 50
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "[decision]\nWe will not renew the lease.\n\n---\n\n[fact]\nThe lease ends on 30 June 2027.\n\n---\n\n[preference]\nThe user wants short answers.",
+            "name": "recall_memory",
+            "tool_call_id": "r1"
+          },
+          {
+            "role": "tool",
+            "content": "[decision]\nWe will not renew the lease.",
+            "name": "recall_memory",
+            "tool_call_id": "r2"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "s1",
+                "name": "store_memory",
+                "args": {
+                  "content": "  Rent is 1,200 a month. ",
+                  "memory_type": " Fact"
+                }
+              },
+              {
+                "id": "s2",
+                "name": "store_memory",
+                "args": {
+                  "content": "A rumour.",
+                  "memory_type": "rumour"
+                }
+              },
+              {
+                "id": "s3",
+                "name": "store_memory",
+                "args": {
+                  "content": "   "
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Stored the fact.",
+            "name": "store_memory",
+            "tool_call_id": "s1"
+          },
+          {
+            "role": "tool",
+            "content": "Error executing store_memory: Unknown memory type \"rumour\". The types are: fact, decision, finding, preference.",
+            "name": "store_memory",
+            "tool_call_id": "s2"
+          },
+          {
+            "role": "tool",
+            "content": "Error executing store_memory: The memory is empty.",
+            "name": "store_memory",
+            "tool_call_id": "s3"
+          }
+        ]
+      },
+      {
+        "tools": [
+          "recall_memory",
+          "store_memory"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "What do we know about the lease?"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "r1",
+                "name": "recall_memory",
+                "args": {
+                  "query": "When does the lease end?"
+                }
+              },
+              {
+                "id": "r2",
+                "name": "recall_memory",
+                "args": {
+                  "query": "lease",
+                  "memory_types": [
+                    "Decision",
+                    " "
+                  ],
+                  "limit": 50
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "[decision]\nWe will not renew the lease.\n\n---\n\n[fact]\nThe lease ends on 30 June 2027.\n\n---\n\n[preference]\nThe user wants short answers.",
+            "name": "recall_memory",
+            "tool_call_id": "r1"
+          },
+          {
+            "role": "tool",
+            "content": "[decision]\nWe will not renew the lease.",
+            "name": "recall_memory",
+            "tool_call_id": "r2"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "s1",
+                "name": "store_memory",
+                "args": {
+                  "content": "  Rent is 1,200 a month. ",
+                  "memory_type": " Fact"
+                }
+              },
+              {
+                "id": "s2",
+                "name": "store_memory",
+                "args": {
+                  "content": "A rumour.",
+                  "memory_type": "rumour"
+                }
+              },
+              {
+                "id": "s3",
+                "name": "store_memory",
+                "args": {
+                  "content": "   "
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Stored the fact.",
+            "name": "store_memory",
+            "tool_call_id": "s1"
+          },
+          {
+            "role": "tool",
+            "content": "Error executing store_memory: Unknown memory type \"rumour\". The types are: fact, decision, finding, preference.",
+            "name": "store_memory",
+            "tool_call_id": "s2"
+          },
+          {
+            "role": "tool",
+            "content": "Error executing store_memory: The memory is empty.",
+            "name": "store_memory",
+            "tool_call_id": "s3"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "r3",
+                "name": "recall_memory",
+                "args": {
+                  "query": "rent",
+                  "limit": 0
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "[fact]\nRent is 1,200 a month.",
+            "name": "recall_memory",
+            "tool_call_id": "r3"
+          }
+        ]
+      }
+    ],
+    "messages": [
+      {
+        "role": "user",
+        "content": "What do we know about the lease?"
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "r1",
+            "name": "recall_memory",
+            "args": {
+              "query": "When does the lease end?"
+            }
+          },
+          {
+            "id": "r2",
+            "name": "recall_memory",
+            "args": {
+              "query": "lease",
+              "memory_types": [
+                "Decision",
+                " "
+              ],
+              "limit": 50
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "content": "[decision]\nWe will not renew the lease.\n\n---\n\n[fact]\nThe lease ends on 30 June 2027.\n\n---\n\n[preference]\nThe user wants short answers.",
+        "name": "recall_memory",
+        "tool_call_id": "r1"
+      },
+      {
+        "role": "tool",
+        "content": "[decision]\nWe will not renew the lease.",
+        "name": "recall_memory",
+        "tool_call_id": "r2"
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "s1",
+            "name": "store_memory",
+            "args": {
+              "content": "  Rent is 1,200 a month. ",
+              "memory_type": " Fact"
+            }
+          },
+          {
+            "id": "s2",
+            "name": "store_memory",
+            "args": {
+              "content": "A rumour.",
+              "memory_type": "rumour"
+            }
+          },
+          {
+            "id": "s3",
+            "name": "store_memory",
+            "args": {
+              "content": "   "
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "content": "Stored the fact.",
+        "name": "store_memory",
+        "tool_call_id": "s1"
+      },
+      {
+        "role": "tool",
+        "content": "Error executing store_memory: Unknown memory type \"rumour\". The types are: fact, decision, finding, preference.",
+        "name": "store_memory",
+        "tool_call_id": "s2"
+      },
+      {
+        "role": "tool",
+        "content": "Error executing store_memory: The memory is empty.",
+        "name": "store_memory",
+        "tool_call_id": "s3"
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "r3",
+            "name": "recall_memory",
+            "args": {
+              "query": "rent",
+              "limit": 0
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "content": "[fact]\nRent is 1,200 a month.",
+        "name": "recall_memory",
+        "tool_call_id": "r3"
+      },
+      {
+        "role": "assistant",
+        "content": "Noted."
+      }
+    ],
+    "steps": [
+      {
+        "events": [
+          {
+            "type": "model_start",
+            "phase": "question"
+          },
+          {
+            "type": "tool_status",
+            "text": "⏳ recall_memory"
+          },
+          {
+            "type": "step_start",
+            "stepType": "tool",
+            "stepKey": "recall_memory",
+            "index": 0,
+            "label": "recall_memory"
+          },
+          {
+            "type": "step_end",
+            "stepType": "tool",
+            "status": "completed"
+          },
+          {
+            "type": "tool_status",
+            "text": "⏳ recall_memory"
+          },
+          {
+            "type": "step_start",
+            "stepType": "tool",
+            "stepKey": "recall_memory",
+            "index": 1,
+            "label": "recall_memory"
+          },
+          {
+            "type": "step_end",
+            "stepType": "tool",
+            "status": "completed"
+          },
+          {
+            "type": "model_start",
+            "phase": "results"
+          },
+          {
+            "type": "tool_status",
+            "text": "⏳ store_memory"
+          },
+          {
+            "type": "step_start",
+            "stepType": "tool",
+            "stepKey": "store_memory",
+            "index": 0,
+            "label": "store_memory"
+          },
+          {
+            "type": "step_end",
+            "stepType": "tool",
+            "status": "completed"
+          },
+          {
+            "type": "tool_status",
+            "text": "⏳ store_memory"
+          },
+          {
+            "type": "step_start",
+            "stepType": "tool",
+            "stepKey": "store_memory",
+            "index": 1,
+            "label": "store_memory"
+          },
+          {
+            "type": "step_end",
+            "stepType": "tool",
+            "status": "failed"
+          },
+          {
+            "type": "tool_status",
+            "text": "⏳ store_memory"
+          },
+          {
+            "type": "step_start",
+            "stepType": "tool",
+            "stepKey": "store_memory",
+            "index": 2,
+            "label": "store_memory"
+          },
+          {
+            "type": "step_end",
+            "stepType": "tool",
+            "status": "failed"
+          },
+          {
+            "type": "model_start",
+            "phase": "results"
+          },
+          {
+            "type": "tool_status",
+            "text": "⏳ recall_memory"
+          },
+          {
+            "type": "step_start",
+            "stepType": "tool",
+            "stepKey": "recall_memory",
+            "index": 0,
+            "label": "recall_memory"
+          },
+          {
+            "type": "step_end",
+            "stepType": "tool",
+            "status": "completed"
+          },
+          {
+            "type": "model_start",
+            "phase": "results"
+          }
+        ],
+        "pause": null,
+        "run": "done"
+      }
+    ],
+    "memory_store": [
+      {
+        "key": "b78221d8c57e3db75116e03d10f59ac403207d9921585382c94dbafc3d8d0215",
+        "type": "fact",
+        "content": "Rent is 1,200 a month."
+      },
+      {
+        "key": "da6b835ca8d3812de147954cb32089c4d25b18ffd992dbd4a354e5b698132c77",
+        "type": "preference",
+        "content": "The user wants short answers."
+      },
+      {
+        "key": "09e70c8e73b8212194bf315fef924b608ebfb2bcd1859f49d1bb7641ad92a202",
+        "type": "decision",
+        "content": "We will not renew the lease."
+      },
+      {
+        "key": "71789c69727e3fe47fad03ded2c8f3813ba520582ce34a19185536e2680aa6bc",
+        "type": "fact",
+        "content": "The lease ends on 30 June 2027."
+      }
+    ]
+  }
+}

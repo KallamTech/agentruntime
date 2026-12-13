@@ -1,0 +1,279 @@
+name: ci
+
+# Pull requests, and every push to main. Drafts run nothing. The compatibility legs (Python 3.11 with LangChain 0.3,
+# Node 22) run when a pull request opens or leaves draft, when it gets the `compat` label, weekly
+# on main, and by hand (workflow_dispatch), which also runs everything.
+on:
+  push:
+    branches: [main]
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review, labeled]
+  schedule:
+    - cron: "0 5 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}${{ github.event.action == 'labeled' && github.event.label.name != 'compat' && format('-{0}', github.run_id) || '' }}
+  cancel-in-progress: true
+
+jobs:
+  # What the pull request touches decides which jobs run: Python for python/ and the shared contract
+  # (conformance/, SPEC.md, PEERS.md); TypeScript for typescript/ and the same, and for python/ too,
+  # since its tests check against the Python package; the sandbox scripts for sandbox/; the examples
+  # for examples/ and both packages. A push to main and a run by hand run everything.
+  changes:
+    if: ${{ !github.event.pull_request.draft && (github.event.action != 'labeled' || github.event.label.name == 'compat') }}
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 5
+    permissions:
+      pull-requests: read
+    outputs:
+      python: ${{ steps.paths.outputs.python }}
+      typescript: ${{ steps.paths.outputs.typescript }}
+      sandbox: ${{ steps.paths.outputs.sandbox }}
+      examples: ${{ steps.paths.outputs.examples }}
+      python-legs: ${{ steps.paths.outputs.python-legs }}
+      node-versions: ${{ steps.paths.outputs.node-versions }}
+    steps:
+      - id: paths
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          ACTION: ${{ github.event.action }}
+          COMPAT_LABEL: ${{ contains(github.event.pull_request.labels.*.name, 'compat') }}
+        run: |
+          compat=false
+          case "$ACTION" in opened|reopened|ready_for_review|labeled) compat=true ;; esac
+          if [ -z "$PR" ] || [ "$COMPAT_LABEL" = true ]; then compat=true; fi
+          full='{"python-version":"3.12","langchain":"1","full":true}'
+          old='{"python-version":"3.11","langchain":"0.3","full":false}'
+          if [ "$compat" = true ]; then
+            echo "python-legs=[$full,$old]" >> "$GITHUB_OUTPUT"
+            echo "node-versions=[22,24]" >> "$GITHUB_OUTPUT"
+          else
+            echo "python-legs=[$full]" >> "$GITHUB_OUTPUT"
+            echo "node-versions=[24]" >> "$GITHUB_OUTPUT"
+          fi
+          if [ -z "$PR" ]; then
+            echo "python=true" >> "$GITHUB_OUTPUT"
+            echo "typescript=true" >> "$GITHUB_OUTPUT"
+            echo "sandbox=true" >> "$GITHUB_OUTPUT"
+            echo "examples=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          files=$(gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR/files" --jq '.[].filename')
+          echo "$files"
+          has() { echo "$files" | grep -qE "$1" && echo true || echo false; }
+          shared='^(conformance/|SPEC\.md$|PEERS\.md$|\.github/workflows/ci\.yml$)'
+          echo "python=$(has "^python/|$shared")" >> "$GITHUB_OUTPUT"
+          echo "typescript=$(has "^typescript/|^python/|$shared")" >> "$GITHUB_OUTPUT"
+          echo "sandbox=$(has "^sandbox/|^\.github/workflows/ci\.yml$")" >> "$GITHUB_OUTPUT"
+          echo "examples=$(has "^examples/|^python/|^typescript/|^\.github/workflows/ci\.yml$")" >> "$GITHUB_OUTPUT"
+
+  python:
+    needs: changes
+    if: needs.changes.outputs.python == 'true'
+    name: python (${{ matrix.python-version }}, ${{ matrix.langchain }})
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 20
+    # 3.12 with LangChain 1 runs everything; 3.11 with LangChain 0.3 runs the tests only, the checks
+    # that don't depend on the Python or LangChain version (lint, format, coverage, conformance, the
+    # build) once.
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.changes.outputs.python-legs) }}
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    defaults:
+      run:
+        working-directory: python
+    env:
+      KARE_TEST_DSN: postgresql://postgres:postgres@localhost:5432/postgres
+      KARE_CODE_REQUIRED: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        with:
+          python-version: ${{ matrix.python-version }}
+      - run: uv sync --locked
+      - if: matrix.langchain == '0.3'
+        run: uv pip install "langchain-core>=0.3.60,<0.4" "langchain-openai>=0.3,<0.4"
+      - if: matrix.full
+        run: uv run --no-sync ruff check .
+      - if: matrix.full
+        run: uv run --no-sync ruff format --check .
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/kare/code
+          key: kare-code-${{ hashFiles('python/src/kare/code/artifacts.py') }}
+      - run: uv run --no-sync python -m kare.code fetch
+      - if: ${{ !matrix.full }}
+        run: uv run --no-sync pytest -q -n 2
+      - if: matrix.full
+        run: uv run --no-sync coverage run -m pytest -q -n 2
+      - if: matrix.full
+        run: uv run --no-sync coverage combine -q
+      - if: matrix.full
+        run: uv run --no-sync coverage report
+      - if: matrix.full
+        run: uv run --no-sync coverage report --include='src/kare/files/*,src/kare/attachments.py' --fail-under=98
+      - if: matrix.full
+        run: uv run --no-sync python -m kare.conformance
+      - if: matrix.full
+        run: uv build
+
+  typescript:
+    needs: changes
+    if: needs.changes.outputs.typescript == 'true'
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 20
+    # Node 24 runs everything; Node 22 the typecheck and tests only.
+    strategy:
+      fail-fast: false
+      matrix:
+        node-version: ${{ fromJSON(needs.changes.outputs.node-versions) }}
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    defaults:
+      run:
+        working-directory: typescript
+    env:
+      KARE_TEST_DSN: postgresql://postgres:postgres@localhost:5432/postgres
+      KARE_PYTHON: uv run --no-sync --project ../python python
+      KARE_CODE_REQUIRED: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ matrix.node-version }}
+          cache: npm
+          cache-dependency-path: typescript/package-lock.json
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+      - run: uv sync --locked
+        working-directory: python
+      - run: npm ci
+      - run: npm run typecheck
+      - if: matrix.node-version == 24
+        run: npm run lint
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/kare/code
+          key: kare-code-${{ hashFiles('python/src/kare/code/artifacts.py') }}
+      - run: node --import tsx src/code/cli.ts fetch
+      - if: matrix.node-version != 24
+        run: npm test
+      - if: matrix.node-version == 24
+        run: npm run test:coverage
+      - if: matrix.node-version == 24
+        run: npm run build
+      - name: the built sandbox runs, as ESM and as CommonJS
+        if: matrix.node-version == 24
+        run: |
+          node dist/code/cli.js check
+          node -e 'const { WasmSandbox, CodeLimits } = require("./dist/code/index.cjs"); new WasmSandbox().run("typescript", "const n: number = 6 * 7; console.log(n)", new CodeLimits()).then((r) => process.exit(r.stdout === "42\n" ? 0 : 1))'
+      - if: matrix.node-version == 24
+        run: npm run conformance
+      - if: matrix.node-version == 24
+        run: npm pack --dry-run
+
+  sandbox-scripts:
+    needs: changes
+    if: needs.changes.outputs.sandbox == 'true'
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: sandbox
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: sandbox/package-lock.json
+      - run: npm ci
+      - name: the packaged scripts are what build.mjs builds
+        run: node build.mjs --check
+
+  # The examples run against the packages as they would be published: the wheel and the npm tarball,
+  # each installed into a fresh environment.
+  examples:
+    needs: changes
+    if: needs.changes.outputs.examples == 'true'
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: typescript/package-lock.json
+      - name: Python
+        run: |
+          (cd python && uv build --wheel --out-dir "$RUNNER_TEMP/wheel")
+          cd examples/python
+          uv venv "$RUNNER_TEMP/venv"
+          uv pip install --python "$RUNNER_TEMP/venv/bin/python" "$RUNNER_TEMP"/wheel/*.whl
+          for example in quickstart pause_and_resume continue_after_failure; do
+            "$RUNNER_TEMP/venv/bin/python" -I "$example.py"
+          done
+      - name: TypeScript
+        run: |
+          (cd typescript && npm ci && npm pack --pack-destination "$RUNNER_TEMP")
+          cd examples/typescript
+          npm install --no-save "$RUNNER_TEMP"/kare-ai-*.tgz
+          npx tsc
+          for example in quickstart pause-and-resume continue-after-failure; do
+            npx tsx "$example.ts"
+          done
+
+  # Every commit of a pull request is signed off (Developer Certificate of Origin, CONTRIBUTING.md).
+  dco:
+    if: ${{ github.event_name == 'pull_request' && !github.event.pull_request.draft }}
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          missing=0
+          for commit in $(git rev-list --no-merges "$BASE..$HEAD"); do
+            author=$(git log -1 --format='%an <%ae>' "$commit")
+            if ! git log -1 --format=%B "$commit" | grep -qiF "Signed-off-by: $author"; then
+              echo "::error::$(git log -1 --format='%h %s' "$commit"): no 'Signed-off-by: $author' line (git commit -s)"
+              missing=1
+            fi
+          done
+          exit $missing

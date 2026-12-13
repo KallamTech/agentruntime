@@ -1,0 +1,199 @@
+{
+  "name": "kare-ai",
+  "version": "0.19.0",
+  "description": "KARE, the Kallam Agent Runtime Engine: a durable agent runtime for LangChain models and tools. Runs resume exactly after restarts, pauses and failures, and nothing runs twice. Python and TypeScript, one spec.",
+  "keywords": [
+    "kare",
+    "agent",
+    "ai-agents",
+    "agent-runtime",
+    "durable-execution",
+    "llm",
+    "react",
+    "langchain",
+    "langgraph",
+    "tool-calling"
+  ],
+  "homepage": "https://github.com/KallamTech/kare-ai/tree/main/typescript#readme",
+  "bugs": {
+    "url": "https://github.com/KallamTech/kare-ai/issues"
+  },
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/KallamTech/kare-ai.git",
+    "directory": "typescript"
+  },
+  "author": "Kallam <info@kallam.ai>",
+  "type": "module",
+  "sideEffects": false,
+  "engines": {
+    "node": ">=22.13"
+  },
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    },
+    "./testing": {
+      "import": {
+        "types": "./dist/testing.d.ts",
+        "default": "./dist/testing.js"
+      },
+      "require": {
+        "types": "./dist/testing.d.cts",
+        "default": "./dist/testing.cjs"
+      }
+    },
+    "./conformance": {
+      "import": {
+        "types": "./dist/conformance/index.d.ts",
+        "default": "./dist/conformance/index.js"
+      },
+      "require": {
+        "types": "./dist/conformance/index.d.cts",
+        "default": "./dist/conformance/index.cjs"
+      }
+    },
+    "./peers": {
+      "import": {
+        "types": "./dist/peers/index.d.ts",
+        "default": "./dist/peers/index.js"
+      },
+      "require": {
+        "types": "./dist/peers/index.d.cts",
+        "default": "./dist/peers/index.cjs"
+      }
+    },
+    "./files": {
+      "import": {
+        "types": "./dist/files/index.d.ts",
+        "default": "./dist/files/index.js"
+      },
+      "require": {
+        "types": "./dist/files/index.d.cts",
+        "default": "./dist/files/index.cjs"
+      }
+    },
+    "./code": {
+      "import": {
+        "types": "./dist/code/index.d.ts",
+        "default": "./dist/code/index.js"
+      },
+      "require": {
+        "types": "./dist/code/index.d.cts",
+        "default": "./dist/code/index.cjs"
+      }
+    },
+    "./chrome": {
+      "import": {
+        "types": "./dist/chrome/index.d.ts",
+        "default": "./dist/chrome/index.js"
+      },
+      "require": {
+        "types": "./dist/chrome/index.d.cts",
+        "default": "./dist/chrome/index.cjs"
+      }
+    },
+    "./package.json": "./package.json"
+  },
+  "bin": {
+    "kare-code": "./dist/code/cli.js"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE",
+    "NOTICE"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "scripts": {
+    "build": "tsup",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint . && prettier --check .",
+    "format": "prettier --write .",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "conformance": "node --import tsx src/conformance/cli.ts",
+    "bench": "node --expose-gc --import tsx benchmarks/turns.ts",
+    "prepack": "npm run build"
+  },
+  "peerDependencies": {
+    "@langchain/core": ">=1.0.0 <2.0.0",
+    "@napi-rs/canvas": "^1.1.1",
+    "fflate": "^0.8.3",
+    "multicast-dns": "^7.2.5",
+    "pg": "^8.11.0",
+    "playwright-core": "^1.65.1",
+    "sqlite-vec": "^0.1.6",
+    "unpdf": "^1.9.1 || ^2.1.0",
+    "ws": "^8.18.0",
+    "zod": "^3.25.76 || ^4"
+  },
+  "peerDependenciesMeta": {
+    "pg": {
+      "optional": true
+    },
+    "multicast-dns": {
+      "optional": true
+    },
+    "unpdf": {
+      "optional": true
+    },
+    "@napi-rs/canvas": {
+      "optional": true
+    },
+    "fflate": {
+      "optional": true
+    },
+    "sqlite-vec": {
+      "optional": true
+    },
+    "ws": {
+      "optional": true
+    },
+    "playwright-core": {
+      "optional": true
+    }
+  },
+  "dependencies": {
+    "js-tiktoken": "^1.0.21"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.5",
+    "@langchain/core": "^1.3.6",
+    "@napi-rs/canvas": "^1.1.1",
+    "@types/multicast-dns": "^7.2.4",
+    "@types/node": "^22.20.5",
+    "@types/pg": "^8.23.1",
+    "@types/ws": "^8.18.2",
+    "@vitest/coverage-v8": "^5.0.5",
+    "eslint": "^9.39.5",
+    "fflate": "^0.8.3",
+    "multicast-dns": "^7.2.5",
+    "pg": "^8.23.1",
+    "playwright-core": "^1.65.1",
+    "prettier": "^3.9.10",
+    "sqlite-vec": "^0.1.9",
+    "tsup": "^8.5.1",
+    "tsx": "^4.23.15",
+    "typescript": "~5.9.3",
+    "typescript-eslint": "^8.72.2",
+    "unpdf": "^2.1.0",
+    "vitest": "^5.1.0",
+    "ws": "^8.23.0",
+    "zod": "^4.6.7"
+  }
+}

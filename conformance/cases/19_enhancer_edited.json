@@ -1,0 +1,88 @@
+{
+  "name": "19_enhancer_edited",
+  "description": "Answering the rewrite with text uses that text as the message.",
+  "host": {
+    "enhancer": {
+      "proposal": "Summarize the 2023 lease's rent terms."
+    }
+  },
+  "configurable": {
+    "features": {
+      "prompt_enhancer": true
+    }
+  },
+  "model": [
+    {
+      "content": "Rent rose 3%."
+    }
+  ],
+  "steps": [
+    {
+      "user": "rent?"
+    },
+    {
+      "resume": {
+        "accepted": false,
+        "response": "How did rent change in 2024?"
+      }
+    }
+  ],
+  "expect": {
+    "model_calls": [
+      {
+        "tools": [],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "How did rent change in 2024?"
+          }
+        ]
+      }
+    ],
+    "messages": [
+      {
+        "role": "user",
+        "content": "How did rent change in 2024?"
+      },
+      {
+        "role": "assistant",
+        "content": "Rent rose 3%."
+      }
+    ],
+    "steps": [
+      {
+        "events": [],
+        "pause": {
+          "type": "input_request",
+          "title": "Did you mean…?",
+          "prompt": "I read your request as:\n\nSummarize the 2023 lease's rent terms.",
+          "inputRequest": {
+            "type": "confirm",
+            "field": "response",
+            "prompt": "Use this refined version?",
+            "confirmLabel": "Use refined",
+            "modifyLabel": "Edit",
+            "modifyPlaceholder": "Rewrite your request…",
+            "defaultText": "Summarize the 2023 lease's rent terms."
+          }
+        },
+        "run": "paused"
+      },
+      {
+        "events": [
+          {
+            "type": "model_start",
+            "phase": "question"
+          }
+        ],
+        "pause": null,
+        "run": "done"
+      }
+    ]
+  }
+}

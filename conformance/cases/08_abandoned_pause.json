@@ -1,0 +1,180 @@
+{
+  "name": "08_abandoned_pause",
+  "description": "A new message instead of a resume closes the pause with a placeholder.",
+  "host": {
+    "tools": [
+      {
+        "name": "ask",
+        "params": {
+          "question": "string"
+        },
+        "pause": "{question}",
+        "result": "User said: {answer}"
+      }
+    ],
+    "policy": {
+      "pausing": [
+        "ask"
+      ],
+      "untracked": [
+        "ask"
+      ]
+    }
+  },
+  "model": [
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "ask",
+          "id": "q1",
+          "args": {
+            "question": "Which lease?"
+          }
+        }
+      ]
+    },
+    {
+      "content": "Moving on."
+    }
+  ],
+  "steps": [
+    {
+      "user": "Q"
+    },
+    {
+      "user": "Never mind, summarize."
+    }
+  ],
+  "expect": {
+    "model_calls": [
+      {
+        "tools": [
+          "ask"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Q"
+          }
+        ]
+      },
+      {
+        "tools": [
+          "ask"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "Q"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "q1",
+                "name": "ask",
+                "args": {
+                  "question": "Which lease?"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "<the user did not respond to this prompt; the interrupt was abandoned (session ended, tab closed, or user moved on). Treat as cancelled and continue with whatever comes next in the conversation>",
+            "name": "ask",
+            "tool_call_id": "q1",
+            "status": "error"
+          },
+          {
+            "role": "assistant",
+            "content": "<this answer was cut off before it finished. Answer the user's next message; carry on with the earlier request only if they ask>"
+          },
+          {
+            "role": "user",
+            "content": "Never mind, summarize."
+          }
+        ]
+      }
+    ],
+    "messages": [
+      {
+        "role": "user",
+        "content": "Q"
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "q1",
+            "name": "ask",
+            "args": {
+              "question": "Which lease?"
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "content": "<the user did not respond to this prompt; the interrupt was abandoned (session ended, tab closed, or user moved on). Treat as cancelled and continue with whatever comes next in the conversation>",
+        "name": "ask",
+        "tool_call_id": "q1",
+        "status": "error"
+      },
+      {
+        "role": "assistant",
+        "content": "<this answer was cut off before it finished. Answer the user's next message; carry on with the earlier request only if they ask>"
+      },
+      {
+        "role": "user",
+        "content": "Never mind, summarize."
+      },
+      {
+        "role": "assistant",
+        "content": "Moving on."
+      }
+    ],
+    "steps": [
+      {
+        "events": [
+          {
+            "type": "model_start",
+            "phase": "question"
+          },
+          {
+            "type": "tool_status",
+            "text": "⏳ ask"
+          }
+        ],
+        "pause": {
+          "type": "input_request",
+          "prompt": "Which lease?"
+        },
+        "run": "paused"
+      },
+      {
+        "events": [
+          {
+            "type": "model_start",
+            "phase": "question"
+          }
+        ],
+        "pause": null,
+        "run": "done"
+      }
+    ]
+  }
+}

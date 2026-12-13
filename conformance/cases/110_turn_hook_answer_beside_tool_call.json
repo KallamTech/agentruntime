@@ -1,0 +1,413 @@
+{
+  "name": "110_turn_hook_answer_beside_tool_call",
+  "description": "A turn whose answer sits beside its last tool call and that ends with an empty assistant message still runs the turn hooks, with that text as the answer. A turn with no text since the previous answer (its empty reply asked for once more, §4) runs none, and doesn't reach back past that answer.",
+  "host": {
+    "tools": [
+      {
+        "name": "cite_sources",
+        "params": {
+          "ids": "string"
+        },
+        "result": "Cited {ids}."
+      }
+    ],
+    "turn_hooks": true
+  },
+  "model": [
+    {
+      "content": "Rent is 3,500.",
+      "tool_calls": [
+        {
+          "name": "cite_sources",
+          "id": "c1",
+          "args": {
+            "ids": "D1"
+          }
+        }
+      ]
+    },
+    {
+      "content": ""
+    },
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "cite_sources",
+          "id": "c2",
+          "args": {
+            "ids": "D2"
+          }
+        }
+      ]
+    },
+    {
+      "content": ""
+    },
+    {
+      "content": ""
+    }
+  ],
+  "steps": [
+    {
+      "user": "What is the rent?"
+    },
+    {
+      "user": "And the deposit?"
+    }
+  ],
+  "expect": {
+    "model_calls": [
+      {
+        "tools": [
+          "cite_sources"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "What is the rent?"
+          }
+        ]
+      },
+      {
+        "tools": [
+          "cite_sources"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "What is the rent?"
+          },
+          {
+            "role": "assistant",
+            "content": "Rent is 3,500.",
+            "tool_calls": [
+              {
+                "id": "c1",
+                "name": "cite_sources",
+                "args": {
+                  "ids": "D1"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Cited D1.",
+            "name": "cite_sources",
+            "tool_call_id": "c1"
+          }
+        ]
+      },
+      {
+        "tools": [
+          "cite_sources"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "What is the rent?"
+          },
+          {
+            "role": "assistant",
+            "content": "Rent is 3,500.",
+            "tool_calls": [
+              {
+                "id": "c1",
+                "name": "cite_sources",
+                "args": {
+                  "ids": "D1"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Cited D1.",
+            "name": "cite_sources",
+            "tool_call_id": "c1"
+          },
+          {
+            "role": "assistant",
+            "content": ""
+          },
+          {
+            "role": "user",
+            "content": "And the deposit?"
+          }
+        ]
+      },
+      {
+        "tools": [
+          "cite_sources"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "What is the rent?"
+          },
+          {
+            "role": "assistant",
+            "content": "Rent is 3,500.",
+            "tool_calls": [
+              {
+                "id": "c1",
+                "name": "cite_sources",
+                "args": {
+                  "ids": "D1"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Cited D1.",
+            "name": "cite_sources",
+            "tool_call_id": "c1"
+          },
+          {
+            "role": "assistant",
+            "content": ""
+          },
+          {
+            "role": "user",
+            "content": "And the deposit?"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "c2",
+                "name": "cite_sources",
+                "args": {
+                  "ids": "D2"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Cited D2.",
+            "name": "cite_sources",
+            "tool_call_id": "c2"
+          }
+        ]
+      },
+      {
+        "tools": [
+          "cite_sources"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "What is the rent?"
+          },
+          {
+            "role": "assistant",
+            "content": "Rent is 3,500.",
+            "tool_calls": [
+              {
+                "id": "c1",
+                "name": "cite_sources",
+                "args": {
+                  "ids": "D1"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Cited D1.",
+            "name": "cite_sources",
+            "tool_call_id": "c1"
+          },
+          {
+            "role": "assistant",
+            "content": ""
+          },
+          {
+            "role": "user",
+            "content": "And the deposit?"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "c2",
+                "name": "cite_sources",
+                "args": {
+                  "ids": "D2"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Cited D2.",
+            "name": "cite_sources",
+            "tool_call_id": "c2"
+          },
+          {
+            "role": "system",
+            "content": "[System] Your last reply came back empty: no text and no tool call. Reply now: answer the user, or call a tool in the exact tool-call format."
+          }
+        ]
+      }
+    ],
+    "messages": [
+      {
+        "role": "user",
+        "content": "What is the rent?"
+      },
+      {
+        "role": "assistant",
+        "content": "Rent is 3,500.",
+        "tool_calls": [
+          {
+            "id": "c1",
+            "name": "cite_sources",
+            "args": {
+              "ids": "D1"
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "content": "Cited D1.",
+        "name": "cite_sources",
+        "tool_call_id": "c1"
+      },
+      {
+        "role": "assistant",
+        "content": ""
+      },
+      {
+        "role": "user",
+        "content": "And the deposit?"
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "c2",
+            "name": "cite_sources",
+            "args": {
+              "ids": "D2"
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "content": "Cited D2.",
+        "name": "cite_sources",
+        "tool_call_id": "c2"
+      },
+      {
+        "role": "assistant",
+        "content": ""
+      }
+    ],
+    "steps": [
+      {
+        "events": [
+          {
+            "type": "model_start",
+            "phase": "question"
+          },
+          {
+            "type": "tool_status",
+            "text": "⏳ cite_sources"
+          },
+          {
+            "type": "step_start",
+            "stepType": "tool",
+            "stepKey": "cite_sources",
+            "index": 0,
+            "label": "cite_sources"
+          },
+          {
+            "type": "step_end",
+            "stepType": "tool",
+            "status": "completed"
+          },
+          {
+            "type": "model_start",
+            "phase": "results"
+          }
+        ],
+        "pause": null,
+        "run": "done"
+      },
+      {
+        "events": [
+          {
+            "type": "model_start",
+            "phase": "question"
+          },
+          {
+            "type": "tool_status",
+            "text": "⏳ cite_sources"
+          },
+          {
+            "type": "step_start",
+            "stepType": "tool",
+            "stepKey": "cite_sources",
+            "index": 0,
+            "label": "cite_sources"
+          },
+          {
+            "type": "step_end",
+            "stepType": "tool",
+            "status": "completed"
+          },
+          {
+            "type": "model_start",
+            "phase": "results"
+          }
+        ],
+        "pause": null,
+        "run": "done"
+      }
+    ],
+    "turn_hooks": [
+      {
+        "thread_id": "t",
+        "run_id": "r1",
+        "turn": 1,
+        "question": "What is the rent?",
+        "answer": "Rent is 3,500.",
+        "content_seen": false
+      }
+    ]
+  }
+}
