@@ -74,6 +74,7 @@ class TestFreshState:
         assert second.stdout == "undefined undefined\n"
 
 
+@pytest.mark.usefixtures("sandbox")
 class TestTogether:
     async def test_runs_side_by_side_do_not_see_or_stop_each_other(self):
         box = WasmSandbox(parallel=3)
@@ -319,6 +320,7 @@ async def test_a_turn_runs_real_code(sandbox):
 
 
 class TestReviewFixes:
+    @pytest.mark.usefixtures("sandbox")
     async def test_runs_ending_together_keep_their_own_outcome(self):
         """wasmtime hands a host call's exception to whichever run leaves next."""
         aligned = "import os, time\nt = time.time()\ntime.sleep(0.25 - (t % 0.25))\n"
@@ -338,6 +340,7 @@ class TestReviewFixes:
             ]
             assert "ValueError: mine" in results[2].stderr
 
+    @pytest.mark.usefixtures("sandbox")
     async def test_a_run_cancelled_while_it_waits_never_runs(self):
         box = WasmSandbox(parallel=1)
         await box.prepare()
