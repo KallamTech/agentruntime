@@ -1,5 +1,8 @@
 # KARE for TypeScript
 
+**Durable AI agents in TypeScript:** agents that survive restarts, pause for humans, and never
+run a tool twice. Built on LangChain models and tools. Docs and examples: [github.com/KallamTech/kare-ai](https://github.com/KallamTech/kare-ai).
+
 The TypeScript implementation of KARE, the Kallam Agent Runtime Engine. The engine's behaviour is specified in
 [`SPEC.md`](https://github.com/KallamTech/kare-ai/blob/main/SPEC.md) and checked by the shared [conformance cases](https://github.com/KallamTech/kare-ai/tree/main/conformance/cases); this
 package passes all of them. It reads and writes the same thread documents, run records, inboxes and
@@ -20,7 +23,7 @@ chat models, tools), `zod` and the optional `pg` are peer dependencies.
 
 ## Quick start
 
-A host with a model and one tool:
+An agent with a model and one tool:
 
 ```ts
 import { ChatOpenAI } from "@langchain/openai";
@@ -28,8 +31,7 @@ import { HumanMessage } from "@langchain/core/messages";
 import { tool } from "@langchain/core/tools";
 import { z } from "zod";
 
-import { createAgentRuntime, MemoryThreadStore } from "kare-ai";
-import { makeHost } from "kare-ai/testing";
+import { createAgent } from "kare-ai";
 
 const lookup = tool(({ term }) => `${term}: found`, {
   name: "lookup",
@@ -37,16 +39,16 @@ const lookup = tool(({ term }) => `${term}: found`, {
   schema: z.object({ term: z.string() }),
 });
 
-const host = makeHost(new ChatOpenAI({ model: "gpt-4.1-mini" }), [lookup]);
-const runtime = createAgentRuntime(new MemoryThreadStore(), { host });
+const agent = createAgent(new ChatOpenAI({ model: "gpt-4.1-mini" }), [lookup]);
 const config = { configurable: { thread_id: "demo" } };
 
-const values = await runtime.invoke({ messages: [new HumanMessage("Look up 'lease'.")] }, config);
+const values = await agent.invoke({ messages: [new HumanMessage("Look up 'lease'.")] }, config);
 console.log(values.messages.at(-1).content);
 ```
 
-`makeHost` builds a host from a chat model and a list of tools. A production host builds an
-`EngineHost` from its own components:
+`createAgent` takes a chat model, a list of tools and options: `systemPrompt`, and `threads`, in
+memory by default, `PostgresThreadStore` for runs that survive restarts. A production host builds
+an `EngineHost` from its own components and runs on `createAgentRuntime`:
 
 | Component               | Required | Provides                                                                                                                                                                                               |
 | ----------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |

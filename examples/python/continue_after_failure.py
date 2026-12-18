@@ -18,8 +18,8 @@ import logging
 from langchain_core.messages import AIMessage, HumanMessage
 from langchain_core.tools import tool
 
-from kare import MemoryThreadStore, create_agent_runtime
-from kare.testing import ScriptedChatModel, make_host
+from kare import create_agent
+from kare.testing import ScriptedChatModel
 
 charges: list[float] = []
 
@@ -56,11 +56,10 @@ model = ScriptedChatModel(
 
 
 async def main() -> None:
-    store = MemoryThreadStore()
     config = {"configurable": {"thread_id": "failure-demo"}}
     question = "Charge the 120 EUR deposit and send a receipt."
 
-    runtime = create_agent_runtime(store, host=make_host(model, [charge_card, send_receipt]))
+    runtime = create_agent(model, [charge_card, send_receipt])
     print(f"you:   {question}")
     try:
         await runtime.ainvoke({"messages": [HumanMessage(question)]}, config)

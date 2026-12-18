@@ -17,8 +17,8 @@ import { AIMessage, HumanMessage } from "@langchain/core/messages";
 import { tool } from "@langchain/core/tools";
 import { z } from "zod";
 
-import { createAgentRuntime, MemoryThreadStore } from "kare-ai";
-import { makeHost, ScriptedChatModel } from "kare-ai/testing";
+import { createAgent } from "kare-ai";
+import { ScriptedChatModel } from "kare-ai/testing";
 
 const charges: number[] = [];
 
@@ -48,7 +48,7 @@ const model = new ScriptedChatModel({
   ],
 });
 
-const runtime = createAgentRuntime(new MemoryThreadStore(), { host: makeHost(model, [chargeCard, sendReceipt]) });
+const runtime = createAgent(model, [chargeCard, sendReceipt]);
 const config = { configurable: { thread_id: "failure-demo" } };
 
 const request = "Charge the 120 EUR deposit and send a receipt.";

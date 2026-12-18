@@ -10,8 +10,8 @@ import type { BaseChatModel } from "@langchain/core/language_models/chat_models"
 import { tool } from "@langchain/core/tools";
 import { z } from "zod";
 
-import { createAgentRuntime, MemoryThreadStore } from "kare-ai";
-import { makeHost, ScriptedChatModel } from "kare-ai/testing";
+import { createAgent } from "kare-ai";
+import { ScriptedChatModel } from "kare-ai/testing";
 
 const ORDERS: Record<string, { status: string; carrier: string | null; eta: string }> = {
   "1042": { status: "shipped", carrier: "DHL", eta: "Thursday" },
@@ -58,8 +58,7 @@ async function chatModel(): Promise<BaseChatModel> {
   });
 }
 
-const host = makeHost(await chatModel(), [lookupOrder, listOrders]);
-const runtime = createAgentRuntime(new MemoryThreadStore(), { host });
+const runtime = createAgent(await chatModel(), [lookupOrder, listOrders]);
 const config = { configurable: { thread_id: "quickstart" } };
 
 const question = "Where are my orders 1042 and 1043?";

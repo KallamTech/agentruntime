@@ -1,13 +1,13 @@
 [project]
 name = "kare-ai"
-version = "0.19.0"
-description = "KARE, the Kallam Agent Runtime Engine: a durable agent runtime for LangChain models and tools. Runs resume exactly after restarts, pauses and failures, and nothing runs twice. Python and TypeScript, one spec."
+version = "0.20.0"
+description = "Durable AI agent framework for Python and TypeScript: agents that survive restarts, pause for humans, and never run a tool twice. Built on LangChain models and tools."
 readme = "README.md"
 requires-python = ">=3.11"
 license = "Apache-2.0"
 license-files = ["LICENSE", "NOTICE"]
 authors = [{ name = "Kallam", email = "info@kallam.ai" }]
-keywords = ["kare", "agent", "ai-agents", "agent-runtime", "durable-execution", "llm", "react", "langchain", "langgraph", "tool-calling"]
+keywords = ["kare", "agent", "ai-agents", "ai-agent-framework", "agent-framework", "agentic-ai", "llm", "llm-agent", "react-agent", "durable-execution", "human-in-the-loop", "mcp", "langchain", "langgraph-alternative", "tool-calling", "agent-runtime", "openai", "ollama", "sandbox"]
 classifiers = [
   "Development Status :: 4 - Beta",
   "Intended Audience :: Developers",
@@ -15,7 +15,9 @@ classifiers = [
   "Programming Language :: Python :: 3",
   "Programming Language :: Python :: 3.11",
   "Programming Language :: Python :: 3.12",
+  "Framework :: AsyncIO",
   "Topic :: Scientific/Engineering :: Artificial Intelligence",
+  "Topic :: Software Development :: Libraries :: Application Frameworks",
   "Typing :: Typed",
 ]
 dependencies = [

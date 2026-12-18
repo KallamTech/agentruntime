@@ -39,12 +39,12 @@ npx tsx continue-after-failure.ts
 OPENAI_BASE_URL=http://localhost:11434/v1 OPENAI_API_KEY=ollama KARE_MODEL=qwen3:8b uv run quickstart.py
 ```
 
-Any LangChain chat model works in place of the scripted ones: pass it to `make_host` (`makeHost`).
+Any LangChain chat model works in place of the scripted ones: pass it to `create_agent` (`createAgent`).
 
 ## Next
 
 - Keep threads in Postgres (`PostgresThreadStore`, `pip install "kare-ai[postgres]"` or
   `npm install pg`): runs then survive restarts and move between processes.
 - Group tools into modules, switch them per request, and set limits: see
-  ["Turn it on, turn it off"](../README.md#turn-it-on-turn-it-off).
+  ["Turn it on, turn it off"](../docs/configuration.md).
 - The package READMEs: [Python](../python/README.md), [TypeScript](../typescript/README.md).

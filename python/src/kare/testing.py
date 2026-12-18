@@ -12,17 +12,13 @@ from langchain_core.messages import AIMessage, BaseMessage
 from langchain_core.outputs import ChatGeneration, ChatResult
 from pydantic import Field
 
-from kare.host import PLAN_TOOLS, EngineHost, ToolPolicy, ToolRequest, ToolSet
-from kare.retry import is_openai_transport_error
+from kare.agent import CHAT_POLICY
+from kare.agent import StaticModels as StaticModels
+from kare.agent import StaticPrompts as _StaticPrompts
+from kare.agent import StaticTools as _StaticTools
+from kare.agent import make_host as _make_host
+from kare.host import EngineHost, ToolPolicy, ToolRequest, ToolSet
 from kare.runtime import _writer
-
-# What ``make_host`` assumes without a policy: a chat host's usual tool names.
-CHAT_POLICY = ToolPolicy(
-    pausing=frozenset({"ask_user"}),
-    untracked=frozenset({"calc", "cite_sources"}),
-    plan=PLAN_TOOLS,
-    reasoning_owners=frozenset({"propose_plan"}),
-)
 
 
 class ScriptedChatModel(BaseChatModel):
@@ -79,66 +75,19 @@ def tool_call(name: str, call_id: str, **args: Any) -> AIMessage:
 
 
 @dataclass
-class StaticModels:
-    model: BaseChatModel
-    model_name: str = "scripted"
-
-    def model_id(self, configurable: dict) -> str:
-        return configurable.get("model") or self.model_name
-
-    def chat_model(self, model_id: str, effort: str) -> BaseChatModel:
-        return self.model
-
-    def prepare(self, messages: list) -> list:
-        return messages
-
-    async def add_attachments(self, messages: list, configurable: dict, model_id: str) -> list:
-        return messages
-
-    def is_retryable(self, exc: Exception) -> bool:
-        return is_openai_transport_error(exc)
-
-
-@dataclass
-class StaticPrompts:
+class StaticPrompts(_StaticPrompts):
     system: str = "You are a test agent."
-    memory: str = ""
-
-    def system_prompt(self, configurable: dict, effort: str) -> str:
-        return self.system
-
-    def attachment_manifest(self, configurable: dict) -> str:
-        return ""
-
-    async def memory_context(self, configurable, store, *, subgraph_research, retrieved_index):
-        return self.memory
-
-    def plan_block(self, plan: list[dict]) -> str:
-        if not plan:
-            return ""
-        return "Plan:\n" + "\n".join(f"- [{row['status']}] {row['label']}" for row in plan)
-
-    def loop_warning(self, tool_calls) -> str | None:
-        return None
 
 
 @dataclass
-class StaticTools:
-    available: list = field(default_factory=list)
-    policy: ToolPolicy = CHAT_POLICY
-    external: frozenset[str] = frozenset()
-    new_turns: int = 0
+class StaticTools(_StaticTools):
+    """``StaticTools`` that keeps every request it is asked."""
+
     requests: list[ToolRequest] = field(default_factory=list)
 
     async def tools(self, request: ToolRequest) -> ToolSet:
         self.requests.append(request)
-        return ToolSet(tools=list(self.available), external=self.external)
-
-    def label(self, name: str, args: Any) -> str:
-        return name
-
-    def new_turn(self, configurable: dict) -> None:
-        self.new_turns += 1
+        return await super().tools(request)
 
 
 @dataclass
@@ -233,21 +182,10 @@ def make_host(
     prompts: StaticPrompts | None = None,
     **components: Any,
 ) -> EngineHost:
-    """An ``EngineHost`` over ``model`` and ``tools`` (a list, or any tool provider).
-
-    ``components`` override the rest, ``models`` included.
-    """
+    """``kare.agent.make_host`` with the test prompts, recording the tool requests."""
     if tools is None or isinstance(tools, list):
-        tool_provider = StaticTools(
+        tools = StaticTools(
             available=list(tools or []), policy=policy or CHAT_POLICY, external=external
         )
-    else:
-        tool_provider = tools
-        if policy is not None:
-            tool_provider.policy = policy
-    return EngineHost(
-        models=components.pop("models", None) or StaticModels(model),
-        prompts=prompts or StaticPrompts(),
-        tools=tool_provider,
-        **components,
-    )
+        policy = None
+    return _make_host(model, tools, policy=policy, prompts=prompts or StaticPrompts(), **components)
