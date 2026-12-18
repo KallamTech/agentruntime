@@ -153,6 +153,7 @@ off when the agent runs for real users.
 - [What's inside](docs/features.md): every feature in detail
 - [Turn it on, turn it off](docs/configuration.md): tool modules, policies, limits
 - [Architecture and performance](docs/architecture.md)
+- The package references: [Python](docs/python.md), [TypeScript](docs/typescript.md)
 - [SPEC.md](SPEC.md): the engine's specification
 
 ## Status

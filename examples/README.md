@@ -47,4 +47,4 @@ Any LangChain chat model works in place of the scripted ones: pass it to `create
   `npm install pg`): runs then survive restarts and move between processes.
 - Group tools into modules, switch them per request, and set limits: see
   ["Turn it on, turn it off"](../docs/configuration.md).
-- The package READMEs: [Python](../python/README.md), [TypeScript](../typescript/README.md).
+- The package references: [Python](../docs/python.md), [TypeScript](../docs/typescript.md).
