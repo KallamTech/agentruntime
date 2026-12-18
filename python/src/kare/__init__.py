@@ -13,6 +13,11 @@ from importlib import import_module
 
 _EXPORTS = {
     # Building and running an agent
+    "create_agent": "agent",
+    "make_host": "agent",
+    "StaticModels": "agent",
+    "StaticPrompts": "agent",
+    "StaticTools": "agent",
     "create_agent_runtime": "graph",
     "AgentRuntime": "runtime",
     "astream_turn": "runner",

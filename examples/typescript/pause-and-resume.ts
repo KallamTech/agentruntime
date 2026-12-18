@@ -15,8 +15,8 @@ import { AIMessage, HumanMessage } from "@langchain/core/messages";
 import { tool } from "@langchain/core/tools";
 import { z } from "zod";
 
-import { createAgentRuntime, interrupt, MemoryThreadStore, Resume, ToolPolicy } from "kare-ai";
-import { makeHost, ScriptedChatModel } from "kare-ai/testing";
+import { createAgent, interrupt, Resume, ToolPolicy } from "kare-ai";
+import { ScriptedChatModel } from "kare-ai/testing";
 
 const sent: string[] = [];
 const refunded: string[] = [];
@@ -58,8 +58,7 @@ const model = new ScriptedChatModel({
   ],
 });
 
-const host = makeHost(model, [sendEmail, refund], { policy: new ToolPolicy({ pausing: ["refund"] }) });
-const runtime = createAgentRuntime(new MemoryThreadStore(), { host });
+const runtime = createAgent(model, [sendEmail, refund], { policy: new ToolPolicy({ pausing: ["refund"] }) });
 const config = { configurable: { thread_id: "pause-demo" } };
 
 const request = "Order 1042 arrived broken. Apologise to Sam and refund it.";

@@ -16,8 +16,8 @@ import logging
 from langchain_core.messages import AIMessage, HumanMessage
 from langchain_core.tools import tool
 
-from kare import MemoryThreadStore, Resume, ToolPolicy, create_agent_runtime, interrupt
-from kare.testing import ScriptedChatModel, make_host
+from kare import Resume, ToolPolicy, create_agent, interrupt
+from kare.testing import ScriptedChatModel
 
 sent: list[str] = []
 refunded: list[str] = []
@@ -64,8 +64,9 @@ model = ScriptedChatModel(
 
 
 async def main() -> None:
-    host = make_host(model, [send_email, refund], policy=ToolPolicy(pausing=frozenset({"refund"})))
-    runtime = create_agent_runtime(MemoryThreadStore(), host=host)
+    runtime = create_agent(
+        model, [send_email, refund], policy=ToolPolicy(pausing=frozenset({"refund"}))
+    )
     config = {"configurable": {"thread_id": "pause-demo"}}
 
     print("you:   Order 1042 arrived broken. Apologise to Sam and refund it.")

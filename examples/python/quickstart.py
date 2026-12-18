@@ -12,8 +12,8 @@ import os
 from langchain_core.messages import AIMessage, HumanMessage
 from langchain_core.tools import tool
 
-from kare import MemoryThreadStore, create_agent_runtime
-from kare.testing import ScriptedChatModel, make_host
+from kare import create_agent
+from kare.testing import ScriptedChatModel
 
 ORDERS = {
     "1042": {"status": "shipped", "carrier": "DHL", "eta": "Thursday"},
@@ -58,8 +58,7 @@ def chat_model():
 
 
 async def main() -> None:
-    host = make_host(chat_model(), [lookup_order, list_orders])
-    runtime = create_agent_runtime(MemoryThreadStore(), host=host)
+    runtime = create_agent(chat_model(), [lookup_order, list_orders])
     config = {"configurable": {"thread_id": "quickstart"}}
 
     question = "Where are my orders 1042 and 1043?"

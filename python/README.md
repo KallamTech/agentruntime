@@ -1,8 +1,11 @@
 # KARE for Python
 
+**Durable AI agents in Python:** agents that survive restarts, pause for humans, and never run
+a tool twice. Built on LangChain models and tools. Docs and examples: [github.com/KallamTech/kare-ai](https://github.com/KallamTech/kare-ai).
+
 The Python implementation of KARE, the Kallam Agent Runtime Engine. The engine's behaviour is specified in
-[`SPEC.md`](../SPEC.md) and checked by the shared [conformance cases](../conformance); the
-[TypeScript implementation](../typescript) passes the same cases and shares the thread format,
+[`SPEC.md`](https://github.com/KallamTech/kare-ai/blob/main/SPEC.md) and checked by the shared [conformance cases](https://github.com/KallamTech/kare-ai/tree/main/conformance); the
+[TypeScript implementation](https://github.com/KallamTech/kare-ai/tree/main/typescript) passes the same cases and shares the thread format,
 so both can work on the same threads.
 
 ```sh
@@ -28,9 +31,7 @@ from langchain_core.messages import HumanMessage
 from langchain_core.tools import tool
 from langchain_openai import ChatOpenAI
 
-from kare import create_agent_runtime
-from kare.testing import make_host
-from kare.threads import MemoryThreadStore
+from kare import create_agent
 
 
 @tool
@@ -40,18 +41,19 @@ def lookup(term: str) -> str:
 
 
 async def main() -> None:
-    host = make_host(ChatOpenAI(model="gpt-4.1-mini"), [lookup])
-    runtime = create_agent_runtime(MemoryThreadStore(), host=host)
+    agent = create_agent(ChatOpenAI(model="gpt-4.1-mini"), [lookup])
     config = {"configurable": {"thread_id": "demo"}}
-    values = await runtime.ainvoke({"messages": [HumanMessage("Look up 'lease'.")]}, config)
+    values = await agent.ainvoke({"messages": [HumanMessage("Look up 'lease'.")]}, config)
     print(values["messages"][-1].content)
 
 
 asyncio.run(main())
 ```
 
-`make_host` builds a host from a chat model and a list of tools; a production host implements
-the `EngineHost` components below.
+`create_agent` takes a chat model (or, with `langchain` installed, a name such as
+`"openai:gpt-4.1-mini"`), a list of tools, a `system_prompt`, and `threads`: in memory by default,
+`PostgresThreadStore` for runs that survive restarts. A production host implements the
+`EngineHost` components below and runs on `create_agent_runtime`.
 
 ## What it does
 
@@ -137,7 +139,7 @@ A ReAct agent with its own runtime, and the parts that are hard to get right in 
   call whose earlier result failed, or is trimmed from the model's view, runs again.
 - **Run timing** (`profiling.py`): every run logs one `run_timing` line and emits the same as
   an event. It splits wall time into model, tools (per tool), host, engine and saving, with each
-  model call's duration and time to first token (see [`PERFORMANCE.md`](PERFORMANCE.md)).
+  model call's duration and time to first token (see [`PERFORMANCE.md`](https://github.com/KallamTech/kare-ai/blob/main/python/PERFORMANCE.md)).
 - **Prompt cache**: the system prompt is computed once per turn and stays byte-stable. Everything that
   changes per call goes in one trailing system note.
 - **Citations**: document and URL sources are collected from tool output (and the `cite_sources`
@@ -273,8 +275,8 @@ and checked by `tests/test_events.py`.
 fails under 90% (CI runs the same gate). `KARE_TEST_DSN` points the Postgres thread
 store test at a local database.
 
-[`SPEC.md`](../SPEC.md) is the language-neutral specification, and
-[`conformance/cases/*.json`](../conformance/cases) its executable part: scripted model replies, tools and steps, with every request, message and event the engine
+[`SPEC.md`](https://github.com/KallamTech/kare-ai/blob/main/SPEC.md) is the language-neutral specification, and
+[`conformance/cases/*.json`](https://github.com/KallamTech/kare-ai/tree/main/conformance/cases) its executable part: scripted model replies, tools and steps, with every request, message and event the engine
 must produce. `python -m kare.conformance` checks them (`--cases DIR` or
 `KARE_CONFORMANCE_CASES` outside a checkout; `--record` rewrites them from this
 implementation; review the diff) and `tests/test_conformance.py` runs them in CI.

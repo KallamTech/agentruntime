@@ -6,33 +6,27 @@ import { AIMessage, type BaseMessage } from "@langchain/core/messages";
 import type { ChatResult } from "@langchain/core/outputs";
 import type { Runnable } from "@langchain/core/runnables";
 
-import type { Configurable } from "./context.js";
-import { sleep, withScope, yieldNow } from "./engine-context.js";
 import {
+  CHAT_POLICY,
+  makeHost as agentMakeHost,
+  type MakeHostOptions,
+  StaticPrompts as AgentStaticPrompts,
+  StaticTools as AgentStaticTools,
+} from "./agent.js";
+import { sleep, withScope, yieldNow } from "./engine-context.js";
+import type {
   EngineHost,
-  type EngineHostFields,
-  type EngineTool,
-  type ModelProvider,
-  PLAN_TOOLS,
-  type PlanRow,
-  type PromptProvider,
-  type RunStore,
-  type ToolProvider,
-  type ToolRequest,
-  type ToolSet,
-  type ToolStep,
-  type ToolStepRequest,
-  ToolPolicy,
+  EngineTool,
+  PlanRow,
+  RunStore,
+  ToolProvider,
+  ToolRequest,
+  ToolSet,
+  ToolStep,
+  ToolStepRequest,
 } from "./host.js";
-import { isOpenAITransportError } from "./retry.js";
 
-/** What `makeHost` assumes without a policy: a chat host's usual tool names. */
-export const CHAT_POLICY = new ToolPolicy({
-  pausing: ["ask_user"],
-  untracked: ["calc", "cite_sources"],
-  plan: PLAN_TOOLS,
-  reasoningOwners: ["propose_plan"],
-});
+export { CHAT_POLICY, type MakeHostOptions, StaticModels } from "./agent.js";
 
 export interface Binding {
   tools: string[];
@@ -110,88 +104,19 @@ export function toolCall(name: string, callId: string, args: Record<string, unkn
   return new AIMessage({ content: "", tool_calls: [{ name, args, id: callId, type: "tool_call" }] });
 }
 
-export class StaticModels implements ModelProvider {
-  constructor(
-    readonly model: BaseChatModel,
-    readonly modelName = "scripted",
-  ) {}
-
-  modelId(configurable: Configurable): string {
-    return (configurable.model as string | undefined) || this.modelName;
-  }
-
-  chatModel(_modelId: string, _effort: string): BaseChatModel {
-    return this.model;
-  }
-
-  prepare(messages: BaseMessage[]): BaseMessage[] {
-    return messages;
-  }
-
-  addAttachments(messages: BaseMessage[]): Promise<BaseMessage[]> {
-    return Promise.resolve(messages);
-  }
-
-  isRetryable(error: unknown): boolean {
-    return isOpenAITransportError(error);
-  }
-}
-
-export class StaticPrompts implements PromptProvider {
-  system = "You are a test agent.";
-  memory = "";
-
+export class StaticPrompts extends AgentStaticPrompts {
   constructor(fields: { system?: string; memory?: string } = {}) {
-    if (fields.system !== undefined) this.system = fields.system;
-    if (fields.memory !== undefined) this.memory = fields.memory;
-  }
-
-  systemPrompt(): string {
-    return this.system;
-  }
-
-  attachmentManifest(): string {
-    return "";
-  }
-
-  memoryContext(): string {
-    return this.memory;
-  }
-
-  planBlock(plan: Record<string, unknown>[]): string {
-    if (!plan.length) return "";
-    return "Plan:\n" + plan.map((row) => `- [${String(row.status)}] ${String(row.label)}`).join("\n");
-  }
-
-  loopWarning(): string | null {
-    return null;
+    super({ system: "You are a test agent.", ...fields });
   }
 }
 
-export class StaticTools implements ToolProvider {
-  available: EngineTool[];
-  policy: ToolPolicy;
-  external: ReadonlySet<string>;
-  newTurns = 0;
+/** `StaticTools` that keeps every request it is asked. */
+export class StaticTools extends AgentStaticTools {
   requests: ToolRequest[] = [];
 
-  constructor(fields: { available?: EngineTool[]; policy?: ToolPolicy; external?: Iterable<string> } = {}) {
-    this.available = [...(fields.available ?? [])];
-    this.policy = fields.policy ?? CHAT_POLICY;
-    this.external = new Set(fields.external ?? []);
-  }
-
-  tools(request: ToolRequest): ToolSet {
+  override tools(request: ToolRequest): ToolSet {
     this.requests.push(request);
-    return { tools: [...this.available], external: this.external };
-  }
-
-  label(name: string, _args?: unknown): string {
-    return name;
-  }
-
-  newTurn(): void {
-    this.newTurns += 1;
+    return super.tools(request);
   }
 }
 
@@ -304,30 +229,20 @@ export class RecordingPlanStore extends RecordingRunStore {
   }
 }
 
-export interface MakeHostOptions extends Partial<Omit<EngineHostFields, "tools" | "prompts">> {
-  policy?: ToolPolicy;
-  external?: Iterable<string>;
-  prompts?: PromptProvider;
-}
-
-/** An `EngineHost` over `model` and `tools` (a list, or any tool provider). */
+/** `makeHost` from the agent module, with the test prompts and tools that keep their requests. */
 export function makeHost(
   model: BaseChatModel,
   tools?: EngineTool[] | ToolProvider | null,
   options: MakeHostOptions = {},
 ): EngineHost {
-  const { policy, external, prompts, models, ...components } = options;
-  let provider: ToolProvider;
+  const { policy, external, prompts, ...rest } = options;
   if (tools === undefined || tools === null || Array.isArray(tools)) {
-    provider = new StaticTools({ available: tools ?? [], policy: policy ?? CHAT_POLICY, external: external ?? [] });
-  } else {
-    provider = tools;
-    if (policy !== undefined) provider.policy = policy;
+    const provider = new StaticTools({
+      available: tools ?? [],
+      policy: policy ?? CHAT_POLICY,
+      external: external ?? [],
+    });
+    return agentMakeHost(model, provider, { ...rest, prompts: prompts ?? new StaticPrompts() });
   }
-  return new EngineHost({
-    models: models ?? new StaticModels(model),
-    prompts: prompts ?? new StaticPrompts(),
-    tools: provider,
-    ...components,
-  });
+  return agentMakeHost(model, tools, { ...rest, policy, prompts: prompts ?? new StaticPrompts() });
 }

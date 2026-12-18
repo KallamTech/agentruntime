@@ -28,6 +28,7 @@ OPTIONAL = {
     "code/wasm.py": {"wasmtime"},
     "draft_kinds.py": {"openpyxl"},
     "chrome.py": {"playwright"},
+    "agent.py": {"langchain"},
 }
 ALLOWED_THIRD_PARTY = REQUIRED | set().union(*OPTIONAL.values())
 

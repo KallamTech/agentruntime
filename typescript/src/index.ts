@@ -1,6 +1,15 @@
 // The supported interface. Everything else may change between 0.x releases;
 // `kare-ai/testing` (scripted model, test host) is public too.
 
+export {
+  createAgent,
+  type CreateAgentOptions,
+  makeHost,
+  type MakeHostOptions,
+  StaticModels,
+  StaticPrompts,
+  StaticTools,
+} from "./agent.js";
 export { createAgentRuntime, callTools, startNewTurn, type CreateAgentRuntimeOptions } from "./graph.js";
 export {
   AgentRuntime,
