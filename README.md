@@ -15,6 +15,12 @@ Kallam AgentRuntime is a ReAct agent loop with its own durable runtime. It runs
 on LangChain's chat models and tools, so OpenAI, Anthropic, Gemini, Ollama and every other
 provider LangChain supports work unchanged, and it replaces LangGraph underneath them.
 
+<p align="center"><img src="docs/demo/crash-python.gif" alt="An agent charges a card, its process is killed with kill -9, and a new process takes the run over and finishes it without charging the card again" width="731"></p>
+
+The process is killed with `kill -9` right after the agent charged the card. A new process
+finds the run in Postgres, takes it over and finishes it: the card is charged once.
+([The demo's code](docs/demo/): a real run, with the model's replies scripted.)
+
 ## Install
 
 ```sh
