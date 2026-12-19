@@ -1,8 +1,8 @@
-"""Tests for :mod:`kare.url_canonical`."""
+"""Tests for :mod:`agentruntime.url_canonical`."""
 
 from __future__ import annotations
 
-from kare.url_canonical import canonicalize
+from agentruntime.url_canonical import canonicalize
 
 
 class TestCanonicalize:

@@ -5,10 +5,10 @@ import pytest
 from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
 from langchain_core.tools import tool
 
-from kare import create_agent
-from kare.agent import DEFAULT_SYSTEM_PROMPT, StaticTools, make_host
-from kare.host import ToolRequest
-from kare.testing import ScriptedChatModel, tool_call
+from agentruntime import create_agent
+from agentruntime.agent import DEFAULT_SYSTEM_PROMPT, StaticTools, make_host
+from agentruntime.host import ToolRequest
+from agentruntime.testing import ScriptedChatModel, tool_call
 
 CONFIG = {"configurable": {"thread_id": "t1"}}
 

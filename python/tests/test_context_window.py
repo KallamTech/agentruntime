@@ -5,11 +5,11 @@ from unittest.mock import patch
 from langchain_core.messages import AIMessage, HumanMessage, SystemMessage, ToolMessage
 from langchain_core.tools import tool
 
-from kare.compaction import _count_text, message_tokens
-from kare.context_window import breakdown, provider_usage, schema_tokens
-from kare.graph import create_agent_runtime
-from kare.testing import ScriptedChatModel, StaticPrompts, captured_into, make_host
-from kare.threads import MemoryThreadStore
+from agentruntime.compaction import _count_text, message_tokens
+from agentruntime.context_window import breakdown, provider_usage, schema_tokens
+from agentruntime.graph import create_agent_runtime
+from agentruntime.testing import ScriptedChatModel, StaticPrompts, captured_into, make_host
+from agentruntime.threads import MemoryThreadStore
 
 CONFIG = {"configurable": {"thread_id": "t1"}}
 
@@ -165,7 +165,7 @@ async def test_a_failing_breakdown_never_fails_the_call():
 
     events: list = []
     with (
-        patch("kare.nodes.agent.breakdown", side_effect=ValueError("bad")),
+        patch("agentruntime.nodes.agent.breakdown", side_effect=ValueError("bad")),
         captured_into(events),
     ):
         values = await runtime.ainvoke({"messages": [HumanMessage(content="hi")]}, CONFIG)
@@ -175,7 +175,7 @@ async def test_a_failing_breakdown_never_fails_the_call():
 
 
 async def test_a_saved_thread_shows_the_window_of_each_past_call():
-    from kare.context_window import for_thread
+    from agentruntime.context_window import for_thread
 
     model = ScriptedChatModel(
         responses=[

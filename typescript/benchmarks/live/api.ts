@@ -12,15 +12,16 @@ import { convertToOpenAITool } from "@langchain/core/utils/function_calling";
 
 import { type CallRecord, recorder } from "./ollama.js";
 
-export const API_MODEL = process.env.KARE_API_MODEL ?? "gpt-6-luna";
-const API_BASE = process.env.KARE_API_BASE ?? "https://kallamai.openai.azure.com";
-const API_VERSION = process.env.KARE_API_VERSION ?? "2025-03-01-preview";
+export const API_MODEL = process.env.AGENTRUNTIME_API_MODEL ?? "gpt-6-luna";
+const API_BASE = process.env.AGENTRUNTIME_API_BASE ?? "https://kallamai.openai.azure.com";
+const API_VERSION = process.env.AGENTRUNTIME_API_VERSION ?? "2025-03-01-preview";
 
 let key: string | undefined;
 function apiKey(): string {
-  const file = process.env.KARE_API_KEY_FILE;
-  if (!process.env.KARE_API_KEY && !file) throw new Error("set KARE_API_KEY or KARE_API_KEY_FILE");
-  key ??= (process.env.KARE_API_KEY ?? readFileSync(file!, "utf8")).trim();
+  const file = process.env.AGENTRUNTIME_API_KEY_FILE;
+  if (!process.env.AGENTRUNTIME_API_KEY && !file)
+    throw new Error("set AGENTRUNTIME_API_KEY or AGENTRUNTIME_API_KEY_FILE");
+  key ??= (process.env.AGENTRUNTIME_API_KEY ?? readFileSync(file!, "utf8")).trim();
   return key;
 }
 

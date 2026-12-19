@@ -1,6 +1,6 @@
-# Why KARE
+# Why AgentRuntime
 
-## Why KARE exists
+## Why AgentRuntime exists
 
 A demo agent is a `while` loop around a model call. A production agent is that loop plus everything
 that happens around it:
@@ -14,14 +14,14 @@ that happens around it:
 
 We built our agent on LangGraph first. Every item on that list became a workaround on top of it,
 until the workarounds outweighed the framework. So we wrote the runtime the agent actually
-needed, specified it, and rebuilt Kallam's chat agent on it. That engine is KARE.
+needed, specified it, and rebuilt Kallam's chat agent on it. That engine is AgentRuntime.
 
 ## How it compares to LangGraph
 
 LangGraph is a general graph framework; this is one loop, built all the way down. Compared with
 the open-source LangGraph library and its prebuilt `ToolNode`:
 
-|                            | LangGraph                                                                             | KARE                                                                                                          |
+|                            | LangGraph                                                                             | AgentRuntime                                                                                                          |
 | -------------------------- | ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
 | A tool pauses for the user | The node re-runs from the start on resume: every sibling call in the batch runs again | Only the paused call re-runs; finished calls keep their results                                               |
 | The process dies mid-batch | Resumes from the last checkpoint: the whole batch runs again                          | Progress is saved after each finished call; only unfinished calls run                                         |

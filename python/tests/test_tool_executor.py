@@ -7,11 +7,11 @@ from typing import Annotated
 from langchain_core.messages import AIMessage, HumanMessage
 from langchain_core.tools import InjectedToolCallId, tool
 
-from kare import graph as graph_mod
-from kare.graph import _run_with_tool_heartbeat, _tool_wants_full_tool_call, call_tools
-from kare.host import ToolPolicy
-from kare.state import MAX_TOOL_CALLS_PER_TURN
-from kare.testing import RecordingRunStore, ScriptedChatModel, captured_into, make_host
+from agentruntime import graph as graph_mod
+from agentruntime.graph import _run_with_tool_heartbeat, _tool_wants_full_tool_call, call_tools
+from agentruntime.host import ToolPolicy
+from agentruntime.state import MAX_TOOL_CALLS_PER_TURN
+from agentruntime.testing import RecordingRunStore, ScriptedChatModel, captured_into, make_host
 
 
 def _host(tools, **components):

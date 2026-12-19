@@ -22,11 +22,11 @@ import {
   WRITE_DRAFT,
 } from "../src/drafting.js";
 import type { EngineTool } from "../src/host.js";
-import * as kare from "../src/index.js";
+import * as agentruntime from "../src/index.js";
 
 let dir: string;
 beforeEach(() => {
-  dir = mkdtempSync(join(tmpdir(), "kare-drafting-"));
+  dir = mkdtempSync(join(tmpdir(), "agentruntime-drafting-"));
 });
 afterEach(() => {
   rmSync(dir, { recursive: true, force: true });
@@ -94,7 +94,7 @@ describe("SqliteDraftStore", () => {
   it("cuts descriptions to MAX_DESCRIPTION_CHARS and leaves a failed accept pending", () => {
     const store = new SqliteDraftStore(":memory:", { clock: clock() });
     const made = store.create("Memo", "Alpha beta.", "agent", `${"d".repeat(400)}`);
-    expect(made.description).toHaveLength(kare.MAX_DESCRIPTION_CHARS);
+    expect(made.description).toHaveLength(agentruntime.MAX_DESCRIPTION_CHARS);
     const p = store.propose(
       made.draft,
       { operation: "replace_selection", content: "Gamma", selection: { start: 0, end: 5 } },
@@ -147,7 +147,7 @@ describe("draftingModule", () => {
     const text = formatDraft({ draft: "3", version: 1, title: "T", content: "C", description: "", by: "a", at: "" }, 2);
     expect(text).toBe("Draft 3: T (version 1 of 2)\n\nC");
     expect(DRAFTING_GUIDANCE).toContain("never contains the draft's body");
-    expect(kare.DRAFTING_GUIDANCE).toBe(DRAFTING_GUIDANCE);
-    expect(kare.draftingModule).toBe(draftingModule);
+    expect(agentruntime.DRAFTING_GUIDANCE).toBe(DRAFTING_GUIDANCE);
+    expect(agentruntime.draftingModule).toBe(draftingModule);
   });
 });

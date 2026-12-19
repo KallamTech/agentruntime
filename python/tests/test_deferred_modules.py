@@ -7,13 +7,20 @@ from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
 from langchain_core.tools import StructuredTool, tool
 from pydantic import BaseModel, Field
 
-from kare.citations import SourceCollector
-from kare.context_window import tool_definition
-from kare.graph import create_agent_runtime
-from kare.host import ToolRequest
-from kare.modules import OPEN_TOOLS, ModularTools, ToolModule, module_of, selected, still_open
-from kare.testing import ScriptedChatModel, make_host, tool_call
-from kare.threads import MemoryThreadStore
+from agentruntime.citations import SourceCollector
+from agentruntime.context_window import tool_definition
+from agentruntime.graph import create_agent_runtime
+from agentruntime.host import ToolRequest
+from agentruntime.modules import (
+    OPEN_TOOLS,
+    ModularTools,
+    ToolModule,
+    module_of,
+    selected,
+    still_open,
+)
+from agentruntime.testing import ScriptedChatModel, make_host, tool_call
+from agentruntime.threads import MemoryThreadStore
 
 
 @tool

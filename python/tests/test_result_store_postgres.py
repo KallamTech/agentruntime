@@ -5,11 +5,11 @@ import uuid
 
 import pytest
 
-from kare.results import PostgresResultStore, StoredResult
-from kare.threads import PostgresThreadStore
+from agentruntime.results import PostgresResultStore, StoredResult
+from agentruntime.threads import PostgresThreadStore
 
-DSN = os.getenv("KARE_TEST_DSN")
-pytestmark = pytest.mark.skipif(not DSN, reason="set KARE_TEST_DSN to a local Postgres")
+DSN = os.getenv("AGENTRUNTIME_TEST_DSN")
+pytestmark = pytest.mark.skipif(not DSN, reason="set AGENTRUNTIME_TEST_DSN to a local Postgres")
 
 
 async def test_save_get_digest_and_delete():

@@ -120,7 +120,7 @@ export function makeAddress(
  * `PeerError` that says what is wrong. */
 export function readAddress(address: string, relay: string | null): ContactAddress {
   const trimmed = String(address).trim();
-  if (!trimmed.startsWith(ADDRESS_PREFIX)) throw new PeerError("not a KARE address");
+  if (!trimmed.startsWith(ADDRESS_PREFIX)) throw new PeerError("not an AgentRuntime address");
   let value: unknown;
   try {
     value = JSON.parse(

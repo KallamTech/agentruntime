@@ -400,12 +400,12 @@ describe("background jobs", () => {
     expect(messagesOf(values).at(-1)!.content).toBe("It took too long.");
   });
 
-  it.skipIf(!process.env.KARE_TEST_DSN)("postgres watch and renew run", async () => {
+  it.skipIf(!process.env.AGENTRUNTIME_TEST_DSN)("postgres watch and renew run", async () => {
     const schema = `ts_jobs_${randomUUID().replace(/-/g, "").slice(0, 10)}`;
-    const admin = new pg.Pool({ connectionString: process.env.KARE_TEST_DSN, max: 1 });
+    const admin = new pg.Pool({ connectionString: process.env.AGENTRUNTIME_TEST_DSN, max: 1 });
     await admin.query(`CREATE SCHEMA ${schema}`);
     const pool = new pg.Pool({
-      connectionString: process.env.KARE_TEST_DSN,
+      connectionString: process.env.AGENTRUNTIME_TEST_DSN,
       options: `-c search_path=${schema}`,
     });
     try {

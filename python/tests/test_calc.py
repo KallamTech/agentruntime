@@ -6,7 +6,7 @@ import math
 
 import pytest
 
-from kare.tools.calc import _CalcError, evaluate_expression
+from agentruntime.tools.calc import _CalcError, evaluate_expression
 
 
 class TestBasicArithmetic:
@@ -110,7 +110,7 @@ class TestRejects:
 
 class TestBatchTool:
     def _tool(self):
-        from kare.tools.calc import create_calc_tool
+        from agentruntime.tools.calc import create_calc_tool
 
         return create_calc_tool()
 

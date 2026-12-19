@@ -6,7 +6,7 @@ call that failed: the card is not charged again.
 
     python continue_after_failure.py
 
-With PostgresThreadStore (pip install "kare-ai[postgres]") the same holds across processes: a
+With PostgresThreadStore (pip install "kallam-agentruntime[postgres]") the same holds across processes: a
 run cut by a deploy or a crash is continued by the next process (runtime.orphans(), adopt()).
 
 The model's replies are scripted, so the run is the same every time.
@@ -18,8 +18,8 @@ import logging
 from langchain_core.messages import AIMessage, HumanMessage
 from langchain_core.tools import tool
 
-from kare import create_agent
-from kare.testing import ScriptedChatModel
+from agentruntime import create_agent
+from agentruntime.testing import ScriptedChatModel
 
 charges: list[float] = []
 
@@ -75,5 +75,5 @@ async def main() -> None:
 
 
 if __name__ == "__main__":
-    logging.getLogger("kare").setLevel(logging.CRITICAL)
+    logging.getLogger("agentruntime").setLevel(logging.CRITICAL)
     asyncio.run(main())

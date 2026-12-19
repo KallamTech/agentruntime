@@ -1,6 +1,6 @@
 /**
  * Whole turns through the runtime with a scripted model and an in-memory tool: the TypeScript
- * twin of the Python benchmark's `turn` cases (`python/benchmarks/kare/bench.py`), with the same
+ * twin of the Python benchmark's `turn` cases (`python/benchmarks/agentruntime/bench.py`), with the same
  * case shapes, result sizes and timing. With zero model latency the wall time is engine, runtime
  * and thread store.
  *

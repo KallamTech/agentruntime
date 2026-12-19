@@ -1,25 +1,25 @@
 # The Python package
 
-The reference for `kare-ai` in Python: what the engine does, the host's components, the built-ins, testing and the Postgres tables. Start with the [README](../README.md).
+The reference for `@kallamtech/agentruntime` in Python: what the engine does, the host's components, the built-ins, testing and the Postgres tables. Start with the [README](../README.md).
 
-The Python implementation of KARE, the Kallam Agent Runtime Engine. The engine's behaviour is specified in
+The Python implementation of Kallam AgentRuntime. The engine's behaviour is specified in
 [`SPEC.md`](../SPEC.md) and checked by the shared [conformance cases](../conformance); the
 [TypeScript implementation](typescript.md) passes the same cases and shares the thread format,
 so both can work on the same threads.
 
 ```sh
-pip install kare-ai            # core
-pip install "kare-ai[postgres]" # Postgres thread and result stores
-pip install "kare-ai[mcp]"      # mcp_module: tools from MCP servers
-pip install "kare-ai[files]"    # kare.files: PDF, Word, Excel, CSV and text attachments
-pip install "kare-ai[code]"     # code_module: run_code in a WebAssembly sandbox
-pip install "kare-ai[speech]"   # HttpTranscriber: whisper.cpp or OpenAI-compatible transcription
-pip install "kare-ai[search]"   # HttpEmbedder and HttpReranker for kare.search
-pip install "kare-ai[browser]"  # ChromeBrowser for browser_module: drives an installed Chrome
-pip install "kare-ai[vector]"   # vector_index="sqlite-vec": an index for kare.search by meaning
+pip install kallam-agentruntime            # core
+pip install "kallam-agentruntime[postgres]" # Postgres thread and result stores
+pip install "kallam-agentruntime[mcp]"      # mcp_module: tools from MCP servers
+pip install "kallam-agentruntime[files]"    # agentruntime.files: PDF, Word, Excel, CSV and text attachments
+pip install "kallam-agentruntime[code]"     # code_module: run_code in a WebAssembly sandbox
+pip install "kallam-agentruntime[speech]"   # HttpTranscriber: whisper.cpp or OpenAI-compatible transcription
+pip install "kallam-agentruntime[search]"   # HttpEmbedder and HttpReranker for agentruntime.search
+pip install "kallam-agentruntime[browser]"  # ChromeBrowser for browser_module: drives an installed Chrome
+pip install "kallam-agentruntime[vector]"   # vector_index="sqlite-vec": an index for agentruntime.search by meaning
 ```
 
-Python 3.11 or newer. The import name is `kare`.
+Python 3.11 or newer. The import name is `agentruntime`.
 
 ## Quick start
 
@@ -30,7 +30,7 @@ from langchain_core.messages import HumanMessage
 from langchain_core.tools import tool
 from langchain_openai import ChatOpenAI
 
-from kare import create_agent
+from agentruntime import create_agent
 
 
 @tool
@@ -150,7 +150,7 @@ A ReAct agent with its own runtime, and the parts that are hard to get right in 
 - **Optional prompt enhancer**: a "did you mean…?" pause before the agent runs.
 - **Tool modules** (`modules.py`): a `ToolModule` is a named set of tools with the `ToolPolicy` they
   need and an optional `when(request)`. `ModularTools([...])` is a tool provider built from
-  modules; its policy is their union. The engine's own tools are modules (`kare.tools`:
+  modules; its policy is their union. The engine's own tools are modules (`agentruntime.tools`:
   `ASK_USER`, `CALC`, `CITATIONS`). A run narrows the tools with
   `RunContext(tool_selection={"only": [...], "without": [...]})`, by module or tool name. The
   engine applies it to any provider, `recall_result` (module `results`) included.
@@ -169,7 +169,7 @@ prompt)` runs the loop for a job with no chat behind it, on the host's models, g
   reply it waits for them and answers messages meanwhile. Jobs live inside their run: a run that
   pauses, fails or is stopped stops them, and the next run tells the agent why. A job with no
   progress for `tool_stall_seconds` is stopped; its step row runs until it ends; `stop_job`
-  (`kare.tools.JOBS`) stops one the agent no longer needs.
+  (`agentruntime.tools.JOBS`) stops one the agent no longer needs.
 - **Thinking** (`thinking.py`): the provider's reasoning text streams as
   `{"type": "thinking", "delta"}` events and is not saved in the message.
 - **Streaming**: `runtime.astream` yields `("token", text)` and `("custom", event)`.
@@ -190,7 +190,7 @@ Optional components:
 
 - `runs`: plan rows, reasoning persistence and step rows around tool calls; a store with
   `create_plan`, `add_step`, `set_step` and `set_message_reasoning` backs the plan module
-  (`kare.tools.PLAN`, rendered by `format_plan_block`).
+  (`agentruntime.tools.PLAN`, rendered by `format_plan_block`).
 - `loop_rules`: `NarrowCallRule`s that warn when a tool is fed one item at a time.
 - `memory`: where compaction absorbs dropped messages.
 - `citations`: a `CitationFormat` label ("Exhibit", "Document", …) and the set of known document
@@ -237,14 +237,14 @@ memories under content-hash keys, from the user's own words once a turn read out
 in place of its default prompt.
 
 ```python
-from kare import (
+from agentruntime import (
     PostgresResultStore,
     PostgresThreadStore,
     Resume,
     astream_turn,
     create_agent_runtime,
 )
-from kare.context import RunContext
+from agentruntime.context import RunContext
 
 threads = PostgresThreadStore(pool)
 await threads.setup()  # creates or upgrades the engine's tables
@@ -258,8 +258,8 @@ if (await agent.aget_state(config)).pending:
     await agent.ainvoke(Resume({"response": "the 2023 one"}), config)
 ```
 
-Tools pause with `kare.runtime.interrupt(payload)`, and emit events with
-`kare.streaming.emit_event`. Besides the `RunContext` keys, the engine reads two keys that
+Tools pause with `agentruntime.runtime.interrupt(payload)`, and emit events with
+`agentruntime.streaming.emit_event`. Besides the `RunContext` keys, the engine reads two keys that
 the stream owner sets:
 
 - `run_started_at` (epoch seconds), which starts the wrap-up clock
@@ -269,33 +269,33 @@ the stream owner sets:
 The custom stream events and interrupt payloads the engine emits are declared in `events.py`
 and checked by `tests/test_events.py`.
 
-`kare.testing` has `ScriptedChatModel`, `make_host` and `captured_into` for tests. The engine's tests live in `tests/`;
+`agentruntime.testing` has `ScriptedChatModel`, `make_host` and `captured_into` for tests. The engine's tests live in `tests/`;
 `uv run coverage run -m pytest && uv run coverage report` runs them with branch coverage and
-fails under 90% (CI runs the same gate). `KARE_TEST_DSN` points the Postgres thread
+fails under 90% (CI runs the same gate). `AGENTRUNTIME_TEST_DSN` points the Postgres thread
 store test at a local database.
 
 [`SPEC.md`](../SPEC.md) is the language-neutral specification, and
 [`conformance/cases/*.json`](../conformance/cases) its executable part: scripted model replies, tools and steps, with every request, message and event the engine
-must produce. `python -m kare.conformance` checks them (`--cases DIR` or
-`KARE_CONFORMANCE_CASES` outside a checkout; `--record` rewrites them from this
+must produce. `python -m agentruntime.conformance` checks them (`--cases DIR` or
+`AGENTRUNTIME_CONFORMANCE_CASES` outside a checkout; `--record` rewrites them from this
 implementation; review the diff) and `tests/test_conformance.py` runs them in CI.
 
 ## Interface, dependencies and tables
 
-The names exported from `kare` (`kare.__all__`), `kare.testing` and
-`kare.adapters` are the supported interface; other modules are internal and may change in
+The names exported from `agentruntime` (`agentruntime.__all__`), `agentruntime.testing` and
+`agentruntime.adapters` are the supported interface; other modules are internal and may change in
 0.x releases.
 
 Required: `langchain_core` 0.3 or 1.x (messages and tools are LangChain's), `pydantic` and
 `tiktoken`.
 Optional: `opentelemetry` (spans are no-ops without it); `openai` and `langchain_openai` for
-`kare.adapters.openai_chat.FallbackSafeChatOpenAI`, a `ChatOpenAI` that survives a proxy's
+`agentruntime.adapters.openai_chat.FallbackSafeChatOpenAI`, a `ChatOpenAI` that survives a proxy's
 mid-stream fallback and keeps reasoning deltas; it uses Chat Completions unless
 `use_responses_api=True`. Postgres stores take a psycopg
 `AsyncConnectionPool`. `tests/test_boundary.py` enforces all of this and runs a turn
 without the optional packages.
 
 In Postgres the engine keeps `agent_threads`, `agent_runtimes`, `agent_tool_results` and
-`agent_engine_schema`. `setup()` (`kare.schema.setup_schema`) applies the numbered steps
+`agent_engine_schema`. `setup()` (`agentruntime.schema.setup_schema`) applies the numbered steps
 the database lacks, one process at a time, and raises `SchemaTooNew` on a database a newer engine
 already upgraded.

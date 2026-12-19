@@ -102,8 +102,8 @@ jobs:
       run:
         working-directory: python
     env:
-      KARE_TEST_DSN: postgresql://postgres:postgres@localhost:5432/postgres
-      KARE_CODE_REQUIRED: "1"
+      AGENTRUNTIME_TEST_DSN: postgresql://postgres:postgres@localhost:5432/postgres
+      AGENTRUNTIME_CODE_REQUIRED: "1"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
@@ -118,9 +118,9 @@ jobs:
         run: uv run --no-sync ruff format --check .
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
-          path: ~/.cache/kare/code
-          key: kare-code-${{ hashFiles('python/src/kare/code/artifacts.py') }}
-      - run: uv run --no-sync python -m kare.code fetch
+          path: ~/.cache/agentruntime/code
+          key: agentruntime-code-${{ hashFiles('python/src/agentruntime/code/artifacts.py') }}
+      - run: uv run --no-sync python -m agentruntime.code fetch
       - if: ${{ !matrix.full }}
         run: uv run --no-sync pytest -q -n 2
       - if: matrix.full
@@ -130,9 +130,9 @@ jobs:
       - if: matrix.full
         run: uv run --no-sync coverage report
       - if: matrix.full
-        run: uv run --no-sync coverage report --include='src/kare/files/*,src/kare/attachments.py' --fail-under=98
+        run: uv run --no-sync coverage report --include='src/agentruntime/files/*,src/agentruntime/attachments.py' --fail-under=98
       - if: matrix.full
-        run: uv run --no-sync python -m kare.conformance
+        run: uv run --no-sync python -m agentruntime.conformance
       - if: matrix.full
         run: uv build
 
@@ -162,9 +162,9 @@ jobs:
       run:
         working-directory: typescript
     env:
-      KARE_TEST_DSN: postgresql://postgres:postgres@localhost:5432/postgres
-      KARE_PYTHON: uv run --no-sync --project ../python python
-      KARE_CODE_REQUIRED: "1"
+      AGENTRUNTIME_TEST_DSN: postgresql://postgres:postgres@localhost:5432/postgres
+      AGENTRUNTIME_PYTHON: uv run --no-sync --project ../python python
+      AGENTRUNTIME_CODE_REQUIRED: "1"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
@@ -181,8 +181,8 @@ jobs:
         run: npm run lint
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
-          path: ~/.cache/kare/code
-          key: kare-code-${{ hashFiles('python/src/kare/code/artifacts.py') }}
+          path: ~/.cache/agentruntime/code
+          key: agentruntime-code-${{ hashFiles('python/src/agentruntime/code/artifacts.py') }}
       - run: node --import tsx src/code/cli.ts fetch
       - if: matrix.node-version != 24
         run: npm test
@@ -249,7 +249,7 @@ jobs:
         run: |
           (cd typescript && npm ci && npm pack --pack-destination "$RUNNER_TEMP")
           cd examples/typescript
-          npm install --no-save "$RUNNER_TEMP"/kare-ai-*.tgz
+          npm install --no-save "$RUNNER_TEMP"/kallamtech-agentruntime-*.tgz
           npx tsc
           for example in quickstart pause-and-resume continue-after-failure; do
             npx tsx "$example.ts"

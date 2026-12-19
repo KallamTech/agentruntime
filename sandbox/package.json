@@ -1,8 +1,8 @@
 {
-  "name": "kare-sandbox-scripts",
+  "name": "agentruntime-sandbox-scripts",
   "private": true,
   "type": "module",
-  "description": "Builds the scripts KARE's code sandbox runs inside QuickJS.",
+  "description": "Builds the scripts AgentRuntime's code sandbox runs inside QuickJS.",
   "scripts": {
     "build": "node build.mjs",
     "check": "node build.mjs --check"

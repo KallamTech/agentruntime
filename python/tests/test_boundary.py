@@ -2,9 +2,9 @@ import ast
 import sys
 from pathlib import Path
 
-ENGINE = Path(__file__).resolve().parents[1] / "src" / "kare"
+ENGINE = Path(__file__).resolve().parents[1] / "src" / "agentruntime"
 ENGINE_TESTS = Path(__file__).resolve().parent
-ENGINE_BENCHMARKS = Path(__file__).resolve().parents[1] / "benchmarks" / "kare"
+ENGINE_BENCHMARKS = Path(__file__).resolve().parents[1] / "benchmarks" / "agentruntime"
 
 REQUIRED = {"langchain_core", "pydantic", "tiktoken"}
 # Optional: only an adapter needs them, or the module works without them.
@@ -46,7 +46,7 @@ def _imported_roots(path: Path) -> list[tuple[int, str]]:
 
 def test_engine_imports_only_stdlib_itself_and_its_dependencies():
     assert (ENGINE / "graph.py").is_file()
-    allowed = set(sys.stdlib_module_names) | REQUIRED | {"kare"}
+    allowed = set(sys.stdlib_module_names) | REQUIRED | {"agentruntime"}
     violations = [
         f"{path.relative_to(ENGINE.parent)}:{lineno} imports {root}"
         for path in sorted(ENGINE.rglob("*.py"))
@@ -67,10 +67,10 @@ class Missing:
 
 sys.meta_path.insert(0, Missing())
 from langchain_core.messages import AIMessage, HumanMessage
-from kare.graph import create_agent_runtime
-from kare.retry import is_openai_transport_error
-from kare.testing import ScriptedChatModel, make_host
-from kare.threads import MemoryThreadStore
+from agentruntime.graph import create_agent_runtime
+from agentruntime.retry import is_openai_transport_error
+from agentruntime.testing import ScriptedChatModel, make_host
+from agentruntime.threads import MemoryThreadStore
 
 host = make_host(ScriptedChatModel(responses=[AIMessage(content="done")]), [])
 runtime = create_agent_runtime(MemoryThreadStore(), host=host)
@@ -105,7 +105,7 @@ def test_engine_tests_import_only_the_engine():
     allowed = (
         set(sys.stdlib_module_names)
         | ALLOWED_THIRD_PARTY
-        | {"kare", "pytest", "psycopg", "psycopg_pool"}
+        | {"agentruntime", "pytest", "psycopg", "psycopg_pool"}
     )
     violations = _violations(ENGINE_TESTS, allowed | {"benchmarks"})
     assert not violations, "\n".join(violations)
@@ -113,7 +113,9 @@ def test_engine_tests_import_only_the_engine():
 
 def test_engine_benchmarks_import_only_the_engine():
     allowed = (
-        set(sys.stdlib_module_names) | ALLOWED_THIRD_PARTY | {"kare", "benchmarks", "psycopg_pool"}
+        set(sys.stdlib_module_names)
+        | ALLOWED_THIRD_PARTY
+        | {"agentruntime", "benchmarks", "psycopg_pool"}
     )
     assert (ENGINE_BENCHMARKS / "bench.py").is_file()
     violations = _violations(ENGINE_BENCHMARKS, allowed)
@@ -121,14 +123,16 @@ def test_engine_benchmarks_import_only_the_engine():
 
 
 def test_boundary_check_catches_a_host_import(tmp_path):
-    pkg = tmp_path / "kare"
+    pkg = tmp_path / "agentruntime"
     pkg.mkdir()
     (pkg / "leak.py").write_text("from myapp.chat import host\nimport os\n")
-    assert _violations(pkg, set(sys.stdlib_module_names)) == ["kare/leak.py:1 imports myapp"]
+    assert _violations(pkg, set(sys.stdlib_module_names)) == [
+        "agentruntime/leak.py:1 imports myapp"
+    ]
 
 
 def test_every_public_name_resolves():
-    import kare
+    import agentruntime
 
-    missing = [name for name in kare.__all__ if getattr(kare, name, None) is None]
+    missing = [name for name in agentruntime.__all__ if getattr(agentruntime, name, None) is None]
     assert not missing

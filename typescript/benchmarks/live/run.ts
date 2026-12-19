@@ -1,5 +1,5 @@
 /**
- * User-facing latency of KARE turns on a local Ollama model: time to the first thing the user
+ * User-facing latency of AgentRuntime turns on a local Ollama model: time to the first thing the user
  * sees, and time until the turn is done, across chat flows.
  *
  *   node --import tsx benchmarks/live/run.ts [--only scenario,...] [--variants bare,kallam] [--reps N] [--out file.jsonl]

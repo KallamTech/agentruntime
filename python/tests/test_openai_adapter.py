@@ -1,11 +1,11 @@
-"""Tests for kare/fallback_safe_chat.py."""
+"""Tests for agentruntime/fallback_safe_chat.py."""
 
 from functools import reduce
 
 from langchain_core.messages import AIMessageChunk
 from langchain_core.outputs import ChatGenerationChunk
 
-from kare.adapters.openai_chat import _AbandonedToolCallFilter
+from agentruntime.adapters.openai_chat import _AbandonedToolCallFilter
 
 
 def _tool_chunk(index, call_id=None, name=None, args=""):
@@ -119,7 +119,7 @@ class TestSplicedStreamEndToEnd:
         import httpx
         from langchain_core.tools import tool
 
-        from kare.adapters.openai_chat import FallbackSafeChatOpenAI
+        from agentruntime.adapters.openai_chat import FallbackSafeChatOpenAI
 
         body = _sse(
             [
@@ -206,7 +206,7 @@ class TestSplicedStreamEndToEnd:
         import openai
         import pytest
 
-        from kare.adapters.openai_chat import FallbackSafeChatOpenAI
+        from agentruntime.adapters.openai_chat import FallbackSafeChatOpenAI
 
         # Upstream connection dropped: no fallback, and the proxy closes the
         # stream with a fabricated "stop", so finish_reason can't be trusted.
@@ -243,7 +243,7 @@ class TestSyncStream:
     def _model(self, body):
         import httpx
 
-        from kare.adapters.openai_chat import FallbackSafeChatOpenAI
+        from agentruntime.adapters.openai_chat import FallbackSafeChatOpenAI
 
         def handler(request: httpx.Request) -> httpx.Response:
             return httpx.Response(200, content=body, headers={"content-type": "text/event-stream"})
@@ -285,7 +285,7 @@ def test_raw_tool_call_deltas_for_the_dropped_index_are_removed_too():
         ],
         additional_kwargs={"tool_calls": [{"index": 0, "id": "a"}, {"index": 1, "id": "b"}]},
     )
-    from kare.adapters.openai_chat import _without_index
+    from agentruntime.adapters.openai_chat import _without_index
 
     rebuilt = _without_index(ChatGenerationChunk(message=message), 0).message
     assert rebuilt.additional_kwargs["tool_calls"] == [{"index": 1, "id": "b"}]

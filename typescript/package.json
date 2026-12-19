@@ -1,9 +1,10 @@
 {
-  "name": "kare-ai",
-  "version": "0.20.0",
+  "name": "@kallamtech/agentruntime",
+  "version": "0.21.0",
   "description": "Durable AI agent framework for Python and TypeScript: agents that survive restarts, pause for humans, and never run a tool twice. Built on LangChain models and tools.",
   "keywords": [
-    "kare",
+    "agentruntime",
+    "kallam",
     "typescript",
     "agent",
     "ai-agents",
@@ -24,14 +25,14 @@
     "ollama",
     "sandbox"
   ],
-  "homepage": "https://github.com/KallamTech/kare-ai/tree/main/typescript#readme",
+  "homepage": "https://github.com/KallamTech/agentruntime/tree/main/typescript#readme",
   "bugs": {
-    "url": "https://github.com/KallamTech/kare-ai/issues"
+    "url": "https://github.com/KallamTech/agentruntime/issues"
   },
   "license": "Apache-2.0",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/KallamTech/kare-ai.git",
+    "url": "git+https://github.com/KallamTech/agentruntime.git",
     "directory": "typescript"
   },
   "author": "Kallam <info@kallam.ai>",
@@ -117,7 +118,7 @@
     "./package.json": "./package.json"
   },
   "bin": {
-    "kare-code": "dist/code/cli.js"
+    "agentruntime-code": "dist/code/cli.js"
   },
   "files": [
     "dist",

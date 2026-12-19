@@ -17,8 +17,8 @@ import { AIMessage, HumanMessage } from "@langchain/core/messages";
 import { tool } from "@langchain/core/tools";
 import { z } from "zod";
 
-import { createAgent } from "kare-ai";
-import { ScriptedChatModel } from "kare-ai/testing";
+import { createAgent } from "@kallamtech/agentruntime";
+import { ScriptedChatModel } from "@kallamtech/agentruntime/testing";
 
 const charges: number[] = [];
 

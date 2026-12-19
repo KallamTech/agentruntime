@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from kare.condense import NOTABLE, condense
+from agentruntime.condense import NOTABLE, condense
 
 VECTORS = json.loads(
     (Path(__file__).parents[2] / "conformance" / "condense" / "vectors.json").read_text()

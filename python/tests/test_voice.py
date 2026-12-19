@@ -1,11 +1,11 @@
 import pytest
 from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
 
-from kare.graph import create_agent_runtime
-from kare.runtime import ThreadBusy
-from kare.testing import ScriptedChatModel, make_host
-from kare.threads import MemoryThreadStore
-from kare.voice import (
+from agentruntime.graph import create_agent_runtime
+from agentruntime.runtime import ThreadBusy
+from agentruntime.testing import ScriptedChatModel, make_host
+from agentruntime.threads import MemoryThreadStore
+from agentruntime.voice import (
     VOICE_INSTRUCTIONS,
     VOICE_TOOLS,
     VoiceRelay,

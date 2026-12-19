@@ -1,22 +1,22 @@
-# KARE: durable AI agents for TypeScript
+# Kallam AgentRuntime: durable AI agents for TypeScript
 
-[![npm](https://img.shields.io/npm/v/kare-ai)](https://www.npmjs.com/package/kare-ai)
-[![CI](https://github.com/KallamTech/kare-ai/actions/workflows/ci.yml/badge.svg)](https://github.com/KallamTech/kare-ai/actions/workflows/ci.yml)
-[![License](https://img.shields.io/badge/license-Apache%202.0-blue)](https://github.com/KallamTech/kare-ai/blob/main/LICENSE)
+[![npm](https://img.shields.io/npm/v/@kallamtech/agentruntime)](https://www.npmjs.com/package/@kallamtech/agentruntime)
+[![CI](https://github.com/KallamTech/agentruntime/actions/workflows/ci.yml/badge.svg)](https://github.com/KallamTech/agentruntime/actions/workflows/ci.yml)
+[![License](https://img.shields.io/badge/license-Apache%202.0-blue)](https://github.com/KallamTech/agentruntime/blob/main/LICENSE)
 ![Node](https://img.shields.io/badge/node-22.13%2B-green)
 
 **An AI agent framework for agents that survive production.** Servers restart, users interrupt,
-tools take minutes and chats run for weeks: a KARE agent picks up exactly where it was, and no
+tools take minutes and chats run for weeks: an agent picks up exactly where it was, and no
 tool runs twice.
 
 A ReAct agent loop with its own durable runtime, on LangChain's chat models and tools: OpenAI,
 Anthropic, Gemini, Ollama and every other provider LangChain supports work unchanged. Also
-[in Python](https://pypi.org/project/kare-ai/), with the same behaviour and thread format.
+[in Python](https://pypi.org/project/kallam-agentruntime/), with the same behaviour and thread format.
 
 ## Install
 
 ```sh
-npm install kare-ai @langchain/core @langchain/openai zod
+npm install @kallamtech/agentruntime @langchain/core @langchain/openai zod
 ```
 
 Node 22.13 or newer. ESM and CommonJS builds with type declarations.
@@ -27,7 +27,7 @@ Node 22.13 or newer. ESM and CommonJS builds with type declarations.
 import { HumanMessage } from "@langchain/core/messages";
 import { tool } from "@langchain/core/tools";
 import { ChatOpenAI } from "@langchain/openai";
-import { createAgent } from "kare-ai";
+import { createAgent } from "@kallamtech/agentruntime";
 import { z } from "zod";
 
 const getWeather = tool(({ city }) => `It's sunny in ${city}.`, {
@@ -53,7 +53,7 @@ agent a Postgres store and runs survive restarts, deploys and crashes:
 
 ```ts
 import pg from "pg"; // npm install pg
-import { PostgresThreadStore } from "kare-ai";
+import { PostgresThreadStore } from "@kallamtech/agentruntime";
 
 const threads = new PostgresThreadStore(new pg.Pool({ connectionString: process.env.DATABASE_URL }));
 await threads.setup();
@@ -61,7 +61,7 @@ const agent = createAgent(model, tools, { threads });
 await agent.start();
 ```
 
-## Why KARE
+## Why AgentRuntime
 
 - **Durable by design.** The thread is saved after every step and every finished tool call. A
   restart, a crash or a failed model call continues from where it was.
@@ -77,22 +77,22 @@ await agent.start();
 
 ```sh
 npm install pg                             # Postgres thread and result stores
-npx kare-code fetch                        # run_code: the WebAssembly sandbox's interpreters (kare-ai/code)
-npm install unpdf @napi-rs/canvas fflate   # attached files: PDF, Word, Excel (kare-ai/files)
+npx agentruntime-code fetch                        # run_code: the WebAssembly sandbox's interpreters (@kallamtech/agentruntime/code)
+npm install unpdf @napi-rs/canvas fflate   # attached files: PDF, Word, Excel (@kallamtech/agentruntime/files)
 npm install sqlite-vec                     # a sqlite-vec index for search by meaning
-npm install playwright-core                # a browser of the agent's own, through an installed Chrome (kare-ai/chrome)
+npm install playwright-core                # a browser of the agent's own, through an installed Chrome (@kallamtech/agentruntime/chrome)
 ```
 
-Agents on different devices, paired and end-to-end encrypted: `kare-ai/peers`.
+Agents on different devices, paired and end-to-end encrypted: `@kallamtech/agentruntime/peers`.
 
 ## Documentation
 
-- [Examples](https://github.com/KallamTech/kare-ai/tree/main/examples/typescript): pause and resume, continue after a failure
-- [The TypeScript reference](https://github.com/KallamTech/kare-ai/blob/main/docs/typescript.md): the host's components, streaming, pausing, persistence, testing
-- [What's inside](https://github.com/KallamTech/kare-ai/blob/main/docs/features.md) and [Turn it on, turn it off](https://github.com/KallamTech/kare-ai/blob/main/docs/configuration.md)
-- [Why KARE, and how it compares to LangGraph](https://github.com/KallamTech/kare-ai/blob/main/docs/why.md)
-- [SPEC.md](https://github.com/KallamTech/kare-ai/blob/main/SPEC.md): the engine's specification
+- [Examples](https://github.com/KallamTech/agentruntime/tree/main/examples/typescript): pause and resume, continue after a failure
+- [The TypeScript reference](https://github.com/KallamTech/agentruntime/blob/main/docs/typescript.md): the host's components, streaming, pausing, persistence, testing
+- [What's inside](https://github.com/KallamTech/agentruntime/blob/main/docs/features.md) and [Turn it on, turn it off](https://github.com/KallamTech/agentruntime/blob/main/docs/configuration.md)
+- [Why AgentRuntime, and how it compares to LangGraph](https://github.com/KallamTech/agentruntime/blob/main/docs/why.md)
+- [SPEC.md](https://github.com/KallamTech/agentruntime/blob/main/SPEC.md): the engine's specification
 
 ## License
 
-[Apache License 2.0](https://github.com/KallamTech/kare-ai/blob/main/LICENSE). Issues and ideas are welcome on [GitHub](https://github.com/KallamTech/kare-ai/issues).
+[Apache License 2.0](https://github.com/KallamTech/agentruntime/blob/main/LICENSE). Issues and ideas are welcome on [GitHub](https://github.com/KallamTech/agentruntime/issues).

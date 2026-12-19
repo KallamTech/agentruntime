@@ -2,8 +2,8 @@
 
 import pytest
 
-import kare.browser as browser_mod
-from kare.browser import (
+import agentruntime.browser as browser_mod
+from agentruntime.browser import (
     BROWSER_HAND_OVER,
     BROWSER_OPEN,
     BrowserError,
@@ -13,9 +13,9 @@ from kare.browser import (
     format_action,
     format_view,
 )
-from kare.citations import SourceCollector
-from kare.host import ToolRequest
-from kare.mcp import McpNetwork
+from agentruntime.citations import SourceCollector
+from agentruntime.host import ToolRequest
+from agentruntime.mcp import McpNetwork
 
 PAGE = PageView("https://shop.example/", "Shop", '- link "Flour" [ref=e2]')
 

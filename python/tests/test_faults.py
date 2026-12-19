@@ -11,10 +11,10 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import pytest
 from langchain_core.messages import HumanMessage
 
-from kare.graph import create_agent_runtime
-from kare.host import EngineLimits
-from kare.testing import make_host
-from kare.threads import MemoryThreadStore
+from agentruntime.graph import create_agent_runtime
+from agentruntime.host import EngineLimits
+from agentruntime.testing import make_host
+from agentruntime.threads import MemoryThreadStore
 
 langchain_openai = pytest.importorskip("langchain_openai")
 
@@ -214,15 +214,19 @@ async def test_a_stop_asked_during_the_waits_ends_them():
     assert time.monotonic() - started < 4.5
 
 
-@pytest.mark.skipif(not os.getenv("KARE_TEST_DSN"), reason="set KARE_TEST_DSN to a local Postgres")
+@pytest.mark.skipif(
+    not os.getenv("AGENTRUNTIME_TEST_DSN"), reason="set AGENTRUNTIME_TEST_DSN to a local Postgres"
+)
 async def test_a_stop_asked_by_another_process_ends_the_waits():
     from psycopg_pool import AsyncConnectionPool
 
-    from kare.threads import PostgresThreadStore
+    from agentruntime.threads import PostgresThreadStore
 
     server, url, asked = _service([{"drop": True}])
     pools = [
-        AsyncConnectionPool(os.environ["KARE_TEST_DSN"], kwargs={"autocommit": True}, open=False)
+        AsyncConnectionPool(
+            os.environ["AGENTRUNTIME_TEST_DSN"], kwargs={"autocommit": True}, open=False
+        )
         for _ in range(2)
     ]
     try:

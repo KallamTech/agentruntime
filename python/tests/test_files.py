@@ -7,11 +7,11 @@ from pathlib import Path
 import pytest
 from langchain_core.messages import HumanMessage
 
-from kare.attachments import Attachments
-from kare.files import FileError, Limits, loader, parse, read_sheets, render_pages
-from kare.files.docx import MAX_XML_BYTES
-from kare.files.errors import requires
-from kare.files.sheets import sniff_delimiter, split_csv
+from agentruntime.attachments import Attachments
+from agentruntime.files import FileError, Limits, loader, parse, read_sheets, render_pages
+from agentruntime.files.docx import MAX_XML_BYTES
+from agentruntime.files.errors import requires
+from agentruntime.files.sheets import sniff_delimiter, split_csv
 
 FILES = Path(__file__).resolve().parents[2] / "conformance" / "cases" / "files"
 
@@ -21,8 +21,8 @@ def read(name: str) -> bytes:
 
 
 def test_missing_module_names_the_extra():
-    with pytest.raises(ImportError, match=r"install kare-ai\[files\]"):
-        requires("kare_no_such_module")
+    with pytest.raises(ImportError, match=r"install kallam-agentruntime\[files\]"):
+        requires("agentruntime_no_such_module")
 
 
 def test_docx_bomb_is_refused_before_unzipping():
@@ -80,7 +80,7 @@ def test_quote_runs_stay_linear():
 def test_scan_folder_skips_links_and_counts_milliseconds(tmp_path):
     import os
 
-    from kare.files import scan_folder
+    from agentruntime.files import scan_folder
 
     root = tmp_path / "root"
     outside = tmp_path / "outside"
@@ -104,7 +104,7 @@ def test_scan_folder_skips_links_and_counts_milliseconds(tmp_path):
 def test_scan_folder_stops_inside_a_folder_and_passes_over_other_entries(tmp_path):
     import os
 
-    from kare.files import scan_folder
+    from agentruntime.files import scan_folder
 
     (tmp_path / "a").mkdir()
     (tmp_path / "a" / "x.txt").write_text("x")
@@ -121,7 +121,7 @@ def test_scan_folder_stops_inside_a_folder_and_passes_over_other_entries(tmp_pat
 
 
 def test_scan_folder_names_a_folder_it_cannot_open(tmp_path):
-    from kare.files import scan_folder
+    from agentruntime.files import scan_folder
 
     (tmp_path / "shut").mkdir()
     (tmp_path / "shut" / "x.txt").write_text("x")

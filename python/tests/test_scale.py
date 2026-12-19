@@ -9,7 +9,8 @@ import dataclasses
 
 import pytest
 
-from benchmarks.kare.scale_sim import (
+from agentruntime.host import EngineLimits
+from benchmarks.agentruntime.scale_sim import (
     POLICIES,
     Policy,
     PromptCache,
@@ -19,7 +20,6 @@ from benchmarks.kare.scale_sim import (
     research,
     simulate,
 )
-from kare.host import EngineLimits
 
 _runs: dict = {}
 

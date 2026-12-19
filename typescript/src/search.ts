@@ -658,7 +658,7 @@ function memoryEntry(r: Row): MemoryEntry {
   };
 }
 
-/** KARE's MemoryStore (§26) in a SQLite file; search is hybrid when there is an embedder. */
+/** AgentRuntime's MemoryStore (§26) in a SQLite file; search is hybrid when there is an embedder. */
 export class SqliteMemoryStore implements MemoryStore {
   private readonly db: DatabaseSync;
   private readonly embedder: Embedder | null;

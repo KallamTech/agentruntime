@@ -1,6 +1,6 @@
 # Turn it on, turn it off
 
-KARE starts small: a chat model and a list of tools is a working agent (`create_agent`).
+AgentRuntime starts small: a chat model and a list of tools is a working agent (`create_agent`).
 Everything else is a switch, set once for a deployment, per module, or per run.
 
 ## Tools come in modules
@@ -9,9 +9,9 @@ A module is a named set of tools plus the behaviour the engine needs to know abo
 built-ins are modules too, so you include exactly the ones you want.
 
 ```python
-from kare import EngineLimits, ToolModule, ToolPolicy
-from kare.modules import ModularTools
-from kare.tools import ASK_USER, CALC, CITATIONS
+from agentruntime import EngineLimits, ToolModule, ToolPolicy
+from agentruntime.modules import ModularTools
+from agentruntime.tools import ASK_USER, CALC, CITATIONS
 
 research = ToolModule(
     "research",
@@ -39,8 +39,8 @@ RunContext(thread_id="t1", tool_selection={"only": ["research"]})   # research t
 RunContext(thread_id="t1", tool_selection={"without": ["email"]})   # everything but email
 ```
 
-Sub-agents (`subagent(SubAgent(...))`), `stop_job` for background jobs (`kare.tools.JOBS`) and
-`note` for the scratchpad (`kare.tools.SCRATCHPAD`) are modules as well.
+Sub-agents (`subagent(SubAgent(...))`), `stop_job` for background jobs (`agentruntime.tools.JOBS`) and
+`note` for the scratchpad (`agentruntime.tools.SCRATCHPAD`) are modules as well.
 
 ## What the engine knows about a tool
 
@@ -67,7 +67,7 @@ Sub-agents (`subagent(SubAgent(...))`), `stop_job` for background jobs (`kare.to
 | `memory`         | compaction hands folded turns to your memory                                                                                                                                                                                                                                                 | folded turns are dropped                                      |
 | `citations`      | your label ("Document", "Exhibit", …) and the documents a citation may name                                                                                                                                                                                                                  | any document id is accepted                                   |
 | `guard`          | outside content marked, injection checks, confirmations before risky calls (`ExposureGuard` built in)                                                                                                                                                                                        | no guard                                                      |
-| `runs`           | plan and step rows saved for your UI; with `create_plan`, the plan module (`kare.tools.PLAN`)                                                                                                                                                                                                | bare step events                                              |
+| `runs`           | plan and step rows saved for your UI; with `create_plan`, the plan module (`agentruntime.tools.PLAN`)                                                                                                                                                                                                | bare step events                                              |
 | `loop_rules`     | `NarrowCallRule` warnings when a tool is fed one item at a time                                                                                                                                                                                                                              | none                                                          |
 | `digester`       | each stored result's reference carries a short summary (`ModelDigester` built in)                                                                                                                                                                                                            | references without a summary                                  |
 | `summarizer`     | compaction keeps a running summary of what it dropped, shown first in the trailing note (`ModelSummarizer` built in)                                                                                                                                                                         | dropped turns leave only what `memory` kept                   |
@@ -77,9 +77,9 @@ Sub-agents (`subagent(SubAgent(...))`), `stop_job` for background jobs (`kare.to
 | `router`         | each new turn's effort picked before it runs, and a hint whether the prompt needs a rewrite (`ClassifierRouter`)                                                                                                                                                                             | the requested effort                                          |
 | `enhancer`       | a "did you mean…?" pause before the agent runs, per run with the `prompt_enhancer` feature                                                                                                                                                                                                   | off                                                           |
 | `call_tags`      | a context around every model and tool call, e.g. for usage tagging                                                                                                                                                                                                                           | none                                                          |
-| `code_module`    | `run_code`: Python, TypeScript and JavaScript in a WebAssembly sandbox with no host filesystem or network, and read-only input files (Python: `kare-ai[code]`; TypeScript: `kare-ai/code`)                                                                                                   | no code execution                                             |
-| `browser_module` | a browser of the agent's own: it opens pages, clicks, types and fills in forms by the refs in the page's outline, asks the owner before each new site and hands them the browser to sign in (`ChromeBrowser`: Python `kare-ai[browser]`, TypeScript `kare-ai/chrome` with `playwright-core`) | no browser                                                    |
-| `mcp_module`     | tools from the user's MCP servers: public https only by default, `allow_loopback` adds the exact loopback hosts (Python: `kare-ai[mcp]`)                                                                                                                                                     | no MCP tools                                                  |
+| `code_module`    | `run_code`: Python, TypeScript and JavaScript in a WebAssembly sandbox with no host filesystem or network, and read-only input files (Python: `kallam-agentruntime[code]`; TypeScript: `@kallamtech/agentruntime/code`)                                                                                                   | no code execution                                             |
+| `browser_module` | a browser of the agent's own: it opens pages, clicks, types and fills in forms by the refs in the page's outline, asks the owner before each new site and hands them the browser to sign in (`ChromeBrowser`: Python `kallam-agentruntime[browser]`, TypeScript `@kallamtech/agentruntime/chrome` with `playwright-core`) | no browser                                                    |
+| `mcp_module`     | tools from the user's MCP servers: public https only by default, `allow_loopback` adds the exact loopback hosts (Python: `kallam-agentruntime[mcp]`)                                                                                                                                                     | no MCP tools                                                  |
 
 ## Limits you can tune or switch off
 

@@ -3,10 +3,10 @@ import logging
 import pytest
 from langchain_core.messages import AIMessage
 
-from kare.aux_model import AuxModel
-from kare.citations import CitationFormat, SourceCollector
-from kare.host import ToolRequest
-from kare.knowledge import (
+from agentruntime.aux_model import AuxModel
+from agentruntime.citations import CitationFormat, SourceCollector
+from agentruntime.host import ToolRequest
+from agentruntime.knowledge import (
     ENTITY_KINDS,
     EXPLORE_TOOL,
     GRAPH_INSTRUCTIONS,
@@ -24,8 +24,8 @@ from kare.knowledge import (
     knowledge_module,
     parse_extraction,
 )
-from kare.search import PageIndex, PageRef
-from kare.testing import ScriptedChatModel, StaticModels
+from agentruntime.search import PageIndex, PageRef
+from agentruntime.testing import ScriptedChatModel, StaticModels
 
 
 def _aux(*replies):
@@ -57,7 +57,7 @@ async def test_extractor_sends_the_fixed_prompt_and_cuts_the_page():
 async def test_extractor_logs_an_unreadable_reply_and_raises_transport_errors(caplog):
     _, aux = _aux("no idea", RuntimeError("down"))
     extractor = GraphExtractor(aux)
-    with caplog.at_level(logging.WARNING, logger="kare.knowledge"):
+    with caplog.at_level(logging.WARNING, logger="agentruntime.knowledge"):
         assert await extractor.extract("Notes", "text") == Extraction()
     assert '"Notes"' in caplog.text
     with pytest.raises(RuntimeError, match="down"):
@@ -71,7 +71,7 @@ def test_parse_is_lenient():
 
 
 async def test_graph_lives_in_a_file_beside_a_page_index(tmp_path):
-    path = str(tmp_path / "kare.db")
+    path = str(tmp_path / "agentruntime.db")
     index = PageIndex(path)
     await index.put("1", "Staff", ["Jane Doe works for Acme Corp.", "Lunch menu."])
     graph = SqliteGraphStore(path)

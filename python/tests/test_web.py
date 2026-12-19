@@ -10,11 +10,11 @@ import pytest
 
 httpx = pytest.importorskip("httpx")
 
-import kare.web as web  # noqa: E402
-from kare.citations import SourceCollector  # noqa: E402
-from kare.host import ToolRequest  # noqa: E402
-from kare.mcp import McpNetwork, McpPolicy, McpUrlBlocked  # noqa: E402
-from kare.web import (  # noqa: E402
+import agentruntime.web as web  # noqa: E402
+from agentruntime.citations import SourceCollector  # noqa: E402
+from agentruntime.host import ToolRequest  # noqa: E402
+from agentruntime.mcp import McpNetwork, McpPolicy, McpUrlBlocked  # noqa: E402
+from agentruntime.web import (  # noqa: E402
     SearchError,
     SearchResult,
     SearchService,

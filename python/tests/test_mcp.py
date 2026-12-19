@@ -8,8 +8,8 @@ import pytest
 
 pytest.importorskip("httpx")
 
-from kare.host import ToolRequest  # noqa: E402
-from kare.mcp import (  # noqa: E402
+from agentruntime.host import ToolRequest  # noqa: E402
+from agentruntime.mcp import (  # noqa: E402
     BLOCKED_PROXY,
     EVENT_TOO_LARGE,
     TOO_LARGE,
@@ -341,7 +341,7 @@ async def test_trusted_loopback_tls_with_allow_loopback(tls_server):
 
 
 def test_arguments_are_checked_as_json_schema_reads_them():
-    from kare.mcp import flatten_schema, matches_schema
+    from agentruntime.mcp import flatten_schema, matches_schema
 
     schema = flatten_schema(
         {

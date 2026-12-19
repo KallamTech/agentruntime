@@ -1,5 +1,5 @@
 // ChromeBrowser and its proxy. The browser test needs a Chrome on this computer;
-// KARE_BROWSER_REQUIRED=1 fails it instead of skipping. KARE_BROWSER_HEADED=1 also opens a window.
+// AGENTRUNTIME_BROWSER_REQUIRED=1 fails it instead of skipping. AGENTRUNTIME_BROWSER_HEADED=1 also opens a window.
 
 import { mkdtempSync } from "node:fs";
 import http from "node:http";
@@ -138,8 +138,8 @@ async function code(action: Promise<unknown>): Promise<string> {
 
 describe("ChromeBrowser", () => {
   it("reads and acts, and stays on its site", async (test) => {
-    const required = process.env.KARE_BROWSER_REQUIRED === "1";
-    const browser = new ChromeBrowser(join(mkdtempSync(join(tmpdir(), "kare-chrome-")), "profile"), {
+    const required = process.env.AGENTRUNTIME_BROWSER_REQUIRED === "1";
+    const browser = new ChromeBrowser(join(mkdtempSync(join(tmpdir(), "agentruntime-chrome-")), "profile"), {
       policy: LOOPBACK,
       network: DIRECT,
       seconds: 15,
@@ -198,7 +198,7 @@ describe("ChromeBrowser", () => {
       expect(await code(browser.open("https://10.0.0.7/"))).toBe("failed");
       expect(await browser.view()).toBeNull();
 
-      if (process.env.KARE_BROWSER_HEADED === "1") {
+      if (process.env.AGENTRUNTIME_BROWSER_HEADED === "1") {
         await browser.open(site + "/cookie");
         await browser.show();
         await browser.show();
@@ -213,7 +213,7 @@ describe("ChromeBrowser", () => {
   }, 120_000);
 
   it("anySite: a page moves to another site, nothing stopped", async (test) => {
-    const browser = new ChromeBrowser(join(mkdtempSync(join(tmpdir(), "kare-chrome-")), "profile"), {
+    const browser = new ChromeBrowser(join(mkdtempSync(join(tmpdir(), "agentruntime-chrome-")), "profile"), {
       policy: LOOPBACK,
       network: DIRECT,
       seconds: 15,
@@ -224,7 +224,7 @@ describe("ChromeBrowser", () => {
       try {
         moved = await browser.open(site + "/moved");
       } catch (error) {
-        if (process.env.KARE_BROWSER_REQUIRED === "1" || !(error instanceof BrowserError)) throw error;
+        if (process.env.AGENTRUNTIME_BROWSER_REQUIRED === "1" || !(error instanceof BrowserError)) throw error;
         return test.skip();
       }
       expect(moved.blocked ?? "").toBe("");
@@ -235,10 +235,10 @@ describe("ChromeBrowser", () => {
     }
   }, 60_000);
 
-  it.skipIf(process.env.KARE_BROWSER_HEADED !== "1")(
+  it.skipIf(process.env.AGENTRUNTIME_BROWSER_HEADED !== "1")(
     "visible: a window from the start, handed over and back without starting again, still on its site",
     async () => {
-      const browser = new ChromeBrowser(join(mkdtempSync(join(tmpdir(), "kare-chrome-")), "profile"), {
+      const browser = new ChromeBrowser(join(mkdtempSync(join(tmpdir(), "agentruntime-chrome-")), "profile"), {
         policy: LOOPBACK,
         network: DIRECT,
         seconds: 15,
@@ -277,8 +277,8 @@ class Reader extends ScriptedChatModel {
 
 describe("an agent with a Chrome of its own", () => {
   it("asks before a new site, acts on the page by its refs and stays on the site", async (test) => {
-    const headed = process.env.KARE_BROWSER_HEADED === "1";
-    const browser = new ChromeBrowser(join(mkdtempSync(join(tmpdir(), "kare-chrome-")), "profile"), {
+    const headed = process.env.AGENTRUNTIME_BROWSER_HEADED === "1";
+    const browser = new ChromeBrowser(join(mkdtempSync(join(tmpdir(), "agentruntime-chrome-")), "profile"), {
       policy: LOOPBACK,
       network: DIRECT,
       seconds: 15,
@@ -316,7 +316,7 @@ describe("an agent with a Chrome of its own", () => {
           .filter(isTool)
           .map((m) => String(m.content));
       const first = (await results())[0]!;
-      if (first.includes(NOT_STARTED) && process.env.KARE_BROWSER_REQUIRED !== "1") {
+      if (first.includes(NOT_STARTED) && process.env.AGENTRUNTIME_BROWSER_REQUIRED !== "1") {
         test.skip();
         return;
       }

@@ -1,8 +1,8 @@
 [project]
-name = "kare-examples"
+name = "agentruntime-examples"
 version = "0"
 requires-python = ">=3.11"
-dependencies = ["kare-ai>=0.20.0", "langchain-openai>=0.3"]
+dependencies = ["kallam-agentruntime>=0.21.0", "langchain-openai>=0.3"]
 
 [tool.uv]
 package = false
@@ -16,4 +16,4 @@ select = ["E", "F", "B", "I"]
 ignore = ["E501"]
 
 [tool.ruff.lint.isort]
-known-first-party = ["kare"]
+known-first-party = ["agentruntime"]

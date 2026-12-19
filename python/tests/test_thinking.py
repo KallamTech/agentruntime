@@ -3,12 +3,12 @@
 from langchain_core.messages import AIMessage, AIMessageChunk, HumanMessage
 from langchain_core.outputs import ChatGenerationChunk
 
-from kare.adapters.openai_chat import FallbackSafeChatOpenAI
-from kare.events import EVENT_TYPES, conforms
-from kare.graph import create_agent_runtime
-from kare.testing import RecordingRunStore, ScriptedChatModel, make_host
-from kare.thinking import THINKING_KEY, thinking_of, without_thinking
-from kare.threads import MemoryThreadStore
+from agentruntime.adapters.openai_chat import FallbackSafeChatOpenAI
+from agentruntime.events import EVENT_TYPES, conforms
+from agentruntime.graph import create_agent_runtime
+from agentruntime.testing import RecordingRunStore, ScriptedChatModel, make_host
+from agentruntime.thinking import THINKING_KEY, thinking_of, without_thinking
+from agentruntime.threads import MemoryThreadStore
 
 CONFIG = {"configurable": {"thread_id": "t"}}
 

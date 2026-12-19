@@ -1,6 +1,6 @@
 # Releasing
 
-Both packages are released together with the same version: `kare-ai` on PyPI and `kare-ai` on
+Both packages are released together with the same version: `@kallamtech/agentruntime` on PyPI and `@kallamtech/agentruntime` on
 npm.
 
 1. Open a pull request that sets the version in `python/pyproject.toml`, `python/uv.lock`,

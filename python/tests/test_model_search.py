@@ -7,8 +7,8 @@ import pytest
 
 httpx = pytest.importorskip("httpx")
 
-from kare.model_search import ModelSearch, linked_pages, model_search_service  # noqa: E402
-from kare.web import SearchAnswer, SearchError, SearchResult, format_results  # noqa: E402
+from agentruntime.model_search import ModelSearch, linked_pages, model_search_service  # noqa: E402
+from agentruntime.web import SearchAnswer, SearchError, SearchResult, format_results  # noqa: E402
 
 DONE = {
     "type": "response.completed",
@@ -316,7 +316,7 @@ def test_format_results_with_a_summary():
 
 
 def test_model_search_service_tells_what_a_service_speaks_from_its_address():
-    from kare.model_search import model_search_service
+    from agentruntime.model_search import model_search_service
 
     assert model_search_service("https://api.openai.com/v1/") == (
         "openai",

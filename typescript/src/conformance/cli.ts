@@ -1,6 +1,6 @@
 // `npm run conformance [-- --cases DIR] [names…]`: check every case; exits non-zero on a failure.
 // The cases directory defaults to `../conformance/cases` (from the package directory), or
-// `KARE_CASES` when set.
+// `AGENTRUNTIME_CASES` when set.
 
 import { resolve } from "node:path";
 
@@ -8,7 +8,7 @@ import { diffJson, loadCases, runCase, sameJson } from "./index.js";
 
 async function main(argv: string[]): Promise<number> {
   let args = [...argv];
-  let dir = process.env.KARE_CASES ?? resolve(process.cwd(), "../conformance/cases");
+  let dir = process.env.AGENTRUNTIME_CASES ?? resolve(process.cwd(), "../conformance/cases");
   const at = args.indexOf("--cases");
   if (at >= 0) {
     dir = resolve(args[at + 1] ?? dir);

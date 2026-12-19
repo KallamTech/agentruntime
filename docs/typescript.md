@@ -1,20 +1,20 @@
 # The TypeScript package
 
-The reference for `kare-ai` in TypeScript: install options, the host's components, streaming, pausing, persistence and testing. Start with the [README](../README.md).
+The reference for `@kallamtech/agentruntime` in TypeScript: install options, the host's components, streaming, pausing, persistence and testing. Start with the [README](../README.md).
 
-The TypeScript implementation of KARE, the Kallam Agent Runtime Engine. The engine's behaviour is specified in
+The TypeScript implementation of Kallam AgentRuntime. The engine's behaviour is specified in
 [`SPEC.md`](../SPEC.md) and checked by the shared [conformance cases](../conformance/cases); this
 package passes all of them. It reads and writes the same thread documents, run records, inboxes and
 Postgres tables as the [Python package](python.md), so a thread one of them started, the other can
 resume or continue.
 
 ```sh
-npm install kare-ai @langchain/core zod
+npm install @kallamtech/agentruntime @langchain/core zod
 npm install pg   # only for the Postgres thread and result stores
-npm install unpdf @napi-rs/canvas fflate   # only for kare-ai/files (attached files)
+npm install unpdf @napi-rs/canvas fflate   # only for @kallamtech/agentruntime/files (attached files)
 npm install sqlite-vec                     # only for vectorIndex: "sqlite-vec" in PageIndex and SqliteMemoryStore
-npm install playwright-core                # only for kare-ai/chrome (ChromeBrowser, for browserModule)
-npx kare-code fetch   # only for run_code: the sandbox's interpreters (kare-ai/code)
+npm install playwright-core                # only for @kallamtech/agentruntime/chrome (ChromeBrowser, for browserModule)
+npx agentruntime-code fetch   # only for run_code: the sandbox's interpreters (@kallamtech/agentruntime/code)
 ```
 
 Node 22.13 or newer. ESM and CommonJS builds with type declarations. `@langchain/core` (messages,
@@ -30,7 +30,7 @@ import { HumanMessage } from "@langchain/core/messages";
 import { tool } from "@langchain/core/tools";
 import { z } from "zod";
 
-import { createAgent } from "kare-ai";
+import { createAgent } from "@kallamtech/agentruntime";
 
 const lookup = tool(({ term }) => `${term}: found`, {
   name: "lookup",
@@ -126,7 +126,7 @@ paused call again, and this time `interrupt` returns `answer`; the finished call
 again.
 
 ```ts
-import { interrupt, Resume } from "kare-ai";
+import { interrupt, Resume } from "@kallamtech/agentruntime";
 
 const confirm = tool(
   ({ action }) => {
@@ -173,7 +173,7 @@ import {
   createAgentRuntime,
   PostgresResultStore,
   PostgresThreadStore,
-} from "kare-ai";
+} from "@kallamtech/agentruntime";
 
 const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL });
 const threads = new PostgresThreadStore(pool);
@@ -224,7 +224,7 @@ Differences from the Python package:
 
 ## Testing helpers
 
-`kare-ai/testing` has `ScriptedChatModel` (replies in order and records
+`@kallamtech/agentruntime/testing` has `ScriptedChatModel` (replies in order and records
 every request), `makeHost`, `StaticModels`, `StaticPrompts`, `StaticTools`, `RecordingRunStore`
 and `capturedInto(events, fn)`.
 
@@ -234,7 +234,7 @@ and `capturedInto(events, fn)`.
 npm run conformance                         # every case in ../conformance/cases
 npm run conformance -- 07_pause_and_resume  # some cases
 npm run conformance -- --cases path/to/cases
-KARE_CASES=path/to/cases npm run conformance
+AGENTRUNTIME_CASES=path/to/cases npm run conformance
 ```
 
 It prints `ok <name>` per case, or the case's name and a line diff of what differs from its
@@ -242,9 +242,9 @@ It prints `ok <name>` per case, or the case's name and a line diff of what diffe
 
 Environment for the optional tests:
 
-- `KARE_TEST_DSN`: a Postgres database. The Postgres tests (stores, schema steps, and every
+- `AGENTRUNTIME_TEST_DSN`: a Postgres database. The Postgres tests (stores, schema steps, and every
   conformance case on Postgres) run in a new schema and drop it afterwards.
-- `KARE_PYTHON`: a command that runs Python with the reference `kare` package
+- `AGENTRUNTIME_PYTHON`: a command that runs Python with the reference `agentruntime` package
   importable, e.g. `uv run --no-sync --project ../python python`. The interop tests then have
   Python decode what TypeScript wrote and, with a DSN too, hand paused threads across the two
   engines on Postgres. `test/fixtures/python_interop.py write` regenerates the fixture of

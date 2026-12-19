@@ -1,7 +1,7 @@
 """The benchmark suite keeps running, and its regression check flags real slowdowns."""
 
-from benchmarks.kare.__main__ import compare
-from benchmarks.kare.bench import TURNS, Settings, _micro_cases, run_micro, run_turn
+from benchmarks.agentruntime.__main__ import compare
+from benchmarks.agentruntime.bench import TURNS, Settings, _micro_cases, run_micro, run_turn
 
 
 def test_every_micro_case_runs():

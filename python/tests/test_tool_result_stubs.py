@@ -1,12 +1,12 @@
-"""Tests for kare/tool_result_stubs.py."""
+"""Tests for agentruntime/tool_result_stubs.py."""
 
 from functools import partial
 
 from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
 
-from kare import tool_result_stubs
-from kare.citations import CitationFormat
-from kare.retrieved_context import RetrievedContext
+from agentruntime import tool_result_stubs
+from agentruntime.citations import CitationFormat
+from agentruntime.retrieved_context import RetrievedContext
 
 _policy = {
     "trimmable": frozenset({"case_search", "read_pages_content", "read_spreadsheet"}),
@@ -170,7 +170,7 @@ class TestRefetchingATrimmedPage:
 
 class TestLabelsGone:
     def test_a_label_only_in_removed_text_is_gone(self):
-        from kare.tool_result_stubs import labels_gone
+        from agentruntime.tool_result_stubs import labels_gone
 
         labels = {"**lease.pdf** (Exhibit 3)", "**other.pdf** (Exhibit 4)", "**x.pdf** (Exhibit 5)"}
         gone = ["**lease.pdf** (Exhibit 3)\nHighlights: rent", "**x.pdf** (Exhibit 5)\n..."]

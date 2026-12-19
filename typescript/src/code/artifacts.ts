@@ -1,6 +1,6 @@
 // The interpreters the sandbox runs: pinned builds, checked by digest (SPEC §24.2).
 //
-// They are not shipped in the package. `kare-code fetch` downloads them once; the sandbox
+// They are not shipped in the package. `agentruntime-code fetch` downloads them once; the sandbox
 // reads them from a directory and refuses a file whose SHA-256 is not the pinned one.
 
 import { createHash, randomBytes } from "node:crypto";
@@ -11,7 +11,7 @@ import { inflateRawSync } from "node:zlib";
 
 import { PRELUDE, TS_STRIP } from "./scripts.generated.js";
 
-export const DIR_ENV = "KARE_CODE_DIR";
+export const DIR_ENV = "AGENTRUNTIME_CODE_DIR";
 
 export interface Artifact {
   readonly name: string;
@@ -62,9 +62,9 @@ export class ArtifactError extends Error {
   }
 }
 
-/** `KARE_CODE_DIR`, else `~/.cache/kare/code`. */
+/** `AGENTRUNTIME_CODE_DIR`, else `~/.cache/agentruntime/code`. */
 export function defaultDir(): string {
-  return process.env[DIR_ENV] || join(homedir(), ".cache", "kare", "code");
+  return process.env[DIR_ENV] || join(homedir(), ".cache", "agentruntime", "code");
 }
 
 function sha256(data: Uint8Array | string): string {
@@ -74,7 +74,8 @@ function sha256(data: Uint8Array | string): string {
 export function verified(artifact: Artifact, data: Uint8Array): Uint8Array {
   if (data.length !== artifact.size || sha256(data) !== artifact.sha256) {
     throw new ArtifactError(
-      `${artifact.file} is not the pinned build (sha256 ${artifact.sha256}). ` + "Delete it and run `kare-code fetch`.",
+      `${artifact.file} is not the pinned build (sha256 ${artifact.sha256}). ` +
+        "Delete it and run `agentruntime-code fetch`.",
     );
   }
   return data;
@@ -88,7 +89,7 @@ export async function load(artifact: Artifact, directory: string): Promise<Uint8
     data = await readFile(path);
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
-    throw new ArtifactError(`${path} is missing. Run \`kare-code fetch\` to download it.`);
+    throw new ArtifactError(`${path} is missing. Run \`agentruntime-code fetch\` to download it.`);
   }
   return verified(artifact, data);
 }

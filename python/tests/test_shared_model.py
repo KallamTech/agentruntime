@@ -6,15 +6,15 @@ from dataclasses import dataclass, field
 from langchain_core.messages import AIMessage, HumanMessage, SystemMessage, ToolMessage
 from langchain_core.tools import tool
 
-from kare.aux_model import AuxModel
-from kare.graph import create_agent_runtime
-from kare.host import EngineLimits, FinishedTurn
-from kare.nodes.agent import EMPTY_REPLY_NOTE
-from kare.results import MemoryResultStore
-from kare.side_work import ModelGate
-from kare.testing import ScriptedChatModel, StaticModels, make_host
-from kare.threads import MemoryThreadStore
-from kare.titles import Titles
+from agentruntime.aux_model import AuxModel
+from agentruntime.graph import create_agent_runtime
+from agentruntime.host import EngineLimits, FinishedTurn
+from agentruntime.nodes.agent import EMPTY_REPLY_NOTE
+from agentruntime.results import MemoryResultStore
+from agentruntime.side_work import ModelGate
+from agentruntime.testing import ScriptedChatModel, StaticModels, make_host
+from agentruntime.threads import MemoryThreadStore
+from agentruntime.titles import Titles
 
 SHARED = EngineLimits(shared_model=True)
 

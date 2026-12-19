@@ -3,10 +3,10 @@
 from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
 from langchain_core.tools import tool
 
-from kare.graph import create_agent_runtime
-from kare.host import ToolPolicy
-from kare.testing import ScriptedChatModel, make_host
-from kare.threads import MemoryThreadStore
+from agentruntime.graph import create_agent_runtime
+from agentruntime.host import ToolPolicy
+from agentruntime.testing import ScriptedChatModel, make_host
+from agentruntime.threads import MemoryThreadStore
 
 CONFIG = {"configurable": {"thread_id": "t"}}
 runs: list[str] = []

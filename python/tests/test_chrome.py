@@ -1,5 +1,5 @@
 """ChromeBrowser and its proxy. The browser tests need Playwright and a Chrome on this computer;
-KARE_BROWSER_REQUIRED=1 fails them instead of skipping. KARE_BROWSER_HEADED=1 also opens a window."""
+AGENTRUNTIME_BROWSER_REQUIRED=1 fails them instead of skipping. AGENTRUNTIME_BROWSER_HEADED=1 also opens a window."""
 
 from __future__ import annotations
 
@@ -10,9 +10,9 @@ from urllib.parse import parse_qs, urlsplit
 
 import pytest
 
-from kare.browser import BrowserError
-from kare.chrome import NOT_STARTED, ChromeBrowser, PinningProxy, outline
-from kare.mcp import McpNetwork, McpPolicy
+from agentruntime.browser import BrowserError
+from agentruntime.chrome import NOT_STARTED, ChromeBrowser, PinningProxy, outline
+from agentruntime.mcp import McpNetwork, McpPolicy
 
 LOOPBACK = McpPolicy(allow_loopback=True, call_seconds=15)
 DIRECT = McpNetwork(proxy_for=lambda url: None)
@@ -124,7 +124,7 @@ def test_outline_leaves_out_link_addresses():
 
 
 def _chrome(tmp_path: Path) -> ChromeBrowser:
-    required = os.environ.get("KARE_BROWSER_REQUIRED") == "1"
+    required = os.environ.get("AGENTRUNTIME_BROWSER_REQUIRED") == "1"
     try:
         import playwright  # noqa: F401
     except ImportError:
@@ -138,7 +138,9 @@ async def _opened(browser: ChromeBrowser, url: str):
     try:
         return await browser.open(url)
     except BrowserError as err:
-        if os.environ.get("KARE_BROWSER_REQUIRED") == "1" or not str(err).startswith(NOT_STARTED):
+        if os.environ.get("AGENTRUNTIME_BROWSER_REQUIRED") == "1" or not str(err).startswith(
+            NOT_STARTED
+        ):
             raise
         await browser.close()
         pytest.skip(str(err))
@@ -205,7 +207,7 @@ async def test_chrome_reads_and_acts_and_stays_on_its_site(site, tmp_path):
 
         assert await browser.view() is None
 
-        if os.environ.get("KARE_BROWSER_HEADED") == "1":
+        if os.environ.get("AGENTRUNTIME_BROWSER_HEADED") == "1":
             await browser.open(site + "/cookie")
             await browser.show()
             await browser.show()
@@ -220,7 +222,7 @@ async def test_chrome_reads_and_acts_and_stays_on_its_site(site, tmp_path):
     assert await browser.view() is None
 
 
-@pytest.mark.skipif(os.environ.get("KARE_BROWSER_HEADED") != "1", reason="opens a window")
+@pytest.mark.skipif(os.environ.get("AGENTRUNTIME_BROWSER_HEADED") != "1", reason="opens a window")
 async def test_a_visible_chrome_is_handed_over_and_back_without_starting_again(site, tmp_path):
     pytest.importorskip("playwright")
     browser = ChromeBrowser(

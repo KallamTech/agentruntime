@@ -2,7 +2,7 @@
 
 import pytest
 
-from kare.citations import (
+from agentruntime.citations import (
     DEFAULT_FORMAT,
     CitationFormat,
     SourceCollector,
@@ -143,7 +143,7 @@ class TestCollector:
         ]
 
     def test_the_model_names_a_document_id_after_the_label(self):
-        from kare.tools.cite_sources import create_sources_tool
+        from agentruntime.tools.cite_sources import create_sources_tool
 
         collector = SourceCollector(fmt=CitationFormat(label="Exhibit"))
         tool = create_sources_tool(collector)

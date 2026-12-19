@@ -13,10 +13,10 @@ export const FIXTURES = resolve(import.meta.dirname, "../fixtures");
 export const PYTHON_SCRIPT = resolve(FIXTURES, "python_interop.py");
 
 /**
- * A shell command that runs Python with the reference `kare` (and psycopg) importable,
+ * A shell command that runs Python with the reference `agentruntime` (and psycopg) importable,
  * e.g. `uv run --no-sync --project ../python python`; the Python side of the interop tests.
  */
-export const PYTHON = process.env.KARE_PYTHON ?? null;
+export const PYTHON = process.env.AGENTRUNTIME_PYTHON ?? null;
 
 export function python(...args: string[]): string {
   const quoted = args.map((a) => `'${a.replace(/'/g, "'\\''")}'`).join(" ");

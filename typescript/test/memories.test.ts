@@ -15,7 +15,7 @@ import {
   saveMemories,
 } from "../src/memories.js";
 
-const DSN = process.env.KARE_TEST_DSN;
+const DSN = process.env.AGENTRUNTIME_TEST_DSN;
 
 function memory(type: string, content: string, key?: string): NewMemory {
   return { key: key ?? content, type, content };

@@ -37,7 +37,7 @@ import { DOCS, docText, search } from "./corpus.js";
 import { ApiChat, prewarmApi } from "./api.js";
 import { OllamaChat, prewarmOllama } from "./ollama.js";
 
-export const MODEL = process.env.KARE_LIVE_MODEL ?? "gemma4:e4b-mlx";
+export const MODEL = process.env.AGENTRUNTIME_LIVE_MODEL ?? "gemma4:e4b-mlx";
 
 export const SYSTEM_PROMPT = `You are Kallam, an AI assistant for lawyers working on a case. You have the case's documents and tools to search and read them.
 

@@ -23,7 +23,7 @@ import {
 } from "../src/threads.js";
 import { askHost, askReply, PYTHON, PYTHON_SCRIPT, python } from "./support/python.js";
 
-const DSN = process.env.KARE_TEST_DSN;
+const DSN = process.env.AGENTRUNTIME_TEST_DSN;
 
 function schemaName(prefix: string): string {
   return `${prefix}_${randomUUID().replace(/-/g, "").slice(0, 10)}`;
@@ -388,7 +388,7 @@ describe.skipIf(!DSN)("Postgres stores", () => {
   });
 
   describe("conformance cases on Postgres", () => {
-    const dir = process.env.KARE_CASES ?? resolve(import.meta.dirname, "../../conformance/cases");
+    const dir = process.env.AGENTRUNTIME_CASES ?? resolve(import.meta.dirname, "../../conformance/cases");
     for (const [name, c] of loadCases(dir)) {
       it(name, async () => {
         await store.delete("t");

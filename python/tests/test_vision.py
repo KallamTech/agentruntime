@@ -3,12 +3,12 @@ import base64
 import pytest
 from langchain_core.messages import AIMessage
 
-from kare.aux_model import AuxModel
-from kare.citations import CitationFormat, SourceCollector
-from kare.host import ToolRequest
-from kare.search import PageIndex
-from kare.testing import ScriptedChatModel, StaticModels
-from kare.vision import (
+from agentruntime.aux_model import AuxModel
+from agentruntime.citations import CitationFormat, SourceCollector
+from agentruntime.host import ToolRequest
+from agentruntime.search import PageIndex
+from agentruntime.testing import ScriptedChatModel, StaticModels
+from agentruntime.vision import (
     LOOK_INSTRUCTIONS,
     READ_PAGE_IMAGES,
     READ_PAGE_VISUALS,
@@ -91,7 +91,7 @@ async def test_reader_refuses_images_before_calling_the_model():
 
 
 def test_store_shares_a_file_with_a_page_index_across_reopening(tmp_path):
-    path = str(tmp_path / "kare.db")
+    path = str(tmp_path / "agentruntime.db")
     index = PageIndex(path)
     store = SqliteVisualStore(path)
     store.put("d", 1, text="Hello", model="ocr")

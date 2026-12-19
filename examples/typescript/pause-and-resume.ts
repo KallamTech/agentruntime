@@ -15,8 +15,8 @@ import { AIMessage, HumanMessage } from "@langchain/core/messages";
 import { tool } from "@langchain/core/tools";
 import { z } from "zod";
 
-import { createAgent, interrupt, Resume, ToolPolicy } from "kare-ai";
-import { ScriptedChatModel } from "kare-ai/testing";
+import { createAgent, interrupt, Resume, ToolPolicy } from "@kallamtech/agentruntime";
+import { ScriptedChatModel } from "@kallamtech/agentruntime/testing";
 
 const sent: string[] = [];
 const refunded: string[] = [];

@@ -4,10 +4,10 @@ from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
 from langchain_core.tools import tool
 from pydantic import BaseModel
 
-from kare.modules import module_of
-from kare.task import SUBMIT_TOOL, Task, TaskSession, run_task
-from kare.testing import ScriptedChatModel, StaticModels, make_host, tool_call
-from kare.tools import ASK_USER, CALC
+from agentruntime.modules import module_of
+from agentruntime.task import SUBMIT_TOOL, Task, TaskSession, run_task
+from agentruntime.testing import ScriptedChatModel, StaticModels, make_host, tool_call
+from agentruntime.tools import ASK_USER, CALC
 
 
 @tool
@@ -57,7 +57,7 @@ async def test_a_task_without_modules_is_a_plain_call():
 
 
 async def test_a_task_with_module_context_shows_it_for_each_prompt_and_without_none():
-    from kare.modules import ToolModule
+    from agentruntime.modules import ToolModule
 
     async def about(configurable, store, prompt):
         return f" About: {prompt} " if store == "kept" else ""
@@ -176,7 +176,7 @@ async def test_usage_is_summed_over_the_asks_messages():
 
 
 async def test_compaction_folds_into_a_running_summary_shown_later():
-    from kare.host import EngineLimits
+    from agentruntime.host import EngineLimits
 
     folded = []
 
@@ -208,7 +208,7 @@ async def test_compaction_folds_into_a_running_summary_shown_later():
 
 
 async def test_the_tasks_model_calls_are_reported_as_usage_events():
-    from kare.testing import captured_into
+    from agentruntime.testing import captured_into
 
     reply = AIMessage(
         "ok",
@@ -237,7 +237,7 @@ async def test_the_tasks_model_calls_are_reported_as_usage_events():
 async def test_a_failed_runs_calls_are_still_reported():
     import pytest
 
-    from kare.testing import captured_into
+    from agentruntime.testing import captured_into
 
     first = AIMessage(
         "",

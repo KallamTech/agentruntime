@@ -18,7 +18,7 @@ uv run pause_and_resume.py
 uv run continue_after_failure.py
 ```
 
-Without uv: `pip install kare-ai langchain-openai`, then `python quickstart.py`.
+Without uv: `pip install kallam-agentruntime langchain-openai`, then `python quickstart.py`.
 
 ## TypeScript
 
@@ -32,18 +32,18 @@ npx tsx continue-after-failure.ts
 
 ## A real model
 
-`quickstart` uses OpenAI's chat API when `OPENAI_API_KEY` is set (`KARE_MODEL` picks the model,
+`quickstart` uses OpenAI's chat API when `OPENAI_API_KEY` is set (`AGENTRUNTIME_MODEL` picks the model,
 `gpt-4.1-mini` by default). Any server with the same API works too, Ollama for one:
 
 ```sh
-OPENAI_BASE_URL=http://localhost:11434/v1 OPENAI_API_KEY=ollama KARE_MODEL=qwen3:8b uv run quickstart.py
+OPENAI_BASE_URL=http://localhost:11434/v1 OPENAI_API_KEY=ollama AGENTRUNTIME_MODEL=qwen3:8b uv run quickstart.py
 ```
 
 Any LangChain chat model works in place of the scripted ones: pass it to `create_agent` (`createAgent`).
 
 ## Next
 
-- Keep threads in Postgres (`PostgresThreadStore`, `pip install "kare-ai[postgres]"` or
+- Keep threads in Postgres (`PostgresThreadStore`, `pip install "kallam-agentruntime[postgres]"` or
   `npm install pg`): runs then survive restarts and move between processes.
 - Group tools into modules, switch them per request, and set limits: see
   ["Turn it on, turn it off"](../docs/configuration.md).

@@ -6,16 +6,16 @@ import time
 from langchain_core.messages import AIMessage, HumanMessage
 from langchain_core.tools import tool
 
-from kare.graph import create_agent_runtime
-from kare.profiling import (
+from agentruntime.graph import create_agent_runtime
+from agentruntime.profiling import (
     TurnProfile,
     current_profile,
     profile_turn,
     segment,
     segment_excluding,
 )
-from kare.testing import RecordingRunStore, ScriptedChatModel, make_host, tool_call
-from kare.threads import MemoryThreadStore
+from agentruntime.testing import RecordingRunStore, ScriptedChatModel, make_host, tool_call
+from agentruntime.threads import MemoryThreadStore
 
 
 class SlowModel(ScriptedChatModel):
@@ -119,7 +119,7 @@ def test_busy_counts_overlapping_spans_once():
 
 
 async def _timed(graph, payload, config):
-    from kare.testing import captured_into
+    from agentruntime.testing import captured_into
 
     events: list = []
     with captured_into(events):
@@ -148,8 +148,8 @@ async def test_every_run_reports_its_own_timing():
 async def test_pauses_resumes_and_failures_are_reported_too(caplog):
     import logging
 
-    from kare.runtime import Resume
-    from kare.tools.ask_user import create_ask_user_tool
+    from agentruntime.runtime import Resume
+    from agentruntime.tools.ask_user import create_ask_user_tool
 
     model = ScriptedChatModel(
         responses=[tool_call("ask_user", "a1", question="Which?"), AIMessage(content="ok")]
@@ -167,7 +167,7 @@ async def test_pauses_resumes_and_failures_are_reported_too(caplog):
     failing = create_agent_runtime(
         MemoryThreadStore(), host=make_host(ScriptedChatModel(responses=[]))
     )
-    with caplog.at_level(logging.INFO, logger="kare.runtime"):
+    with caplog.at_level(logging.INFO, logger="agentruntime.runtime"):
         try:
             await failing.ainvoke({"messages": [HumanMessage(content="go")]}, config)
         except AssertionError:

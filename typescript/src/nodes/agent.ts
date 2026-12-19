@@ -103,7 +103,7 @@ function healMissingToolCallIds(response: AIMessage): AIMessage {
 
 /** Relays the model's tokens to the stream and remembers whether any came. */
 class AnswerTextSeen extends BaseCallbackHandler {
-  name = "kare_answer_text";
+  name = "agentruntime_answer_text";
   lc_prefer_streaming = true;
   seen = false;
   replied = false;

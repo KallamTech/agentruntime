@@ -154,14 +154,14 @@ round.
 
 ## Running code
 
-`kare.code` (Python extra `kare-ai[code]`, TypeScript `kare-ai/code`) gives the agent
+`agentruntime.code` (Python extra `kallam-agentruntime[code]`, TypeScript `@kallamtech/agentruntime/code`) gives the agent
 `run_code`: it writes a short Python, TypeScript or JavaScript program and gets back what the
 program printed. Use it for what is easier to compute than to reason out, such as date arithmetic
 or totals over many rows.
 
 The program is treated as hostile, since the model may have been steered by something it read. It
 runs in an interpreter compiled to WebAssembly whose only link to the host is a handful of calls
-KARE implements itself: stdin, capped output, a clock, random bytes, and reading from a tree of
+AgentRuntime implements itself: stdin, capped output, a clock, random bytes, and reading from a tree of
 files held in memory. There is nothing of the host's filesystem, no network, environment or
 process for it to reach, every run starts from a clean instance, and time, memory and output are
 capped. A host can hand a run files to read, such as a user's CSV; they appear read-only under
@@ -169,8 +169,8 @@ capped. A host can hand a run files to read, such as a user's CSV; they appear r
 left; SPEC §24 is the contract, and a host can bring its own sandbox that holds to it.
 
 ```python
-from kare.code import code_module
-from kare.code.wasm import WasmSandbox
+from agentruntime.code import code_module
+from agentruntime.code.wasm import WasmSandbox
 
 host = make_host(model, ModularTools([code_module(WasmSandbox()), *my_modules]))
 
@@ -183,16 +183,16 @@ With input files, what a program prints may be what a file holds, so the guard t
 otherwise.
 
 The interpreters are pinned by SHA-256 and fetched once, when you build your image or app:
-`python -m kare.code fetch` (or `kare-code fetch`).
+`python -m agentruntime.code fetch` (or `agentruntime-code fetch`).
 
 ## Documents: search, graph, vision and spreadsheets
 
-All local, in SQLite files a host keeps beside its documents (`kare-ai`; Python `kare`):
+All local, in SQLite files a host keeps beside its documents (`@kallamtech/agentruntime`; Python `agentruntime`):
 
 - **Hybrid search** (§31). `PageIndex` finds pages by their words (SQLite FTS5) and, with an
   embedder, by their meaning, the two rankings fused (reciprocal rank fusion); `SqliteMemoryStore`
   does the same for memories. Brute-force vector ranking is the reference; with
-  `vector_index="sqlite-vec"` (Python extra `kare-ai[vector]`, the optional peer `sqlite-vec`) a
+  `vector_index="sqlite-vec"` (Python extra `kallam-agentruntime[vector]`, the optional peer `sqlite-vec`) a
   `vec0` index gives the same results on large stores. Changing the embedding model re-embeds
   (`stale`, `reembed`).
 - **Reranking** (§31.5). A reranker rereads the fused order's head beside the query and picks the
@@ -206,7 +206,7 @@ All local, in SQLite files a host keeps beside its documents (`kare-ai`; Python 
   scanned page and a short caption of what it shows, kept per page in a `VisualStore`. The
   `vision` module gives the agent `read_page_images` and `read_page_visuals`.
 - **Where these are kept.** `GraphStore`, `VisualStore` and the drafts' `DraftStore` (§33) are
-  interfaces whose methods may be async. KARE keeps them in a SQLite file (`SqliteGraphStore`, …)
+  interfaces whose methods may be async. AgentRuntime keeps them in a SQLite file (`SqliteGraphStore`, …)
   or in Postgres (`PostgresGraphStore`, … with `setup()` creating the tables); a host with its own
   database implements the interface instead.
 - **Spreadsheets** (§34). Each sheet of an xlsx or CSV file becomes a typed SQLite table, and the
@@ -215,7 +215,7 @@ All local, in SQLite files a host keeps beside its documents (`kare-ai`; Python 
 
 ## Agents on different devices
 
-`kare.peers` (Python extra `kare-ai[peers]`, TypeScript `kare-ai/peers`) lets KARE
+`agentruntime.peers` (Python extra `kallam-agentruntime[peers]`, TypeScript `@kallamtech/agentruntime/peers`) lets
 runtimes on different devices work together, with no account and no server on a local network:
 
 - **Ask a colleague's agent.** `ask_peer` sends a question to a paired device. Its agent answers
@@ -238,9 +238,9 @@ runtimes on different devices work together, with no account and no server on a 
 [`PEERS.md`](../PEERS.md) is the protocol.
 
 ```python
-from kare.peers import Grant, PeerNode, peers_module
+from agentruntime.peers import Grant, PeerNode, peers_module
 
-node = PeerNode("~/.kare/peers", name="Alice", host=host, modules={"docs": docs},
+node = PeerNode("~/.agentruntime/peers", name="Alice", host=host, modules={"docs": docs},
                 runtime=runtime, approve=ask_the_owner, confirm_pairing=show_check_number)
 await node.start()
 code = node.invite()                                  # Bob's device: await node.join(code)
@@ -250,13 +250,13 @@ host = make_host(model, ModularTools([peers_module(node), *my_modules]))
 
 ## Attached files
 
-`kare.files` (Python extra `kare-ai[files]`, TypeScript `kare-ai/files`) reads PDF, Word,
+`agentruntime.files` (Python extra `kallam-agentruntime[files]`, TypeScript `@kallamtech/agentruntime/files`) reads PDF, Word,
 Excel, CSV and text files to text, and renders scanned PDFs to page images for a vision model.
 Give `Attachments` a `loader` and the host only fetches bytes:
 
 ```python
-from kare.attachments import Attachments
-from kare.files import Limits, loader
+from agentruntime.attachments import Attachments
+from agentruntime.files import Limits, loader
 
 attachments = Attachments(loader(fetch_bytes, limits=Limits(hint="add it to Documents to read all of it")))
 ```

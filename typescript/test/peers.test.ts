@@ -106,7 +106,7 @@ async function until<T>(condition: () => T | Promise<T>, seconds = 10): Promise<
 }
 
 function folder(): string {
-  return mkdtempSync(join(tmpdir(), "kare-peers-"));
+  return mkdtempSync(join(tmpdir(), "agentruntime-peers-"));
 }
 
 function node(dir: string, name: string, options: Partial<PeerNodeOptions> = {}): PeerNode {
@@ -983,39 +983,42 @@ describe("crypto", () => {
   });
 });
 
-describe.skipIf(!process.env.KARE_MDNS)("discovery (multicast on the host network: KARE_MDNS=1)", () => {
-  it("finds a paired device again", async () => {
-    const dir = folder();
-    const a = node(dir, "Alice", { discovery: true });
-    const b = node(dir, "Bob", { discovery: true });
-    await start(a, b);
-    await pair(a, b);
-    a.setAddresses("Bob", []);
-    await until(() => a.peers[b.id]!.addresses.length, 30);
-    expect(await a.call("Bob", "GetExtendedAgentCard", {})).toEqual({
-      name: "Bob",
-      id: b.id,
-      protocolVersion: "1.0",
-      kare: { peers: 1 },
-    });
-  }, 60_000);
+describe.skipIf(!process.env.AGENTRUNTIME_MDNS)(
+  "discovery (multicast on the host network: AGENTRUNTIME_MDNS=1)",
+  () => {
+    it("finds a paired device again", async () => {
+      const dir = folder();
+      const a = node(dir, "Alice", { discovery: true });
+      const b = node(dir, "Bob", { discovery: true });
+      await start(a, b);
+      await pair(a, b);
+      a.setAddresses("Bob", []);
+      await until(() => a.peers[b.id]!.addresses.length, 30);
+      expect(await a.call("Bob", "GetExtendedAgentCard", {})).toEqual({
+        name: "Bob",
+        id: b.id,
+        protocolVersion: "1.0",
+        kare: { peers: 1 },
+      });
+    }, 60_000);
 
-  it("lists a visible device nearby and pairs with it", async () => {
-    const dir = folder();
-    const a = node(dir, "Alice", { discovery: true });
-    const b = node(dir, "Bob", { discovery: true });
-    await start(a, b);
-    expect(b.nearby()).toEqual([]);
-    a.setVisible();
-    const found = await until(() => b.nearby().find((d) => d.id === a.id), 20);
-    expect(found.name).toBe("Alice");
-    await b.pairNearby(a.id);
-    await until(() => b.id in a.peers);
-    expect(b.nearby().filter((d) => d.id === a.id)).toEqual([]);
-    a.setVisible(0);
-    await until(() => !(a.id in b.found), 20);
-  }, 60_000);
-});
+    it("lists a visible device nearby and pairs with it", async () => {
+      const dir = folder();
+      const a = node(dir, "Alice", { discovery: true });
+      const b = node(dir, "Bob", { discovery: true });
+      await start(a, b);
+      expect(b.nearby()).toEqual([]);
+      a.setVisible();
+      const found = await until(() => b.nearby().find((d) => d.id === a.id), 20);
+      expect(found.name).toBe("Alice");
+      await b.pairNearby(a.id);
+      await until(() => b.id in a.peers);
+      expect(b.nearby().filter((d) => d.id === a.id)).toEqual([]);
+      a.setVisible(0);
+      await until(() => !(a.id in b.found), 20);
+    }, 60_000);
+  },
+);
 
 /** A self-signed relay certificate (Ed25519) and its pin. */
 function relayCert(dir: string): [string, string, string] {
@@ -1033,7 +1036,7 @@ async function pythonRelay(dir: string, kind: "tls" | "ws" = "tls", more = ""): 
     (kind === "tls"
       ? `--port 0 --tls-cert '${cert}' --tls-key '${key}'`
       : "--ws-port 0 --ws-path /peer-relay --trust-forwarded 127.0.0.1/32") + (more ? ` ${more}` : "");
-  const child = spawn(`${PYTHON} -m kare.peers --host 127.0.0.1 --data '${join(dir, "relay")}' ${flags}`, {
+  const child = spawn(`${PYTHON} -m agentruntime.peers --host 127.0.0.1 --data '${join(dir, "relay")}' ${flags}`, {
     shell: true,
     stdio: ["ignore", "ignore", "pipe"],
   });
@@ -2092,7 +2095,7 @@ describe("addresses and requests", () => {
       signed(identity, "kare-address-v1", { ...body, ...changes });
     const mallory = Identity.generate("Mallory");
     const refused: Record<string, string[]> = {
-      "not a KARE address": ["KARE1.abc", ""],
+      "not an AgentRuntime address": ["KARE1.abc", ""],
       "does not decode": ["KARE2.***", "KARE2." + b64(Buffer.from([0xff, 0xfe]))],
       fields: [
         encoded({ ...signs(alice.identity), extra: 1 }),

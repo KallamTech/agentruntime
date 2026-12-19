@@ -19,11 +19,11 @@ import {
 } from "../src/draft-kinds.js";
 import { draftingModule, SqliteDraftStore, exportDraft, RUN_DRAFT } from "../src/drafting.js";
 import type { EngineTool } from "../src/host.js";
-import * as kare from "../src/index.js";
+import * as agentruntime from "../src/index.js";
 
 let dir: string;
 beforeEach(() => {
-  dir = mkdtempSync(join(tmpdir(), "kare-kinds-"));
+  dir = mkdtempSync(join(tmpdir(), "agentruntime-kinds-"));
 });
 afterEach(() => {
   rmSync(dir, { recursive: true, force: true });
@@ -149,7 +149,7 @@ describe("draft kinds", () => {
     expect(runs).toEqual([["python", "print(1)", 3]]);
     store.apply("1", { operation: "replace", content: "print(12345)" }, "a");
     expect(await run.invoke({ draft: "1" })).toBe("The code is 12 characters; the limit is 10.");
-    expect(kare.exportDraft).toBe(exportDraft);
+    expect(agentruntime.exportDraft).toBe(exportDraft);
     store.close();
   });
 });

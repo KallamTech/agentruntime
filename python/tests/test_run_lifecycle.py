@@ -11,19 +11,19 @@ import pytest
 from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
 from langchain_core.tools import tool
 
-from kare.graph import create_agent_runtime
-from kare.host import EngineLimits
-from kare.messages import FORMAT, to_json
-from kare.runtime import (
+from agentruntime.graph import create_agent_runtime
+from agentruntime.host import EngineLimits
+from agentruntime.messages import FORMAT, to_json
+from agentruntime.runtime import (
     RunLost,
     RunStopRequested,
     RunTimedOut,
     ThreadBusy,
     report_progress,
 )
-from kare.streaming import emit_event
-from kare.testing import ScriptedChatModel, make_host
-from kare.threads import (
+from agentruntime.streaming import emit_event
+from agentruntime.testing import ScriptedChatModel, make_host
+from agentruntime.threads import (
     DONE,
     FAILED,
     PAUSED,
@@ -32,7 +32,7 @@ from kare.threads import (
     MemoryThreadStore,
     RunInfo,
 )
-from kare.tools.ask_user import create_ask_user_tool
+from agentruntime.tools.ask_user import create_ask_user_tool
 
 CONFIG = {"configurable": {"thread_id": "t"}}
 
@@ -554,7 +554,7 @@ class TestStopTimeLimitAndShutdown:
         assert values["messages"][-1].content == "done"
 
     async def test_a_resume_with_nothing_paused_keeps_the_run_record(self):
-        from kare.runtime import NothingToResume, Resume
+        from agentruntime.runtime import NothingToResume, Resume
 
         runtime = _runtime(ScriptedChatModel(responses=[AIMessage(content="hi")]), [])
         await runtime.ainvoke(_turn(), CONFIG)
@@ -563,14 +563,16 @@ class TestStopTimeLimitAndShutdown:
         assert (await runtime.run_of(CONFIG)).state == DONE
 
 
-@pytest.mark.skipif(not os.getenv("KARE_TEST_DSN"), reason="set KARE_TEST_DSN to a local Postgres")
+@pytest.mark.skipif(
+    not os.getenv("AGENTRUNTIME_TEST_DSN"), reason="set AGENTRUNTIME_TEST_DSN to a local Postgres"
+)
 async def test_postgres_claims_and_inbox_under_concurrency():
     from psycopg_pool import AsyncConnectionPool
 
-    from kare.threads import INBOX_LIMIT, InboxFull, PostgresThreadStore
+    from agentruntime.threads import INBOX_LIMIT, InboxFull, PostgresThreadStore
 
     pool = AsyncConnectionPool(
-        os.environ["KARE_TEST_DSN"],
+        os.environ["AGENTRUNTIME_TEST_DSN"],
         kwargs={"autocommit": True},
         min_size=4,
         max_size=20,
@@ -647,7 +649,7 @@ class TestStopFromAnotherProcess:
         return [step], [*replies, AIMessage(content="done")]
 
     async def test_a_stop_asked_elsewhere_stops_the_run_before_its_next_step(self, monkeypatch):
-        monkeypatch.setattr("kare.runtime._HOLD_CHECK_SECONDS", 0.0)
+        monkeypatch.setattr("agentruntime.runtime._HOLD_CHECK_SECONDS", 0.0)
         tools, replies = self._slow_rounds()
         shared = MemoryThreadStore()
         a = _runtime(ScriptedChatModel(responses=replies), tools, shared)
@@ -668,7 +670,7 @@ class TestStopFromAnotherProcess:
         assert values["messages"][-1].content == "done"
 
     async def test_a_run_whose_thread_was_taken_over_stops_writing(self, monkeypatch):
-        monkeypatch.setattr("kare.runtime._HOLD_CHECK_SECONDS", 0.0)
+        monkeypatch.setattr("agentruntime.runtime._HOLD_CHECK_SECONDS", 0.0)
         tools, replies = self._slow_rounds()
         shared = MemoryThreadStore()
         a = _runtime(ScriptedChatModel(responses=replies), tools, shared)
@@ -719,7 +721,7 @@ class TestReviewRegressions:
             assert not await runtime.alive(run)
 
     async def test_a_stray_resume_or_continue_keeps_a_failed_runs_record(self):
-        from kare.runtime import NothingToResume, Resume
+        from agentruntime.runtime import NothingToResume, Resume
 
         effects = _Effects()
         runtime = _runtime(ScriptedChatModel(responses=_script()), effects.tools)
@@ -750,7 +752,7 @@ class TestReviewRegressions:
         assert await runtime.run_of(CONFIG) == before
 
     async def test_the_run_is_alive_until_its_background_jobs_are_done(self):
-        from kare.runtime import in_background
+        from agentruntime.runtime import in_background
 
         runtime_box: dict = {}
         seen: list[str] = []
@@ -821,13 +823,17 @@ def _runtime_with_answer(threads, owner):
     )
 
 
-@pytest.mark.skipif(not os.getenv("KARE_TEST_DSN"), reason="set KARE_TEST_DSN to a local Postgres")
+@pytest.mark.skipif(
+    not os.getenv("AGENTRUNTIME_TEST_DSN"), reason="set AGENTRUNTIME_TEST_DSN to a local Postgres"
+)
 async def test_postgres_fences_a_superseded_runs_writes_and_keeps_a_stop():
     from psycopg_pool import AsyncConnectionPool
 
-    from kare.threads import PostgresThreadStore
+    from agentruntime.threads import PostgresThreadStore
 
-    pool = AsyncConnectionPool(os.environ["KARE_TEST_DSN"], kwargs={"autocommit": True}, open=False)
+    pool = AsyncConnectionPool(
+        os.environ["AGENTRUNTIME_TEST_DSN"], kwargs={"autocommit": True}, open=False
+    )
     await pool.open()
     store = PostgresThreadStore(pool)
     await store.setup()
@@ -854,15 +860,19 @@ async def test_postgres_fences_a_superseded_runs_writes_and_keeps_a_stop():
         await pool.close()
 
 
-@pytest.mark.skipif(not os.getenv("KARE_TEST_DSN"), reason="set KARE_TEST_DSN to a local Postgres")
+@pytest.mark.skipif(
+    not os.getenv("AGENTRUNTIME_TEST_DSN"), reason="set AGENTRUNTIME_TEST_DSN to a local Postgres"
+)
 async def test_postgres_keeps_a_stop_when_a_run_is_handed_off():
     from dataclasses import replace
 
     from psycopg_pool import AsyncConnectionPool
 
-    from kare.threads import PostgresThreadStore
+    from agentruntime.threads import PostgresThreadStore
 
-    pool = AsyncConnectionPool(os.environ["KARE_TEST_DSN"], kwargs={"autocommit": True}, open=False)
+    pool = AsyncConnectionPool(
+        os.environ["AGENTRUNTIME_TEST_DSN"], kwargs={"autocommit": True}, open=False
+    )
     await pool.open()
     store = PostgresThreadStore(pool)
     await store.setup()
@@ -993,7 +1003,7 @@ class TestLeases:
         assert (adopted.takeovers, final.takeovers, final.state) == (1, 1, DONE)
 
     async def test_a_runtime_whose_lease_lapsed_stops_once_its_run_is_adopted(self, monkeypatch):
-        monkeypatch.setattr("kare.runtime._HOLD_CHECK_SECONDS", 0.0)
+        monkeypatch.setattr("agentruntime.runtime._HOLD_CHECK_SECONDS", 0.0)
         tools, replies = TestStopFromAnotherProcess()._slow_rounds()
         shared = MemoryThreadStore()
         a = _runtime(ScriptedChatModel(responses=replies), tools, shared, owner="pod-a")
@@ -1092,13 +1102,17 @@ class TestTakeoverRaces:
         assert (await runtime.run_of(config)).state == DONE
 
 
-@pytest.mark.skipif(not os.getenv("KARE_TEST_DSN"), reason="set KARE_TEST_DSN to a local Postgres")
+@pytest.mark.skipif(
+    not os.getenv("AGENTRUNTIME_TEST_DSN"), reason="set AGENTRUNTIME_TEST_DSN to a local Postgres"
+)
 async def test_postgres_leases_and_orphans():
     from psycopg_pool import AsyncConnectionPool
 
-    from kare.threads import PostgresThreadStore
+    from agentruntime.threads import PostgresThreadStore
 
-    pool = AsyncConnectionPool(os.environ["KARE_TEST_DSN"], kwargs={"autocommit": True}, open=False)
+    pool = AsyncConnectionPool(
+        os.environ["AGENTRUNTIME_TEST_DSN"], kwargs={"autocommit": True}, open=False
+    )
     await pool.open()
     store = PostgresThreadStore(pool)
     await store.setup()
@@ -1136,17 +1150,19 @@ async def test_postgres_leases_and_orphans():
         await pool.close()
 
 
-@pytest.mark.skipif(not os.getenv("KARE_TEST_DSN"), reason="set KARE_TEST_DSN to a local Postgres")
+@pytest.mark.skipif(
+    not os.getenv("AGENTRUNTIME_TEST_DSN"), reason="set AGENTRUNTIME_TEST_DSN to a local Postgres"
+)
 async def test_processes_starting_together_set_up_a_fresh_database_once():
     """Several pods booting at once ran the same ``CREATE ... IF NOT EXISTS`` and one crashed."""
     import uuid
 
     from psycopg_pool import AsyncConnectionPool
 
-    from kare.results import PostgresResultStore
-    from kare.threads import PostgresThreadStore
+    from agentruntime.results import PostgresResultStore
+    from agentruntime.threads import PostgresThreadStore
 
-    dsn = os.environ["KARE_TEST_DSN"]
+    dsn = os.environ["AGENTRUNTIME_TEST_DSN"]
     schema = f"boot_{uuid.uuid4().hex[:10]}"
     scoped = f"{dsn}{'&' if '?' in dsn else '?'}options=-csearch_path%3D{schema}"
     async with AsyncConnectionPool(dsn, kwargs={"autocommit": True}, open=False) as admin:
@@ -1218,7 +1234,7 @@ class TestReviewFindings:
         assert await store.load("t") is None
 
     async def test_the_inbox_holds_a_bounded_number_of_messages(self):
-        from kare.threads import INBOX_LIMIT, InboxFull
+        from agentruntime.threads import INBOX_LIMIT, InboxFull
 
         store = MemoryThreadStore()
         assert await store.claim(
@@ -1232,7 +1248,7 @@ class TestReviewFindings:
         assert await store.enqueue("t", {"id": "y", "message": "m"})
 
     async def test_an_inbox_entry_is_bounded_in_size(self):
-        from kare.threads import INBOX_ENTRY_LIMIT, InboxEntryTooLarge
+        from agentruntime.threads import INBOX_ENTRY_LIMIT, InboxEntryTooLarge
 
         store = MemoryThreadStore()
         assert await store.claim(
@@ -1244,7 +1260,7 @@ class TestReviewFindings:
         assert await store.enqueue("t", {"id": "y", "message": "m"})
 
     def test_a_malformed_run_record_is_refused(self):
-        from kare.threads import UnknownFormat
+        from agentruntime.threads import UnknownFormat
 
         assert RunInfo.of(None) is None
         with pytest.raises(UnknownFormat):
@@ -1253,12 +1269,14 @@ class TestReviewFindings:
             RunInfo.of('{"id": "r1", "owner": "a", "state": "running", "started_at": "soon"}')
 
 
-@pytest.mark.skipif(not os.getenv("KARE_TEST_DSN"), reason="set KARE_TEST_DSN to a local Postgres")
+@pytest.mark.skipif(
+    not os.getenv("AGENTRUNTIME_TEST_DSN"), reason="set AGENTRUNTIME_TEST_DSN to a local Postgres"
+)
 async def test_postgres_deleted_threads_stay_deleted_and_inboxes_are_bounded():
     from psycopg_pool import AsyncConnectionPool
 
-    from kare.results import PostgresResultStore, StoredResult
-    from kare.threads import (
+    from agentruntime.results import PostgresResultStore, StoredResult
+    from agentruntime.threads import (
         INBOX_ENTRY_LIMIT,
         INBOX_LIMIT,
         InboxEntryTooLarge,
@@ -1266,7 +1284,9 @@ async def test_postgres_deleted_threads_stay_deleted_and_inboxes_are_bounded():
         PostgresThreadStore,
     )
 
-    pool = AsyncConnectionPool(os.environ["KARE_TEST_DSN"], kwargs={"autocommit": True}, open=False)
+    pool = AsyncConnectionPool(
+        os.environ["AGENTRUNTIME_TEST_DSN"], kwargs={"autocommit": True}, open=False
+    )
     await pool.open()
     store = PostgresThreadStore(pool)
     results = PostgresResultStore(pool)

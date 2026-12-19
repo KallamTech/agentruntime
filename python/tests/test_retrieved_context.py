@@ -1,6 +1,6 @@
 """Tests for the per-session retrieved-context dedup index."""
 
-from kare.retrieved_context import RetrievedContext
+from agentruntime.retrieved_context import RetrievedContext
 
 
 def test_register_new_then_seen():

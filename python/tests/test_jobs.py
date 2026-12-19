@@ -8,14 +8,14 @@ import pytest
 from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
 from langchain_core.tools import tool
 
-from kare.graph import create_agent_runtime
-from kare.host import EngineLimits, ToolPolicy
-from kare.jobs import STARTED
-from kare.runtime import Resume, RunStopRequested
-from kare.streaming import emit_event
-from kare.testing import CHAT_POLICY, ScriptedChatModel, captured_into, make_host
-from kare.threads import DONE, STOPPED, MemoryThreadStore
-from kare.tools.ask_user import create_ask_user_tool
+from agentruntime.graph import create_agent_runtime
+from agentruntime.host import EngineLimits, ToolPolicy
+from agentruntime.jobs import STARTED
+from agentruntime.runtime import Resume, RunStopRequested
+from agentruntime.streaming import emit_event
+from agentruntime.testing import CHAT_POLICY, ScriptedChatModel, captured_into, make_host
+from agentruntime.threads import DONE, STOPPED, MemoryThreadStore
+from agentruntime.tools.ask_user import create_ask_user_tool
 
 CONFIG = {"configurable": {"thread_id": "t"}}
 
@@ -338,7 +338,7 @@ async def test_resuming_on_another_process_reports_the_jobs_stopped_and_does_not
 
 
 async def test_a_job_that_ignores_its_cancellation_ends_once():
-    from kare.jobs import Jobs
+    from agentruntime.jobs import Jobs
 
     jobs = Jobs()
     release = asyncio.Event()
@@ -375,13 +375,17 @@ async def test_a_job_that_runs_too_long_is_stopped():
     assert values["messages"][-1].content == "It took too long."
 
 
-@pytest.mark.skipif(not os.getenv("KARE_TEST_DSN"), reason="set KARE_TEST_DSN to a local Postgres")
+@pytest.mark.skipif(
+    not os.getenv("AGENTRUNTIME_TEST_DSN"), reason="set AGENTRUNTIME_TEST_DSN to a local Postgres"
+)
 async def test_postgres_watch_and_renew_run():
     from psycopg_pool import AsyncConnectionPool
 
-    from kare.threads import RUNNING, PostgresThreadStore, RunInfo
+    from agentruntime.threads import RUNNING, PostgresThreadStore, RunInfo
 
-    pool = AsyncConnectionPool(os.environ["KARE_TEST_DSN"], kwargs={"autocommit": True}, open=False)
+    pool = AsyncConnectionPool(
+        os.environ["AGENTRUNTIME_TEST_DSN"], kwargs={"autocommit": True}, open=False
+    )
     await pool.open()
     try:
         store = PostgresThreadStore(pool)
@@ -463,7 +467,7 @@ async def test_a_job_that_keeps_reporting_progress_runs_past_the_stall_limit():
 
 
 async def test_stop_job_ends_the_job_without_a_report_and_the_run_ends():
-    from kare.tools.stop_job import create_stop_job_tool
+    from agentruntime.tools.stop_job import create_stop_job_tool
 
     gate = Gate()
     model = ScriptedChatModel(
@@ -491,7 +495,7 @@ async def test_stop_job_ends_the_job_without_a_report_and_the_run_ends():
 
 
 async def test_stop_job_of_an_unknown_job_says_so():
-    from kare.tools.stop_job import create_stop_job_tool
+    from agentruntime.tools.stop_job import create_stop_job_tool
 
     model = ScriptedChatModel(
         responses=[_call("stop_job", "s1", job="nope"), AIMessage(content="ok")]
@@ -502,7 +506,7 @@ async def test_stop_job_of_an_unknown_job_says_so():
 
 
 async def test_a_job_keeps_its_step_row_running_until_it_ends():
-    from kare.testing import RecordingRunStore
+    from agentruntime.testing import RecordingRunStore
 
     gate = Gate()
     model = ScriptedChatModel(

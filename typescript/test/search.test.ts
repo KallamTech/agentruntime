@@ -39,7 +39,7 @@ class Letters implements Embedder {
 
 let dir: string;
 beforeEach(() => {
-  dir = mkdtempSync(join(tmpdir(), "kare-search-"));
+  dir = mkdtempSync(join(tmpdir(), "agentruntime-search-"));
 });
 afterEach(() => {
   setLogger(null);

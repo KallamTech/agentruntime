@@ -713,7 +713,7 @@ export class McpSession {
     const found = await this.request("initialize", {
       protocolVersion: PROTOCOL_VERSION,
       capabilities: {},
-      clientInfo: { name: "kare", version: "1" },
+      clientInfo: { name: "agentruntime", version: "1" },
     });
     this.protocol = found.protocolVersion ? pyStr(found.protocolVersion) : PROTOCOL_VERSION;
     await this.notify("notifications/initialized");

@@ -1,6 +1,6 @@
 import pytest
 
-from kare.scratchpad import HEADER, MAX_KEY_CHARS, marked, render, size, written
+from agentruntime.scratchpad import HEADER, MAX_KEY_CHARS, marked, render, size, written
 
 
 class TestWritten:

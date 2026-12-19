@@ -432,7 +432,7 @@ export class WasmSandbox {
       env: {},
       execArgv: [],
       argv: [],
-      name: "kare-code",
+      name: "agentruntime-code",
       resourceLimits: { maxOldGenerationSizeMb: 64, maxYoungGenerationSizeMb: 16 },
     });
     this.workers.add(worker);

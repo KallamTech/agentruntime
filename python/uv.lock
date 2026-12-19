@@ -828,8 +828,8 @@ wheels = [
 ]
 
 [[package]]
-name = "kare-ai"
-version = "0.20.0"
+name = "kallam-agentruntime"
+version = "0.21.0"
 source = { editable = "." }
 dependencies = [
     { name = "langchain-core" },

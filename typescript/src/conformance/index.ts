@@ -1683,7 +1683,7 @@ async function filesCheck(check: Json): Promise<unknown> {
         return { total, pages: pages.map(isPng) };
       }
       case "scan": {
-        const root = mkdtempSync(join(tmpdir(), "kare-folder-"));
+        const root = mkdtempSync(join(tmpdir(), "agentruntime-folder-"));
         try {
           for (const [path, content] of Object.entries(check.tree as Record<string, string | null>)) {
             mkdirSync(dirname(join(root, path)), { recursive: true });
@@ -2400,7 +2400,7 @@ const STORE_HELPERS = new Set(["knowledge", "drafting", "vision"]);
 
 async function helperOnPostgres(c: Case, state: CaseState, dsn: string): Promise<Json> {
   const pg = (await import("pg")).default;
-  const schema = `kare_case_${randomUUID().replace(/-/g, "")}`;
+  const schema = `agentruntime_case_${randomUUID().replace(/-/g, "")}`;
   const admin = new pg.Pool({ connectionString: dsn, max: 1 });
   await admin.query(`CREATE SCHEMA ${schema}`);
   const pool = new pg.Pool({ connectionString: dsn, options: `-c search_path=${schema}`, max: 4 });
@@ -2469,7 +2469,7 @@ export async function runCase(c: Case, options: RunCaseOptions = {}): Promise<Js
         output,
       }),
     ) as Json;
-    const dsn = process.env.KARE_TEST_DSN;
+    const dsn = process.env.AGENTRUNTIME_TEST_DSN;
     if (dsn && STORE_HELPERS.has(c.helper as string)) {
       const onPostgres = await helperOnPostgres(c, state, dsn);
       if (JSON.stringify(onPostgres) !== JSON.stringify(helperExpect)) helperExpect.postgres = onPostgres;

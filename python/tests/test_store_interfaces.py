@@ -7,9 +7,9 @@ from contextlib import asynccontextmanager
 
 import pytest
 
-import kare
-from kare.citations import SourceCollector
-from kare.drafting import (
+import agentruntime
+from agentruntime.citations import SourceCollector
+from agentruntime.drafting import (
     Compose,
     DraftEdit,
     DraftError,
@@ -17,8 +17,8 @@ from kare.drafting import (
     SqliteDraftStore,
     drafting_module,
 )
-from kare.host import ToolRequest
-from kare.knowledge import (
+from agentruntime.host import ToolRequest
+from agentruntime.knowledge import (
     Entity,
     Extraction,
     PostgresGraphStore,
@@ -26,8 +26,8 @@ from kare.knowledge import (
     SqliteGraphStore,
     knowledge_module,
 )
-from kare.search import PageRef
-from kare.vision import (
+from agentruntime.search import PageRef
+from agentruntime.vision import (
     PageReader,
     PostgresVisualStore,
     SqliteVisualStore,
@@ -35,8 +35,8 @@ from kare.vision import (
     vision_module,
 )
 
-DSN = os.getenv("KARE_TEST_DSN")
-postgres = pytest.mark.skipif(not DSN, reason="set KARE_TEST_DSN to a local Postgres")
+DSN = os.getenv("AGENTRUNTIME_TEST_DSN")
+postgres = pytest.mark.skipif(not DSN, reason="set AGENTRUNTIME_TEST_DSN to a local Postgres")
 
 
 class _Async:
@@ -76,7 +76,7 @@ def test_the_interfaces_and_their_implementations_are_exported():
         "SqliteGraphStore",
         "PostgresGraphStore",
     ):
-        assert getattr(kare, name) is not None
+        assert getattr(agentruntime, name) is not None
 
 
 async def test_the_drafting_tools_await_an_async_store():
@@ -146,7 +146,7 @@ async def _pool():
     from psycopg import AsyncConnection
     from psycopg_pool import AsyncConnectionPool
 
-    schema = f"kare_test_{uuid.uuid4().hex}"
+    schema = f"agentruntime_test_{uuid.uuid4().hex}"
     async with await AsyncConnection.connect(DSN, autocommit=True) as admin:
         await admin.execute(f"CREATE SCHEMA {schema}")
         try:

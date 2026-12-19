@@ -14,7 +14,7 @@ The code comes from the model. The model may have read a document, a web page or
 
 ## The design in one paragraph
 
-The program runs inside an interpreter (CPython or QuickJS) that is itself compiled to WebAssembly. A WebAssembly module can do nothing but compute, except through the functions the host hands it at start. KARE hands it twenty-eight, written by hand: arguments, a fixed environment, stdin, capped stdout and stderr, a clock, random bytes, a sleep, an exit, and reading from a tree of files. That tree is not a filesystem: it is byte strings in the host's memory (the interpreter's own library, and the files the host chose to give this run), looked up by name in a dictionary. No function touches the host's disk or opens a socket, because none exists: "nothing of the host's filesystem, no network" is not a filter that could have a gap, it is the absence of any code that does those things. Every run is a new instance that is thrown away.
+The program runs inside an interpreter (CPython or QuickJS) that is itself compiled to WebAssembly. A WebAssembly module can do nothing but compute, except through the functions the host hands it at start. AgentRuntime hands it twenty-eight, written by hand: arguments, a fixed environment, stdin, capped stdout and stderr, a clock, random bytes, a sleep, an exit, and reading from a tree of files. That tree is not a filesystem: it is byte strings in the host's memory (the interpreter's own library, and the files the host chose to give this run), looked up by name in a dictionary. No function touches the host's disk or opens a socket, because none exists: "nothing of the host's filesystem, no network" is not a filter that could have a gap, it is the absence of any code that does those things. Every run is a new instance that is thrown away.
 
 ## The layers
 
@@ -75,10 +75,10 @@ The program runs inside an interpreter (CPython or QuickJS) that is itself compi
 ## Operating it
 
 ```
-python -m kare.code fetch      # or: kare-code fetch
-python -m kare.code check      # or: kare-code check
+python -m agentruntime.code fetch      # or: agentruntime-code fetch
+python -m agentruntime.code check      # or: agentruntime-code check
 ```
 
-`fetch` downloads the two interpreters (about 17 MB) into `KARE_CODE_DIR`, or `~/.cache/kare/code`. Do it when building an image or an app bundle, not at run time: the sandbox never downloads anything itself, so an offline host works once the files are there. `check` runs one program per language.
+`fetch` downloads the two interpreters (about 17 MB) into `AGENTRUNTIME_CODE_DIR`, or `~/.cache/agentruntime/code`. Do it when building an image or an app bundle, not at run time: the sandbox never downloads anything itself, so an offline host works once the files are there. `check` runs one program per language.
 
 To change an interpreter, change its entry in `ARTIFACTS` in both languages (a test compares them), fetch it, and run the vectors. A changed expectation in `conformance/code/` is a change to the contract and should be read as one.
