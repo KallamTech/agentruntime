@@ -1,6 +1,6 @@
-# Running a KARE relay
+# Running an AgentRuntime relay
 
-KARE's peer relay (`python -m kare.peers`, [PEERS.md §8](../../PEERS.md#8-relay-and-mailbox)) lets
+AgentRuntime's peer relay (`python -m agentruntime.peers`, [PEERS.md §8](../../PEERS.md#8-relay-and-mailbox)) lets
 devices on different networks pair and talk, and keeps end-to-end encrypted mail for a device that
 is off. These files are an example for running one on Kubernetes, behind an HTTPS ingress that
 already has a public certificate. Nothing here is applied by CI. Adapt names, sizes and the
@@ -8,7 +8,7 @@ ingress to your cluster.
 
 | File | What it is |
 | --- | --- |
-| `Dockerfile` | `kare-ai[peers]` from this repository (includes `websockets`), user 10001, `python -m kare.peers`; by default `--ws-port 8080` |
+| `Dockerfile` | `kallam-agentruntime[peers]` from this repository (includes `websockets`), user 10001, `python -m agentruntime.peers`; by default `--ws-port 8080` |
 | `k8s/relay.yaml` | `PersistentVolumeClaim`, `Deployment` (1 replica), `Service` (`ClusterIP`), `Ingress` |
 
 ## How it is exposed
@@ -28,7 +28,7 @@ ratchet-encrypted.
   the client from `X-Forwarded-For` (rightmost untrusted hop) only on connections from there.
 - **Health.** `--ws-health /healthz` answers a plain `GET` with `200 ok`; the probes use it. A TCP
   probe works too, but every one is a failed opening handshake (logged at DEBUG).
-- **Who may use it.** `--token-file`: a device must give an access token listed in the file (KARE's
+- **Who may use it.** `--token-file`: a device must give an access token listed in the file (AgentRuntime's
   `relay_token`, sent on `register`, `connect` and `accept`, and again every 15 minutes). The file
   is read again when it changes, so a token rotates without a restart. Posts to a mailbox need a
   delivery token the recipient handed out at pairing, not an access token. A host that embeds the
@@ -45,8 +45,8 @@ ratchet-encrypted.
 From the repository root:
 
 ```sh
-docker build -f deploy/relay/Dockerfile -t registry.example.com/kare-relay:TAG .
-docker push registry.example.com/kare-relay:TAG
+docker build -f deploy/relay/Dockerfile -t registry.example.com/agentruntime-relay:TAG .
+docker push registry.example.com/agentruntime-relay:TAG
 ```
 
 ## 2. Create the secrets

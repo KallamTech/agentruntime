@@ -2,8 +2,8 @@
 
 from functools import partial
 
-from kare import citations
-from kare.citations import CitationFormat, SourceCollector
+from agentruntime import citations
+from agentruntime.citations import CitationFormat, SourceCollector
 
 EXHIBIT_CITATIONS = CitationFormat(label="Exhibit")
 

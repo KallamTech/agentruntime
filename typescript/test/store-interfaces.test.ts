@@ -7,12 +7,12 @@ import { SourceCollector } from "../src/citations.js";
 import type { Configurable } from "../src/context.js";
 import { DraftError, draftingModule, PostgresDraftStore, SqliteDraftStore } from "../src/drafting.js";
 import type { EngineTool } from "../src/host.js";
-import * as kare from "../src/index.js";
+import * as agentruntime from "../src/index.js";
 import { knowledgeModule, PostgresGraphStore, SqliteGraphStore } from "../src/knowledge.js";
 import type { ToolModule } from "../src/modules.js";
 import { PageReader, PostgresVisualStore, SqliteVisualStore, visionModule } from "../src/vision.js";
 
-const DSN = process.env.KARE_TEST_DSN;
+const DSN = process.env.AGENTRUNTIME_TEST_DSN;
 
 type Methods = Record<string, (...args: unknown[]) => unknown>;
 
@@ -59,7 +59,7 @@ describe("stores behind interfaces", () => {
       "SqliteGraphStore",
       "PostgresGraphStore",
     ]) {
-      expect(typeof (kare as Record<string, unknown>)[name]).toBe("function");
+      expect(typeof (agentruntime as Record<string, unknown>)[name]).toBe("function");
     }
   });
 

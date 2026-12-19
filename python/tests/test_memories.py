@@ -4,9 +4,9 @@ import uuid
 import pytest
 from langchain_core.messages import AIMessage
 
-from kare.citations import SourceCollector
-from kare.host import ToolRequest
-from kare.memories import (
+from agentruntime.citations import SourceCollector
+from agentruntime.host import ToolRequest
+from agentruntime.memories import (
     MEMORY_TABLE,
     InMemoryMemoryStore,
     PostgresMemoryStore,
@@ -15,7 +15,7 @@ from kare.memories import (
     save_memories,
 )
 
-DSN = os.getenv("KARE_TEST_DSN")
+DSN = os.getenv("AGENTRUNTIME_TEST_DSN")
 
 
 def memory(kind: str, content: str, key: str | None = None) -> dict:
@@ -106,10 +106,10 @@ async def test_the_duplicate_check_writes_when_embedding_fails_or_lengths_differ
 
 
 async def test_a_known_source_that_fails_counts_as_none():
-    from kare.aux_model import AuxModel
-    from kare.host import FinishedTurn
-    from kare.memory_extract import MemoryExtractor
-    from kare.testing import ScriptedChatModel, StaticModels
+    from agentruntime.aux_model import AuxModel
+    from agentruntime.host import FinishedTurn
+    from agentruntime.memory_extract import MemoryExtractor
+    from agentruntime.testing import ScriptedChatModel, StaticModels
 
     model = ScriptedChatModel(responses=[AIMessage(content="[]")])
     saved: list = []
@@ -154,7 +154,7 @@ def _embedder(dims: int = 4):
     return embed
 
 
-@pytest.mark.skipif(not DSN, reason="set KARE_TEST_DSN to a local Postgres with pgvector")
+@pytest.mark.skipif(not DSN, reason="set AGENTRUNTIME_TEST_DSN to a local Postgres with pgvector")
 async def test_postgres_store():
     from psycopg_pool import AsyncConnectionPool
 

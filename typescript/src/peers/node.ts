@@ -754,7 +754,7 @@ export class PeerNode {
   /** Pair with the device that made `code`; both users confirm the check number. When none
    * of its addresses answers, the code's relay links to it. */
   async join(code: string): Promise<Peer> {
-    if (!code.startsWith(CODE_PREFIX)) throw new wire.PeerError("not a KARE pairing code");
+    if (!code.startsWith(CODE_PREFIX)) throw new wire.PeerError("not an AgentRuntime pairing code");
     const payload = JSON.parse(unb64(code.slice(CODE_PREFIX.length)).toString()) as Json;
     const theirId = String(payload.id);
     const secret = unb64(String(payload.s));
@@ -1011,7 +1011,7 @@ export class PeerNode {
     if (peer in this.peers) return peer;
     const all = Object.values(this.peers);
     let matches = all.filter((p) => p.name === peer || p.id.startsWith(peer)).map((p) => p.id);
-    // A name in other letter case ("KARE" for "Kare") is the same colleague, when only one has it.
+    // A name in other letter case ("ADA" for "Ada") is the same colleague, when only one has it.
     if (!matches.length) {
       const folded = peer.trim().toLowerCase();
       matches = all.filter((p) => p.name.toLowerCase() === folded).map((p) => p.id);

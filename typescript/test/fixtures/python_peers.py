@@ -16,17 +16,17 @@ from pathlib import Path
 from langchain_core.messages import AIMessage, HumanMessage
 from langchain_core.tools import tool
 
-from kare.graph import create_agent_runtime
-from kare.modules import ModularTools, module_of
-from kare.peers import Grant, PeerLimits, PeerNode, PeerStore, Relay, peers_module
-from kare.peers import board as boards
-from kare.peers import ratchet as ratchets
-from kare.peers.discovery import tag
-from kare.peers.identity import Identity, b64, canonical, check_number, safety_number, unb64
-from kare.peers.relay import relay_auth_message, relay_post, serve
-from kare.testing import ScriptedChatModel, make_host, tool_call
-from kare.threads import MemoryThreadStore
-from kare.tools import ASK_USER
+from agentruntime.graph import create_agent_runtime
+from agentruntime.modules import ModularTools, module_of
+from agentruntime.peers import Grant, PeerLimits, PeerNode, PeerStore, Relay, peers_module
+from agentruntime.peers import board as boards
+from agentruntime.peers import ratchet as ratchets
+from agentruntime.peers.discovery import tag
+from agentruntime.peers.identity import Identity, b64, canonical, check_number, safety_number, unb64
+from agentruntime.peers.relay import relay_auth_message, relay_post, serve
+from agentruntime.testing import ScriptedChatModel, make_host, tool_call
+from agentruntime.threads import MemoryThreadStore
+from agentruntime.tools import ASK_USER
 
 
 @tool

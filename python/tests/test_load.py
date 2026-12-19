@@ -1,4 +1,4 @@
-"""Database queries per turn under concurrent chats (``benchmarks/kare/load.py``).
+"""Database queries per turn under concurrent chats (``benchmarks/agentruntime/load.py``).
 
 The pool is the bottleneck of a busy pod, so the count per turn is a budget:
 raise it only knowingly.
@@ -9,15 +9,15 @@ import os
 
 import pytest
 
-from benchmarks.kare.load import run
+from benchmarks.agentruntime.load import run
 
-DSN = os.getenv("KARE_TEST_DSN")
+DSN = os.getenv("AGENTRUNTIME_TEST_DSN")
 # Four tool rounds and an answer: claim, load, end, a first record read, one inbox
 # read, ten saves, four result saves, four digests and one digest read.
 QUERY_BUDGET_PER_TURN = 25
 
 
-@pytest.mark.skipif(not DSN, reason="set KARE_TEST_DSN to a local Postgres")
+@pytest.mark.skipif(not DSN, reason="set AGENTRUNTIME_TEST_DSN to a local Postgres")
 async def test_concurrent_chats_stay_within_the_query_budget():
     args = argparse.Namespace(
         dsn=DSN,

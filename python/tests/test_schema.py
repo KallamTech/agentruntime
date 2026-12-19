@@ -6,10 +6,10 @@ from contextlib import asynccontextmanager
 
 import pytest
 
-from kare.schema import SCHEMA_VERSION, SchemaTooNew, setup_schema
+from agentruntime.schema import SCHEMA_VERSION, SchemaTooNew, setup_schema
 
 pytestmark = pytest.mark.skipif(
-    not os.getenv("KARE_TEST_DSN"), reason="set KARE_TEST_DSN to a local Postgres"
+    not os.getenv("AGENTRUNTIME_TEST_DSN"), reason="set AGENTRUNTIME_TEST_DSN to a local Postgres"
 )
 
 
@@ -18,7 +18,7 @@ async def _fresh_schema():
     """A pool whose search path is an empty schema, dropped afterwards."""
     from psycopg_pool import AsyncConnectionPool
 
-    dsn = os.environ["KARE_TEST_DSN"]
+    dsn = os.environ["AGENTRUNTIME_TEST_DSN"]
     schema = f"schema_{uuid.uuid4().hex[:10]}"
     scoped = f"{dsn}{'&' if '?' in dsn else '?'}options=-csearch_path%3D{schema}"
     async with AsyncConnectionPool(dsn, kwargs={"autocommit": True}, open=False) as admin:

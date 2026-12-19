@@ -8,16 +8,16 @@ import openai
 import pytest
 from langchain_core.messages import AIMessage, HumanMessage, SystemMessage, ToolMessage
 
-from kare.host import EngineLimits
-from kare.nodes import agent as agent_mod
-from kare.nodes.agent import (
+from agentruntime.host import EngineLimits
+from agentruntime.nodes import agent as agent_mod
+from agentruntime.nodes.agent import (
     _call_index,
     _heal_missing_tool_call_ids,
     _new_tool_results,
     _wrap_up_reason,
     agent_node,
 )
-from kare.testing import (
+from agentruntime.testing import (
     RecordingRunStore,
     ScriptedChatModel,
     StaticPrompts,

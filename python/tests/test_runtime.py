@@ -2,20 +2,20 @@
 
 import pytest
 
-from kare.citations import SourceCollector
-from kare.message_ref import (
+from agentruntime.citations import SourceCollector
+from agentruntime.message_ref import (
     REF_KEY,
     current_assistant_message_id,
     init_assistant_message_ref,
 )
-from kare.runner import agent_token, astream_turn, pending_interrupt
-from kare.streaming import (
+from agentruntime.runner import agent_token, astream_turn, pending_interrupt
+from agentruntime.streaming import (
     emit_event,
     emit_live_progress,
     emit_live_progress_done,
 )
-from kare.testing import captured_into
-from kare.tools.cite_sources import create_sources_tool
+from agentruntime.testing import captured_into
+from agentruntime.tools.cite_sources import create_sources_tool
 
 
 class TestMessageRef:
@@ -130,7 +130,7 @@ class TestRunner:
         assert [c async for c in astream_turn(_Runtime([[]]), None, {})] == []
 
     async def test_pending_interrupt_shapes(self):
-        from kare.runtime import PendingPause, ThreadState
+        from agentruntime.runtime import PendingPause, ThreadState
 
         def state(value=None):
             pending = PendingPause("tools", "q1", value) if value is not None else None

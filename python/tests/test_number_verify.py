@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
 
-from kare.number_verify import (
+from agentruntime.number_verify import (
     _canonical_number,
     _extract_number_tokens,
     verify_answer_numbers,
@@ -112,7 +112,7 @@ class TestVerifyResponse:
 def test_answers_made_of_text_blocks_are_checked():
     from langchain_core.messages import AIMessage, ToolMessage
 
-    from kare.number_verify import verify_response
+    from agentruntime.number_verify import verify_response
 
     answer = AIMessage(content=[{"type": "text", "text": "Total 4,321.50 EUR"}, {"type": "image"}])
     tools = [ToolMessage(content=[{"type": "text", "text": "nothing"}], tool_call_id="t")]

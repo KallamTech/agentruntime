@@ -1,4 +1,4 @@
-# KARE's relay over WebSocket behind an HTTPS ingress (PEERS.md §8.3–§8.4). Replace
+# AgentRuntime's relay over WebSocket behind an HTTPS ingress (PEERS.md §8.3–§8.4). Replace
 # IMAGE, relay.example.com, the TLS secret and the --trust-forwarded CIDR; see ../README.md.
 apiVersion: v1
 kind: PersistentVolumeClaim

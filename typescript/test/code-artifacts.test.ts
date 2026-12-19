@@ -30,7 +30,7 @@ const FAKE: Artifact = {
   size: DATA.length,
 };
 const REPO = fileURLToPath(new URL("../..", import.meta.url));
-const tmp = (): Promise<string> => mkdtemp(join(tmpdir(), "kare-code-"));
+const tmp = (): Promise<string> => mkdtemp(join(tmpdir(), "agentruntime-code-"));
 const bytes = (...values: number[]): Uint8Array => Uint8Array.from(values);
 
 afterEach(() => {
@@ -47,7 +47,7 @@ describe("load", () => {
   });
 
   it("says how to get a missing file", async () => {
-    await expect(load(FAKE, await tmp())).rejects.toThrow(/is missing. Run `kare-code fetch`/);
+    await expect(load(FAKE, await tmp())).rejects.toThrow(/is missing. Run `agentruntime-code fetch`/);
   });
 
   it("passes other read errors on", async () => {
@@ -118,7 +118,7 @@ describe("fetchArtifacts", () => {
 
   it("uses the default directory", async () => {
     const dir = await tmp();
-    vi.stubEnv("KARE_CODE_DIR", dir);
+    vi.stubEnv("AGENTRUNTIME_CODE_DIR", dir);
 
     expect(await fetchArtifacts(undefined, [FAKE], async () => DATA)).toEqual([join(dir, FAKE.file)]);
   });
@@ -394,15 +394,15 @@ describe("unzip", () => {
 
 describe("defaultDir", () => {
   it("is named by the environment", () => {
-    vi.stubEnv("KARE_CODE_DIR", "/somewhere");
+    vi.stubEnv("AGENTRUNTIME_CODE_DIR", "/somewhere");
 
     expect(defaultDir()).toBe("/somewhere");
   });
 
   it("is the user cache otherwise", () => {
-    vi.stubEnv("KARE_CODE_DIR", "");
+    vi.stubEnv("AGENTRUNTIME_CODE_DIR", "");
 
-    expect(defaultDir()).toBe(join(homedir(), ".cache", "kare", "code"));
+    expect(defaultDir()).toBe(join(homedir(), ".cache", "agentruntime", "code"));
   });
 });
 
@@ -416,7 +416,7 @@ describe("pins", () => {
   });
 
   it("matches the Python package's pins", async () => {
-    const python = await readFile(join(REPO, "python/src/kare/code/artifacts.py"), "utf8");
+    const python = await readFile(join(REPO, "python/src/agentruntime/code/artifacts.py"), "utf8");
 
     for (const artifact of ARTIFACTS) {
       for (const value of [artifact.file, artifact.sha256, String(artifact.size)]) expect(python).toContain(value);

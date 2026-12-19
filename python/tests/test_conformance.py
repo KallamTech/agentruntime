@@ -1,13 +1,13 @@
-"""The engine against its conformance cases (``kare/conformance``)."""
+"""The engine against its conformance cases (``agentruntime/conformance``)."""
 
 import asyncio
 import inspect
 
 import pytest
 
-from kare import conformance
-from kare.conformance import load_cases, run_case
-from kare.threads import MemoryThreadStore
+from agentruntime import conformance
+from agentruntime.conformance import load_cases, run_case
+from agentruntime.threads import MemoryThreadStore
 
 CASES = load_cases()
 ACTING = [(p, c) for p, c in CASES if any(step.get("when") for step in c.get("steps") or [])]

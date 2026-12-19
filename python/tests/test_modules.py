@@ -6,20 +6,20 @@ import pytest
 from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
 from langchain_core.tools import tool
 
-from kare.citations import SourceCollector
-from kare.graph import create_agent_runtime
-from kare.host import ToolPolicy, ToolRequest
-from kare.modules import (
+from agentruntime.citations import SourceCollector
+from agentruntime.graph import create_agent_runtime
+from agentruntime.host import ToolPolicy, ToolRequest
+from agentruntime.modules import (
     ModularTools,
     ToolModule,
     ToolSelection,
     merge_policies,
     module_of,
 )
-from kare.results import MemoryResultStore
-from kare.testing import ScriptedChatModel, make_host, tool_call
-from kare.threads import MemoryThreadStore
-from kare.tools import ASK_USER, CALC, CITATIONS
+from agentruntime.results import MemoryResultStore
+from agentruntime.testing import ScriptedChatModel, make_host, tool_call
+from agentruntime.threads import MemoryThreadStore
+from agentruntime.tools import ASK_USER, CALC, CITATIONS
 
 
 @tool

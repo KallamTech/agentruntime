@@ -3,9 +3,9 @@ import json
 import pytest
 from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
 
-from kare.citations import SourceCollector
-from kare.code import EXITED, TIMEOUT, CodeResult
-from kare.code.toolmaker import (
+from agentruntime.citations import SourceCollector
+from agentruntime.code import EXITED, TIMEOUT, CodeResult
+from agentruntime.code.toolmaker import (
     INPUT_FILE,
     MAKE_CAPABILITY,
     MAKE_TOOL,
@@ -15,15 +15,15 @@ from kare.code.toolmaker import (
     kept,
     toolmaker_module,
 )
-from kare.code.wasm import WasmSandbox
-from kare.graph import create_agent_runtime
-from kare.guidance import Guide
-from kare.host import ToolRequest
-from kare.modules import ModularTools
-from kare.runner import pending_interrupt
-from kare.runtime import Resume
-from kare.testing import ScriptedChatModel, make_host
-from kare.threads import MemoryThreadStore
+from agentruntime.code.wasm import WasmSandbox
+from agentruntime.graph import create_agent_runtime
+from agentruntime.guidance import Guide
+from agentruntime.host import ToolRequest
+from agentruntime.modules import ModularTools
+from agentruntime.runner import pending_interrupt
+from agentruntime.runtime import Resume
+from agentruntime.testing import ScriptedChatModel, make_host
+from agentruntime.threads import MemoryThreadStore
 
 CONFIG = {"configurable": {"thread_id": "t1"}}
 ADD = "const { a, b } = JSON.parse(input.text('input.json')); console.log(a + b);"

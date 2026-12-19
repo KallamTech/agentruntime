@@ -6,9 +6,9 @@ import zlib
 
 from langchain_core.messages import HumanMessage, ToolMessage
 
-from kare.compaction import message_tokens
-from kare.context_window import breakdown
-from kare.media import image_size, image_tokens, media_tokens
+from agentruntime.compaction import message_tokens
+from agentruntime.context_window import breakdown
+from agentruntime.media import image_size, image_tokens, media_tokens
 
 
 def _png(width, height):

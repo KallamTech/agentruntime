@@ -16,8 +16,8 @@ import logging
 from langchain_core.messages import AIMessage, HumanMessage
 from langchain_core.tools import tool
 
-from kare import Resume, ToolPolicy, create_agent, interrupt
-from kare.testing import ScriptedChatModel
+from agentruntime import Resume, ToolPolicy, create_agent, interrupt
+from agentruntime.testing import ScriptedChatModel
 
 sent: list[str] = []
 refunded: list[str] = []
@@ -87,5 +87,5 @@ async def main() -> None:
 
 
 if __name__ == "__main__":
-    logging.getLogger("kare").setLevel(logging.CRITICAL)
+    logging.getLogger("agentruntime").setLevel(logging.CRITICAL)
     asyncio.run(main())

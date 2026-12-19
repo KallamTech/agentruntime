@@ -3,15 +3,15 @@
 //   npx tsx quickstart.ts                                  # no key: a scripted model
 //   OPENAI_API_KEY=sk-... npx tsx quickstart.ts            # OpenAI
 //   OPENAI_BASE_URL=http://localhost:11434/v1 OPENAI_API_KEY=ollama \
-//     KARE_MODEL=qwen3:8b npx tsx quickstart.ts            # Ollama, or any OpenAI-compatible server
+//     AGENTRUNTIME_MODEL=qwen3:8b npx tsx quickstart.ts            # Ollama, or any OpenAI-compatible server
 
 import { AIMessage, HumanMessage } from "@langchain/core/messages";
 import type { BaseChatModel } from "@langchain/core/language_models/chat_models";
 import { tool } from "@langchain/core/tools";
 import { z } from "zod";
 
-import { createAgent } from "kare-ai";
-import { ScriptedChatModel } from "kare-ai/testing";
+import { createAgent } from "@kallamtech/agentruntime";
+import { ScriptedChatModel } from "@kallamtech/agentruntime/testing";
 
 const ORDERS: Record<string, { status: string; carrier: string | null; eta: string }> = {
   "1042": { status: "shipped", carrier: "DHL", eta: "Thursday" },
@@ -39,7 +39,7 @@ const listOrders = tool(() => Object.keys(ORDERS).join(", "), {
 async function chatModel(): Promise<BaseChatModel> {
   if (process.env.OPENAI_API_KEY) {
     const { ChatOpenAI } = await import("@langchain/openai");
-    return new ChatOpenAI({ model: process.env.KARE_MODEL ?? "gpt-4.1-mini" });
+    return new ChatOpenAI({ model: process.env.AGENTRUNTIME_MODEL ?? "gpt-4.1-mini" });
   }
   console.log("(no OPENAI_API_KEY: a scripted model plays the agent's part)\n");
   return new ScriptedChatModel({

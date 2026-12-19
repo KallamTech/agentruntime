@@ -1,25 +1,25 @@
-# KARE: durable AI agents for Python and TypeScript
+# Kallam AgentRuntime: durable AI agents for Python and TypeScript
 
-[![PyPI](https://img.shields.io/pypi/v/kare-ai)](https://pypi.org/project/kare-ai/)
-[![npm](https://img.shields.io/npm/v/kare-ai)](https://www.npmjs.com/package/kare-ai)
-[![CI](https://github.com/KallamTech/kare-ai/actions/workflows/ci.yml/badge.svg)](https://github.com/KallamTech/kare-ai/actions/workflows/ci.yml)
+[![PyPI](https://img.shields.io/pypi/v/kallam-agentruntime)](https://pypi.org/project/kallam-agentruntime/)
+[![npm](https://img.shields.io/npm/v/@kallamtech/agentruntime)](https://www.npmjs.com/package/@kallamtech/agentruntime)
+[![CI](https://github.com/KallamTech/agentruntime/actions/workflows/ci.yml/badge.svg)](https://github.com/KallamTech/agentruntime/actions/workflows/ci.yml)
 [![License](https://img.shields.io/badge/license-Apache%202.0-blue)](LICENSE)
 ![Python](https://img.shields.io/badge/python-3.11%2B-blue)
 ![Node](https://img.shields.io/badge/node-22.13%2B-green)
 
 **An AI agent framework for agents that survive production.** Servers restart, users interrupt,
-tools take minutes and chats run for weeks: a KARE agent picks up exactly where it was, and no
+tools take minutes and chats run for weeks: an agent picks up exactly where it was, and no
 tool runs twice.
 
-KARE (the Kallam Agent Runtime Engine) is a ReAct agent loop with its own durable runtime. It runs
+Kallam AgentRuntime is a ReAct agent loop with its own durable runtime. It runs
 on LangChain's chat models and tools, so OpenAI, Anthropic, Gemini, Ollama and every other
 provider LangChain supports work unchanged, and it replaces LangGraph underneath them.
 
 ## Install
 
 ```sh
-pip install kare-ai langchain-openai     # Python 3.11+
-npm install kare-ai @langchain/openai    # Node 22.13+
+pip install kallam-agentruntime langchain-openai     # Python 3.11+
+npm install @kallamtech/agentruntime @langchain/openai    # Node 22.13+
 ```
 
 ## Quick start
@@ -31,7 +31,7 @@ from langchain_core.messages import HumanMessage
 from langchain_core.tools import tool
 from langchain_openai import ChatOpenAI
 
-from kare import create_agent
+from agentruntime import create_agent
 
 
 @tool
@@ -58,7 +58,7 @@ asyncio.run(main())
 import { HumanMessage } from "@langchain/core/messages";
 import { tool } from "@langchain/core/tools";
 import { ChatOpenAI } from "@langchain/openai";
-import { createAgent } from "kare-ai";
+import { createAgent } from "@kallamtech/agentruntime";
 import { z } from "zod";
 
 const getWeather = tool(({ city }) => `It's sunny in ${city}.`, {
@@ -86,7 +86,7 @@ The same `thread_id` continues the conversation. Threads are kept in memory by d
 agent a Postgres store and runs survive restarts, deploys and crashes:
 
 ```python
-from kare import PostgresThreadStore  # pip install "kare-ai[postgres]"
+from agentruntime import PostgresThreadStore  # pip install "kallam-agentruntime[postgres]"
 
 threads = PostgresThreadStore(pool)
 await threads.setup()
@@ -97,8 +97,8 @@ await agent.start()
 ## Try the examples
 
 ```sh
-git clone https://github.com/KallamTech/kare-ai && cd kare-ai/examples/python
-uv run quickstart.py          # or: pip install kare-ai && python quickstart.py
+git clone https://github.com/KallamTech/agentruntime && cd @kallamtech/agentruntime/examples/python
+uv run quickstart.py          # or: pip install kallam-agentruntime && python quickstart.py
 ```
 
 No API key needed: without one, a scripted model plays the agent's part. Set `OPENAI_API_KEY`
@@ -112,7 +112,7 @@ for OpenAI, or point `OPENAI_BASE_URL` at Ollama or any OpenAI-compatible server
 
 Each is in [Python](examples/python) and [TypeScript](examples/typescript).
 
-## Why KARE
+## Why AgentRuntime
 
 - **Durable by design.** The thread is saved after every step and every finished tool call. A
   restart, a crash or a failed model call continues from where it was.
@@ -126,8 +126,8 @@ Each is in [Python](examples/python) and [TypeScript](examples/typescript).
   thread started in one language continues in the other.
 - **Fast.** 22 ms per 10-round turn on Postgres (17 ms in TypeScript), against LangGraph's 46 ms.
 
-**Why not:** KARE is one agent loop, built all the way down. If you need arbitrary graphs of
-nodes, use LangGraph. If you want a prototype in a notebook, any agent library will do; KARE pays
+**Why not:** AgentRuntime is one agent loop, built all the way down. If you need arbitrary graphs of
+nodes, use LangGraph. If you want a prototype in a notebook, any agent library will do; AgentRuntime pays
 off when the agent runs for real users.
 
 ## Features
@@ -149,26 +149,27 @@ off when the agent runs for real users.
 
 ## Documentation
 
-- [Why KARE, and how it compares to LangGraph](docs/why.md)
+- [Why AgentRuntime, and how it compares to LangGraph](docs/why.md)
 - [What's inside](docs/features.md): every feature in detail
 - [Turn it on, turn it off](docs/configuration.md): tool modules, policies, limits
 - [Architecture and performance](docs/architecture.md)
+- The package references: [Python](docs/python.md), [TypeScript](docs/typescript.md)
 - [SPEC.md](SPEC.md): the engine's specification
 
 ## Status
 
-KARE runs Kallam's agents. The interfaces exported from each package are supported; everything
+AgentRuntime runs Kallam's agents. The interfaces exported from each package are supported; everything
 else may change in 0.x releases. The thread format is versioned, and both implementations read
 and write format 1.
 
 ## Development
 
 ```sh
-cd python && uv sync && uv run pytest && uv run python -m kare.conformance
+cd python && uv sync && uv run pytest && uv run python -m agentruntime.conformance
 cd typescript && npm ci && npm test && npm run conformance
 ```
 
-Postgres-backed tests run when `KARE_TEST_DSN` points at a Postgres database.
+Postgres-backed tests run when `AGENTRUNTIME_TEST_DSN` points at a Postgres database.
 
 ## Contributing
 

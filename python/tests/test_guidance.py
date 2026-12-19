@@ -1,6 +1,6 @@
-from kare.citations import SourceCollector
-from kare.guidance import Guide, guidance_module, load
-from kare.host import ToolRequest
+from agentruntime.citations import SourceCollector
+from agentruntime.guidance import Guide, guidance_module, load
+from agentruntime.host import ToolRequest
 
 
 def request() -> ToolRequest:

@@ -8,11 +8,11 @@ import pytest
 from langchain_core.messages import AIMessage, HumanMessage, RemoveMessage, ToolMessage
 from langchain_core.tools import tool
 
-from kare.graph import create_agent_runtime
-from kare.host import EngineLimits, ToolPolicy
-from kare.message_sanitize import ABANDONED_HITL_PLACEHOLDER, INTERRUPTED_PLACEHOLDER
-from kare.runner import pending_interrupt
-from kare.runtime import (
+from agentruntime.graph import create_agent_runtime
+from agentruntime.host import EngineLimits, ToolPolicy
+from agentruntime.message_sanitize import ABANDONED_HITL_PLACEHOLDER, INTERRUPTED_PLACEHOLDER
+from agentruntime.runner import pending_interrupt
+from agentruntime.runtime import (
     NothingToContinue,
     NothingToResume,
     Pause,
@@ -21,9 +21,9 @@ from kare.runtime import (
     interrupt,
     merge_messages,
 )
-from kare.testing import ScriptedChatModel, make_host
-from kare.threads import MemoryThreadStore
-from kare.tools.ask_user import create_ask_user_tool
+from agentruntime.testing import ScriptedChatModel, make_host
+from agentruntime.threads import MemoryThreadStore
+from agentruntime.tools.ask_user import create_ask_user_tool
 
 CONFIG = {"configurable": {"thread_id": "t1"}}
 
@@ -408,13 +408,17 @@ class TestStreaming:
         assert info.value.before_run is True
 
 
-@pytest.mark.skipif(not os.getenv("KARE_TEST_DSN"), reason="set KARE_TEST_DSN to a local Postgres")
+@pytest.mark.skipif(
+    not os.getenv("AGENTRUNTIME_TEST_DSN"), reason="set AGENTRUNTIME_TEST_DSN to a local Postgres"
+)
 async def test_postgres_thread_store_round_trip():
     from psycopg_pool import AsyncConnectionPool
 
-    from kare.threads import PostgresThreadStore
+    from agentruntime.threads import PostgresThreadStore
 
-    pool = AsyncConnectionPool(os.environ["KARE_TEST_DSN"], kwargs={"autocommit": True}, open=False)
+    pool = AsyncConnectionPool(
+        os.environ["AGENTRUNTIME_TEST_DSN"], kwargs={"autocommit": True}, open=False
+    )
     await pool.open()
     try:
         store = PostgresThreadStore(pool)

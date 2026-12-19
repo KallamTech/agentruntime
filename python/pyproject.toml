@@ -1,13 +1,13 @@
 [project]
-name = "kare-ai"
-version = "0.20.0"
+name = "kallam-agentruntime"
+version = "0.21.0"
 description = "Durable AI agent framework for Python and TypeScript: agents that survive restarts, pause for humans, and never run a tool twice. Built on LangChain models and tools."
 readme = "README.md"
 requires-python = ">=3.11"
 license = "Apache-2.0"
 license-files = ["LICENSE", "NOTICE"]
 authors = [{ name = "Kallam", email = "info@kallam.ai" }]
-keywords = ["kare", "agent", "ai-agents", "ai-agent-framework", "agent-framework", "agentic-ai", "llm", "llm-agent", "react-agent", "durable-execution", "human-in-the-loop", "mcp", "langchain", "langgraph-alternative", "tool-calling", "agent-runtime", "openai", "ollama", "sandbox"]
+keywords = ["agentruntime", "kallam", "agent", "ai-agents", "ai-agent-framework", "agent-framework", "agentic-ai", "llm", "llm-agent", "react-agent", "durable-execution", "human-in-the-loop", "mcp", "langchain", "langgraph-alternative", "tool-calling", "agent-runtime", "openai", "ollama", "sandbox"]
 classifiers = [
   "Development Status :: 4 - Beta",
   "Intended Audience :: Developers",
@@ -41,11 +41,11 @@ files = ["pypdf>=6.21.4,<8", "pypdfium2>=5.15.2,<6", "cryptography>=44"]
 browser = ["playwright>=1.65,<2", "httpx>=0.27", "httpcore>=1.0"]
 
 [project.urls]
-Homepage = "https://github.com/KallamTech/kare-ai"
-Repository = "https://github.com/KallamTech/kare-ai"
-Issues = "https://github.com/KallamTech/kare-ai/issues"
-Changelog = "https://github.com/KallamTech/kare-ai/blob/main/CHANGELOG.md"
-Specification = "https://github.com/KallamTech/kare-ai/blob/main/SPEC.md"
+Homepage = "https://github.com/KallamTech/agentruntime"
+Repository = "https://github.com/KallamTech/agentruntime"
+Issues = "https://github.com/KallamTech/agentruntime/issues"
+Changelog = "https://github.com/KallamTech/agentruntime/blob/main/CHANGELOG.md"
+Specification = "https://github.com/KallamTech/agentruntime/blob/main/SPEC.md"
 
 [dependency-groups]
 dev = [
@@ -76,10 +76,10 @@ requires = ["hatchling>=1.27"]
 build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/kare"]
+packages = ["src/agentruntime"]
 
 [tool.hatch.build.targets.sdist]
-include = ["src/kare", "README.md", "PERFORMANCE.md", "tests"]
+include = ["src/agentruntime", "README.md", "PERFORMANCE.md", "tests"]
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
@@ -87,7 +87,7 @@ faulthandler_timeout = 120
 testpaths = ["tests"]
 
 [tool.coverage.run]
-source = ["kare"]
+source = ["agentruntime"]
 branch = true
 parallel = true
 patch = ["subprocess"]
@@ -107,4 +107,4 @@ select = ["E", "F", "B", "I"]
 ignore = ["E501"]
 
 [tool.ruff.lint.isort]
-known-first-party = ["kare"]
+known-first-party = ["agentruntime"]

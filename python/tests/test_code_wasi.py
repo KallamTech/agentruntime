@@ -1,6 +1,6 @@
 import pytest
 
-from kare.code.wasi import (
+from agentruntime.code.wasi import (
     BADF,
     INVAL,
     ISDIR,

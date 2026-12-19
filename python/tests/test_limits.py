@@ -5,10 +5,10 @@ from unittest.mock import patch
 from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
 from langchain_core.tools import tool
 
-from kare.graph import call_tools
-from kare.host import EngineLimits
-from kare.routing import route_after_check_pending, should_compact
-from kare.testing import ScriptedChatModel, make_host
+from agentruntime.graph import call_tools
+from agentruntime.host import EngineLimits
+from agentruntime.routing import route_after_check_pending, should_compact
+from agentruntime.testing import ScriptedChatModel, make_host
 
 
 @tool
@@ -41,7 +41,7 @@ async def test_heartbeat_interval_follows_the_host():
     host = make_host(
         ScriptedChatModel(responses=[]), [echo], limits=EngineLimits(tool_heartbeat_seconds=0.25)
     )
-    with patch("kare.graph._run_with_tool_heartbeat") as beat:
+    with patch("agentruntime.graph._run_with_tool_heartbeat") as beat:
         beat.return_value = ("x", False)
         await call_tools(_batch([]), {}, host=host)
     assert beat.call_args.kwargs["interval"] == 0.25

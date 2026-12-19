@@ -457,7 +457,7 @@ async function fetchPage(
         "GET",
         {
           accept: "text/html,text/plain,application/json,application/pdf;q=0.9,*/*;q=0.5",
-          "user-agent": "KARE/1 (agent)",
+          "user-agent": "AgentRuntime/1 (agent)",
         },
         null,
         policy,

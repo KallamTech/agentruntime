@@ -12,7 +12,7 @@ const lookup = tool(({ term }: { term: string }) => `${term}: found`, {
   schema: z.object({ term: z.string() }),
 });
 
-describe("the README's examples", () => {
+describe("the TypeScript reference's examples", () => {
   it("quick start: a host with a model and one tool", async () => {
     const model = new ScriptedChatModel({
       responses: [toolCall("lookup", "c1", { term: "lease" }), new AIMessage("The lease: found.")],

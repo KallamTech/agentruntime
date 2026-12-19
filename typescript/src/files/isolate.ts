@@ -75,7 +75,7 @@ export function workerPath(): string {
     const path = fileURLToPath(new URL(relative, import.meta.url));
     if (existsSync(path)) return (workerFile = path);
   }
-  throw new Error("the kare.files worker did not start: dist/files/worker.js is missing (build the package)");
+  throw new Error("the agentruntime.files worker did not start: dist/files/worker.js is missing (build the package)");
 }
 
 /** The reply the worker sent, as a value or the error it stands for. */
@@ -100,7 +100,7 @@ export async function run(
     return await new Promise((resolve, reject) => {
       const worker = new Worker(workerSource ?? workerPath(), {
         eval: workerSource !== null,
-        workerData: { kareFiles: true },
+        workerData: { agentruntimeFiles: true },
         resourceLimits: { maxOldGenerationSizeMb: limits.memoryMb },
         stdout: true,
         stderr: true,
@@ -139,7 +139,7 @@ export async function run(
       worker.on("error", (err: Error & { code?: string }) =>
         finish(() => {
           if (err.code === "ERR_WORKER_OUT_OF_MEMORY") reject(new FileTooLarge(TOO_MUCH_MEMORY));
-          else if (!ready) reject(new Error(`the kare.files worker did not start: ${err.message}`));
+          else if (!ready) reject(new Error(`the agentruntime.files worker did not start: ${err.message}`));
           else reject(new FileError("unreadable file: the reader stopped"));
         }),
       );

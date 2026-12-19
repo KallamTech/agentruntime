@@ -2,13 +2,13 @@
 
 Two tools, from cheapest to most realistic:
 
-1. **Benchmarks**: `uv run python -m benchmarks.kare` (from `python/`).
+1. **Benchmarks**: `uv run python -m benchmarks.agentruntime` (from `python/`).
    Engine functions on realistic inputs (`micro`) and whole turns through the runtime
    with a scripted model and in-memory tools (`turn`). Each turn case reports a
    breakdown per category and the engine cost per model call.
    - `--save results.json` / `--compare baseline.json [--tolerance 0.25]`: exits 1 when a
      case got slower than the baseline by more than the tolerance (and 0.2 ms).
-     `benchmarks/kare/baseline.json` (in memory) and `baseline_postgres.json` (`turn`
+     `benchmarks/agentruntime/baseline.json` (in memory) and `baseline_postgres.json` (`turn`
      cases, local Postgres) were recorded on an Apple-silicon Mac; timings only compare on the
      same machine. `baseline_langgraph.json` and `baseline_langgraph_postgres.json` are runs of
      the same cases on LangGraph, kept for reference.
@@ -19,7 +19,7 @@ Two tools, from cheapest to most realistic:
    - `--memory`: peak memory per case (tracemalloc), `--only <substr>`, `--quick`.
 2. **Run timing in production**: the runtime profiles every run itself and logs one
    `run_timing thread=… run=… {json}` line, also emitted as a `run_timing` event
-   (`kare.profiling`).
+   (`agentruntime.profiling`).
    - **Kind and outcome:** turn, resume or continue; finished, paused or error.
    - **Wall time** split into `model`, `tool`, `host`, `engine` and `checkpoint` (busy time;
      saves overlap other work), plus `unattributed` (the runtime's own scheduling).
@@ -51,17 +51,17 @@ The engine-side costs that did show up were token counting and saving:
 
 Apple M5 Pro, Python 3.11, Node 26. Postgres is a native PostgreSQL 15 (Homebrew) on localhost,
 not a container: a Docker database on macOS adds a virtual-network round trip to every query and
-roughly tripled the Postgres timings. Each configuration ran 5 times, interleaved (KARE Python,
-KARE TypeScript, LangGraph, in memory then on Postgres, five rounds), each run 2 warm-up turns and
+roughly tripled the Postgres timings. Each configuration ran 5 times, interleaved (AgentRuntime Python,
+AgentRuntime TypeScript, LangGraph, in memory then on Postgres, five rounds), each run 2 warm-up turns and
 15 timed ones. The tables give the median of the five runs' medians; the five medians stayed
 within a few percent of each other except where a range is shown. LangGraph is the same
 benchmark at the last commit before the engine left it, on `AsyncPostgresSaver`.
 
-## KARE vs LangGraph
+## AgentRuntime vs LangGraph
 
 Median ms per turn, scripted model, Python:
 
-| Case | LangGraph, memory | KARE, memory | LangGraph, Postgres | KARE, Postgres |
+| Case | LangGraph, memory | AgentRuntime, memory | LangGraph, Postgres | AgentRuntime, Postgres |
 |---|---|---|---|---|
 | answer only | 1.7 | 1.3 | 4.5 | 2.6 |
 | 10 tool rounds | 18.9 | 13.5 | 45.7 | 21.6 |
@@ -70,14 +70,14 @@ Median ms per turn, scripted model, Python:
 | 5 rounds, long history | 38.4 | 43.7 | 152.1 | 136.0 |
 | 5 rounds, big results | 57.8 | 20.9 | 68.7 | 35.8 |
 
-On Postgres KARE takes about half LangGraph's time for tool-heavy turns (two thirds with
+On Postgres AgentRuntime takes about half LangGraph's time for tool-heavy turns (two thirds with
 parallel calls, 90% with a long history). Where it comes from:
 - Each message is encoded once per run, not once per save.
 - The document is dumped once, and that dump is also the check that it is JSON.
 - A save while another is being written replaces any queued older one.
 - Progress saves after each finished tool call update only `progress` and `next`, not the history.
 
-In memory the gap is smaller, and the long-history case is the one where KARE is slower (+14%);
+In memory the gap is smaller, and the long-history case is the one where AgentRuntime is slower (+14%);
 its time is in token counting, not in the runtime.
 
 ## Python and TypeScript
@@ -98,7 +98,7 @@ Python's 0.5–2 ms. On Postgres the database round trips dominate and TypeScrip
 
 ## Many chats on one process
 
-`benchmarks/kare/load.py` runs N chats at once on one process against Postgres, through
+`benchmarks/agentruntime/load.py` runs N chats at once on one process against Postgres, through
 one pool of 4 connections. Each turn makes 4 tool rounds and an answer; the model takes 2 s a
 call and a tool 1 s (±30%), so a turn needs 14 s of waiting at best. `--db-rtt-ms 15` holds each
 query's connection 15 ms longer, standing in for the round trip to a hosted database. 3 turns per
@@ -128,7 +128,7 @@ at 200 it saturates. Event-loop lag stayed under 2 ms at p95.
 
 ## Context at scale
 
-`benchmarks/kare/scale_sim.py` drives long chats through the real engine with a scripted
+`benchmarks/agentruntime/scale_sim.py` drives long chats through the real engine with a scripted
 model and prices every call with a prompt-cache model. The cache model follows what an
 OpenAI-compatible proxy was measured to do:
 - System messages form one block, cached on its own when it matches exactly.

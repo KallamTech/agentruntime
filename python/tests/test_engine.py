@@ -9,23 +9,23 @@ import pytest
 from langchain_core.messages import AIMessage, HumanMessage, SystemMessage, ToolMessage
 from langchain_core.tools import tool
 
-from kare.citations import CitationFormat
-from kare.context import RunContext
-from kare.graph import create_agent_runtime
-from kare.host import EngineLimits, ToolPolicy
-from kare.nodes.compact import compact_messages
-from kare.runner import pending_interrupt
-from kare.runtime import Resume, per_run
-from kare.testing import (
+from agentruntime.citations import CitationFormat
+from agentruntime.context import RunContext
+from agentruntime.graph import create_agent_runtime
+from agentruntime.host import EngineLimits, ToolPolicy
+from agentruntime.nodes.compact import compact_messages
+from agentruntime.runner import pending_interrupt
+from agentruntime.runtime import Resume, per_run
+from agentruntime.testing import (
     RecordingRunStore,
     ScriptedChatModel,
     StaticTools,
     make_host,
     tool_call,
 )
-from kare.threads import MemoryThreadStore
-from kare.tools.ask_user import create_ask_user_tool
-from kare.tools.calc import create_calc_tool
+from agentruntime.threads import MemoryThreadStore
+from agentruntime.tools.ask_user import create_ask_user_tool
+from agentruntime.tools.calc import create_calc_tool
 
 
 def _config(thread: str = "t1", **configurable) -> dict:
@@ -333,7 +333,7 @@ class TestHumanInTheLoop:
 
 class TestTrackedToolThatPauses:
     async def test_runs_once_and_the_pause_reaches_the_graph(self):
-        from kare.runtime import interrupt
+        from agentruntime.runtime import interrupt
 
         runs: list[str] = []
 
@@ -477,7 +477,7 @@ class TestTransportRetry:
             return real_generate(*args, **kwargs)
 
         object.__setattr__(model, "_generate", flaky)
-        with patch("kare.nodes.agent.asyncio.sleep") as sleep:
+        with patch("agentruntime.nodes.agent.asyncio.sleep") as sleep:
             sleep.return_value = None
             _, values, _ = await _run(make_host(model), _turn("hi"), _config())
 
@@ -537,7 +537,7 @@ class TestCompaction:
         memory = _Memory(saved)
         host = make_host(ScriptedChatModel(responses=[]), memory=memory)
         messages = [HumanMessage(content=f"m{i}", id=f"h{i}") for i in range(4)]
-        with patch("kare.nodes.compact.find_cut_point", return_value=2):
+        with patch("agentruntime.nodes.compact.find_cut_point", return_value=2):
             result = await compact_messages(
                 {"messages": messages, "retrieved_context": {"items": []}},
                 _config(),

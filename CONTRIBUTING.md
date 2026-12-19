@@ -17,7 +17,7 @@ you write the code.
    update a conformance case that shows the new behaviour.
 2. **Both implementations follow.** A pull request that changes behaviour updates the Python and
    the TypeScript packages so that both pass every case. Recording a case from the Python
-   implementation (`python -m kare.conformance --record <name>`) rewrites its `expect`;
+   implementation (`python -m agentruntime.conformance --record <name>`) rewrites its `expect`;
    review the diff before committing it.
 3. **Keep the thread format stable.** Python and TypeScript share threads. A change to the
    thread document or the run record needs a new format version, a migration path, and an
@@ -33,7 +33,7 @@ Python (`python/`):
 uv sync
 uv run ruff check . && uv run ruff format --check .
 uv run coverage run -m pytest && uv run coverage report   # fails under 90%
-uv run python -m kare.conformance
+uv run python -m agentruntime.conformance
 ```
 
 TypeScript (`typescript/`):
@@ -44,7 +44,7 @@ npm run typecheck && npm run lint && npm test && npm run build
 npm run conformance
 ```
 
-Set `KARE_TEST_DSN` to a local Postgres to run
+Set `AGENTRUNTIME_TEST_DSN` to a local Postgres to run
 the Postgres store tests and the cross-language interop test, and to run the `knowledge`,
 `drafting` and `vision` conformance cases on the Postgres stores as well. They create and drop
 their own schemas.

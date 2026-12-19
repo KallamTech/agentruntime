@@ -15,9 +15,9 @@ import { RECALL_TOOL } from "./results.js";
 import { interrupt, perRun } from "./runtime.js";
 
 export const ATTACHMENT_MARKER = "chat-attachment-injected:";
-/** KARE's own peer tool: a request leaves the device for a colleague's. */
+/** AgentRuntime's own peer tool: a request leaves the device for a colleague's. */
 export const PEER_TOOL = "ask_peer";
-/** KARE's own code tool (SPEC §24): what a program prints is not a document. */
+/** AgentRuntime's own code tool (SPEC §24): what a program prints is not a document. */
 export const RUN_CODE_TOOL = "run_code";
 export const OVERLAP_CHARS = 80;
 const OVERLAP_STEP = 10;

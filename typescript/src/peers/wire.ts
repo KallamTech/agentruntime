@@ -221,7 +221,7 @@ export function startTlsClient(
   return withTimeout(
     new Promise<tls.TLSSocket>((resolve, reject) => {
       socket.once("secureConnect", () =>
-        socket.alpnProtocol === ALPN ? resolve(socket) : reject(new PeerError("not a KARE peer")),
+        socket.alpnProtocol === ALPN ? resolve(socket) : reject(new PeerError("not an AgentRuntime peer")),
       );
       socket.once("error", reject);
     }),
@@ -243,7 +243,7 @@ export function startTlsServer(stream: Duplex, options: tls.TlsOptions): Promise
   return withTimeout(
     new Promise<tls.TLSSocket>((resolve, reject) => {
       socket.once("secure", () =>
-        socket.alpnProtocol === ALPN ? resolve(socket) : reject(new PeerError("not a KARE peer")),
+        socket.alpnProtocol === ALPN ? resolve(socket) : reject(new PeerError("not an AgentRuntime peer")),
       );
       socket.once("error", reject);
     }),

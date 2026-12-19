@@ -1,6 +1,6 @@
 import pytest
 
-from kare.code import (
+from agentruntime.code import (
     CRASHED,
     EXITED,
     LANGUAGES,
@@ -16,8 +16,8 @@ from kare.code import (
     format_seconds,
     run_code_label,
 )
-from kare.host import ToolRequest
-from kare.modules import ModularTools
+from agentruntime.host import ToolRequest
+from agentruntime.modules import ModularTools
 
 LIMITS = CodeLimits()
 

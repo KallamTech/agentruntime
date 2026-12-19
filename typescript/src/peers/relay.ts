@@ -1,5 +1,5 @@
-// The device side of a KARE relay (PEERS.md §8). The relay itself is Python's
-// `python -m kare.peers`. It speaks TLS (`tls://host:port`, checked against the system's trust
+// The device side of an AgentRuntime relay (PEERS.md §8). The relay itself is Python's
+// `python -m agentruntime.peers`. It speaks TLS (`tls://host:port`, checked against the system's trust
 // store or pinned with `#spki=<b64>`), or WebSocket behind an HTTPS ingress (`wss://host/path`,
 // needs the optional `ws` package); `tcp://` and `ws://` are for tests and local use.
 
@@ -238,7 +238,7 @@ async function hello(address: string): Promise<[Frames, string]> {
   const frames = new Frames(await dial(parseRelay(address)));
   try {
     const first = await frames.recv();
-    if (first.type !== "hello" || first.protocol !== PROTOCOL) throw new PeerError("not a KARE relay");
+    if (first.type !== "hello" || first.protocol !== PROTOCOL) throw new PeerError("not an AgentRuntime relay");
     return [frames, String(first.nonce)];
   } catch (error) {
     frames.close();

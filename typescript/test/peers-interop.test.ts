@@ -101,7 +101,7 @@ async function until<T>(condition: () => T | Promise<T>, seconds = 20): Promise<
   throw new Error("timed out");
 }
 
-const folder = () => mkdtempSync(join(tmpdir(), "kare-interop-"));
+const folder = () => mkdtempSync(join(tmpdir(), "agentruntime-interop-"));
 
 async function tsNode(name: string, options: Partial<PeerNodeOptions> = {}): Promise<PeerNode> {
   const node = new PeerNode(join(folder(), name), {
@@ -136,7 +136,7 @@ async function relayProcess(dir: string, kind: "tls" | "ws" = "tls"): Promise<[C
     kind === "tls"
       ? `--port 0 --tls-cert '${join(dir, "relay-cert.pem")}' --tls-key '${join(dir, "relay-key.pem")}'`
       : "--ws-port 0 --ws-path /peer-relay";
-  const relay = spawn(`${PYTHON} -m kare.peers --host 127.0.0.1 --data '${join(dir, "relay")}' ${flags}`, {
+  const relay = spawn(`${PYTHON} -m agentruntime.peers --host 127.0.0.1 --data '${join(dir, "relay")}' ${flags}`, {
     shell: true,
     stdio: ["ignore", "ignore", "pipe"],
   });
@@ -652,8 +652,8 @@ describe.skipIf(!PYTHON)("peers interop with Python", () => {
     ).rejects.toThrow("key is wrong");
   });
 
-  it.skipIf(!process.env.KARE_MDNS)(
-    "finds each other by mDNS across languages (KARE_MDNS=1)",
+  it.skipIf(!process.env.AGENTRUNTIME_MDNS)(
+    "finds each other by mDNS across languages (AGENTRUNTIME_MDNS=1)",
     async () => {
       const alice = await tsNode("Alice", { discovery: true });
       const [bob, bobInfo] = await pyNode("Bob", { discovery: true });
@@ -671,8 +671,8 @@ describe.skipIf(!PYTHON)("peers interop with Python", () => {
     120_000,
   );
 
-  it.skipIf(!process.env.KARE_MDNS)(
-    "lists visible devices by mDNS across languages and pairs (KARE_MDNS=1)",
+  it.skipIf(!process.env.AGENTRUNTIME_MDNS)(
+    "lists visible devices by mDNS across languages and pairs (AGENTRUNTIME_MDNS=1)",
     async () => {
       const alice = await tsNode("Alice", { discovery: true });
       const [bob, bobInfo] = await pyNode("Bob", { discovery: true });

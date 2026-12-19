@@ -7,7 +7,7 @@ import sys
 import httpx
 import pytest
 
-from kare.search import (
+from agentruntime.search import (
     EMBED_BATCH,
     EmbeddingError,
     HttpEmbedder,
@@ -75,7 +75,7 @@ async def test_logs_a_failed_embedding_and_keeps_the_pages_stale(caplog):
     embedder = Letters()
     embedder.failing = True
     index = PageIndex(":memory:", embedder=embedder)
-    with caplog.at_level(logging.WARNING, logger="kare.search"):
+    with caplog.at_level(logging.WARNING, logger="agentruntime.search"):
         await index.put("d", "T", ["one", "two"])
     assert index.stale() == 2
     assert "embedding the pages of d failed" in caplog.text
@@ -339,7 +339,7 @@ def test_refuses_an_unknown_vector_index():
 
 async def test_falls_back_to_brute_force_when_the_extension_cant_load(caplog, monkeypatch):
     monkeypatch.setitem(sys.modules, "sqlite_vec", None)
-    with caplog.at_level(logging.WARNING, logger="kare.search"):
+    with caplog.at_level(logging.WARNING, logger="agentruntime.search"):
         index = PageIndex(":memory:", embedder=Seeded(), vector_index="sqlite-vec")
     assert index.vector_index == "none"
     assert [r.getMessage() for r in caplog.records] == [
@@ -437,7 +437,7 @@ async def test_a_reranker_reply_that_cant_be_used_keeps_the_fused_order(caplog):
         ([RerankResult(0, "1")], "score that is not a number"),  # type: ignore[arg-type]
     ]:
         caplog.clear()
-        with caplog.at_level(logging.WARNING, logger="kare.search"):
+        with caplog.at_level(logging.WARNING, logger="agentruntime.search"):
             assert await index.search("rent", 2, reranker=Scripted(results)) == fused
         assert error in caplog.records[0].getMessage()
     both = [RerankResult(1.0, 3), RerankResult(1, 2), RerankResult(0, 2.5)]  # type: ignore[arg-type]

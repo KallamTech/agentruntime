@@ -5,7 +5,7 @@
     python python_interop.py pg-pause DSN SCHEMA THREAD   # start a turn on Postgres; it pauses
     python python_interop.py pg-resume DSN SCHEMA THREAD  # answer a thread's pause on Postgres
 
-Needs the `kare` package (the Python reference) importable.
+Needs the `agentruntime` package (the Python reference) importable.
 """
 
 import asyncio
@@ -16,12 +16,12 @@ from langchain_core.messages import AIMessage, HumanMessage, SystemMessage, Tool
 from langchain_core.tools import StructuredTool
 from pydantic import Field, create_model
 
-from kare.graph import create_agent_runtime
-from kare.messages import from_json, to_json
-from kare.runtime import interrupt
-from kare.testing import ScriptedChatModel, make_host
-from kare.threads import RunInfo, MemoryThreadStore, decode, encode, check_format
-from kare.host import ToolPolicy
+from agentruntime.graph import create_agent_runtime
+from agentruntime.messages import from_json, to_json
+from agentruntime.runtime import interrupt
+from agentruntime.testing import ScriptedChatModel, make_host
+from agentruntime.threads import RunInfo, MemoryThreadStore, decode, encode, check_format
+from agentruntime.host import ToolPolicy
 
 
 def messages():
@@ -151,7 +151,7 @@ def _pg_host(replies):
 async def _on_postgres(dsn, schema, run):
     from psycopg_pool import AsyncConnectionPool
 
-    from kare.threads import PostgresThreadStore
+    from agentruntime.threads import PostgresThreadStore
 
     scoped = f"{dsn}{'&' if '?' in dsn else '?'}options=-csearch_path%3D{schema}"
     async with AsyncConnectionPool(scoped, kwargs={"autocommit": True}, open=False) as pool:
@@ -173,7 +173,7 @@ def pg_pause(dsn, schema, thread):
 
 def pg_resume(dsn, schema, thread):
     async def run(store):
-        from kare.runtime import Resume
+        from agentruntime.runtime import Resume
 
         runtime = create_agent_runtime(
             store, host=_pg_host([AIMessage(content="The 2023 lease.")]), owner="python-runtime"

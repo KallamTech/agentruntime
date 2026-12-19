@@ -84,8 +84,8 @@ describe("folders", () => {
     const { tmpdir } = await import("node:os");
     const { join } = await import("node:path");
     const { scanFolder } = await import("../src/files/index.js");
-    const root = mkdtempSync(join(tmpdir(), "kare-scan-"));
-    const outside = mkdtempSync(join(tmpdir(), "kare-outside-"));
+    const root = mkdtempSync(join(tmpdir(), "agentruntime-scan-"));
+    const outside = mkdtempSync(join(tmpdir(), "agentruntime-outside-"));
     try {
       writeFileSync(join(outside, "secret.txt"), "not here");
       mkdirSync(join(root, "docs"));
@@ -109,7 +109,7 @@ describe("folders it can't read", () => {
     const { tmpdir } = await import("node:os");
     const { join } = await import("node:path");
     const { scanFolder } = await import("../src/files/index.js");
-    const root = mkdtempSync(join(tmpdir(), "kare-unread-"));
+    const root = mkdtempSync(join(tmpdir(), "agentruntime-unread-"));
     try {
       mkdirSync(join(root, "shut"));
       writeFileSync(join(root, "shut", "x.txt"), "x");

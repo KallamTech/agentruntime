@@ -4,10 +4,10 @@ import zipfile
 
 import pytest
 
-import kare
-from kare.citations import SourceCollector
-from kare.code import CodeLimits, CodeResult
-from kare.draft_kinds import (
+import agentruntime
+from agentruntime.citations import SourceCollector
+from agentruntime.code import CodeLimits, CodeResult
+from agentruntime.draft_kinds import (
     MAX_CELLS,
     READ_ROWS,
     check_cell,
@@ -16,7 +16,7 @@ from kare.draft_kinds import (
     parse_cell_ref,
     show_cell,
 )
-from kare.drafting import (
+from agentruntime.drafting import (
     RUN_DRAFT,
     DraftEdit,
     DraftError,
@@ -24,7 +24,7 @@ from kare.drafting import (
     drafting_module,
     export_draft,
 )
-from kare.host import ToolRequest
+from agentruntime.host import ToolRequest
 
 BOOK = {
     "sheets": [
@@ -148,5 +148,5 @@ async def test_run_draft_uses_the_modules_sandbox_and_limits():
     assert runs == [("python", "print(1)", 3)]
     store.apply("1", DraftEdit("replace", "print(12345)"), "a")
     assert await run.ainvoke({"draft": "1"}) == "The code is 12 characters; the limit is 10."
-    assert kare.export_draft is export_draft
+    assert agentruntime.export_draft is export_draft
     store.close()

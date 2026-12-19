@@ -4,6 +4,22 @@ All notable changes to both packages. They are released together with the same v
 
 ## [Unreleased]
 
+## [0.21.0] - 2026-12-19
+
+- **A new name: Kallam AgentRuntime.** The packages are now `kallam-agentruntime` on PyPI and
+  `@kallamtech/agentruntime` on npm, imported as `agentruntime` in Python and
+  `@kallamtech/agentruntime` (and its subpaths, `@kallamtech/agentruntime/code`, `/peers`, …) in
+  TypeScript; the repository is `KallamTech/agentruntime`. `kare-ai` stays at 0.20.0 and is
+  deprecated. The CLIs are `agentruntime-code` and `agentruntime-relay`
+  (`python -m agentruntime.code`, `python -m agentruntime.peers`), the environment variables
+  `AGENTRUNTIME_*` (`AGENTRUNTIME_TEST_DSN`, `AGENTRUNTIME_CODE_DIR`, …), and the sandbox's
+  interpreters are kept in `~/.cache/agentruntime/code` (fetch them again). What is stored or
+  sent keeps its name, so existing data and paired devices carry on: the Postgres and SQLite
+  tables, the peer protocol (methods, ALPN, pairing codes and addresses, mDNS services, key
+  derivation labels) and the relay's Kubernetes resources (`kare-relay`: a Deployment's labels can't change in place).
+- The npm and PyPI pages are short: the pitch, the install, the quick start, why, the optional
+  extras and links. The package references move to `docs/python.md` and `docs/typescript.md`.
+
 ## [0.20.0] - 2026-12-18
 
 - `create_agent(model, tools)` (TypeScript `createAgent`): an agent from a chat model and a list of

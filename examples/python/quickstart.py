@@ -3,7 +3,7 @@
     python quickstart.py                                  # no key: a scripted model
     OPENAI_API_KEY=sk-... python quickstart.py            # OpenAI
     OPENAI_BASE_URL=http://localhost:11434/v1 OPENAI_API_KEY=ollama \
-        KARE_MODEL=qwen3:8b python quickstart.py          # Ollama, or any OpenAI-compatible server
+        AGENTRUNTIME_MODEL=qwen3:8b python quickstart.py          # Ollama, or any OpenAI-compatible server
 """
 
 import asyncio
@@ -12,8 +12,8 @@ import os
 from langchain_core.messages import AIMessage, HumanMessage
 from langchain_core.tools import tool
 
-from kare import create_agent
-from kare.testing import ScriptedChatModel
+from agentruntime import create_agent
+from agentruntime.testing import ScriptedChatModel
 
 ORDERS = {
     "1042": {"status": "shipped", "carrier": "DHL", "eta": "Thursday"},
@@ -38,7 +38,7 @@ def chat_model():
     if os.environ.get("OPENAI_API_KEY"):
         from langchain_openai import ChatOpenAI
 
-        return ChatOpenAI(model=os.environ.get("KARE_MODEL", "gpt-4.1-mini"))
+        return ChatOpenAI(model=os.environ.get("AGENTRUNTIME_MODEL", "gpt-4.1-mini"))
     print("(no OPENAI_API_KEY: a scripted model plays the agent's part)\n")
     return ScriptedChatModel(
         responses=[

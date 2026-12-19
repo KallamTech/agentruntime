@@ -1,7 +1,7 @@
 import logging
 
-from kare.budget import RunSpend, run_limit
-from kare.usage import Price, price_of
+from agentruntime.budget import RunSpend, run_limit
+from agentruntime.usage import Price, price_of
 
 
 def test_run_limit_takes_a_number_from_the_run():
@@ -24,7 +24,7 @@ def test_spend_prices_cached_input_and_skips_unpriced_models(caplog):
     spend = RunSpend(1.0, {"gpt": Price(input=10, output=40, cache_read=1)}, {}, owner={})
     spend.add({"model": "openai/gpt", "input_tokens": 1000, "cached_tokens": 500})
     assert round(spend.usd, 6) == 0.0055
-    with caplog.at_level(logging.WARNING, logger="kare.budget"):
+    with caplog.at_level(logging.WARNING, logger="agentruntime.budget"):
         spend.add({"model": "local", "input_tokens": 10**9})
         spend.add({"model": "local", "input_tokens": 10**9})
     assert round(spend.usd, 6) == 0.0055

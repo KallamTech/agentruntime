@@ -8,16 +8,16 @@ import pytest
 from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
 from langchain_core.tools import tool
 
-from kare.citations import CitationFormat, SourceCollector, finalize_inline_citations
-from kare.compaction import turn_start
-from kare.graph import create_agent_runtime
-from kare.host import ToolPolicy
-from kare.message_sanitize import _find_orphans, sanitize_tool_pairs
-from kare.nodes.compact import compact_messages
-from kare.testing import RecordingRunStore, ScriptedChatModel, make_host, tool_call
-from kare.threads import MemoryThreadStore
-from kare.tools.calc import create_calc_tool
-from kare.url_canonical import canonicalize
+from agentruntime.citations import CitationFormat, SourceCollector, finalize_inline_citations
+from agentruntime.compaction import turn_start
+from agentruntime.graph import create_agent_runtime
+from agentruntime.host import ToolPolicy
+from agentruntime.message_sanitize import _find_orphans, sanitize_tool_pairs
+from agentruntime.nodes.compact import compact_messages
+from agentruntime.testing import RecordingRunStore, ScriptedChatModel, make_host, tool_call
+from agentruntime.threads import MemoryThreadStore
+from agentruntime.tools.calc import create_calc_tool
+from agentruntime.url_canonical import canonicalize
 
 
 def _config(**configurable):
@@ -96,7 +96,7 @@ class TestCompactionKeepsTheQuestion:
 
         messages = self._turn()
         host = make_host(ScriptedChatModel(responses=[]), memory=Memory())
-        with patch("kare.nodes.compact.find_cut_point", return_value=5):
+        with patch("agentruntime.nodes.compact.find_cut_point", return_value=5):
             result = await compact_messages({"messages": messages}, {}, host=host, store=None)
 
         assert [m.id for m in result["messages"]] == ["h0", "a0", "a1", "t1"]
@@ -160,7 +160,7 @@ class TestToolSteps:
         assert "Error executing flaky" in model.calls[1][-1].content
 
     async def test_pausing_tools_never_get_a_step_row(self):
-        from kare.runtime import interrupt
+        from agentruntime.runtime import interrupt
 
         @tool
         def approve() -> str:
@@ -209,7 +209,7 @@ class TestCitationFixes:
         host = make_host(
             model, runs=runs, policy=ToolPolicy(reasoning_owners=frozenset({"make_plan"}))
         )
-        from kare.nodes.agent import agent_node
+        from agentruntime.nodes.agent import agent_node
 
         await agent_node(
             {"messages": [HumanMessage(content="go")]},
@@ -339,10 +339,10 @@ async def test_a_compaction_mid_turn_shows_the_new_memory_to_the_next_call():
     from langchain_core.messages import AIMessage, HumanMessage
     from langchain_core.tools import tool as make_tool
 
-    from kare.graph import create_agent_runtime
-    from kare.host import EngineLimits
-    from kare.testing import ScriptedChatModel, StaticPrompts, make_host, tool_call
-    from kare.threads import MemoryThreadStore
+    from agentruntime.graph import create_agent_runtime
+    from agentruntime.host import EngineLimits
+    from agentruntime.testing import ScriptedChatModel, StaticPrompts, make_host, tool_call
+    from agentruntime.threads import MemoryThreadStore
 
     @make_tool
     def read(page: int) -> str:

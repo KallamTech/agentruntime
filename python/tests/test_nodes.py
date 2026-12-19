@@ -6,17 +6,17 @@ from unittest.mock import patch
 import pytest
 from langchain_core.messages import AIMessage, HumanMessage
 
-from kare.nodes.compact import compact_messages
-from kare.nodes.consume_pending import consume_pending
-from kare.nodes.prompt_enhancer import (
+from agentruntime.nodes.compact import compact_messages
+from agentruntime.nodes.consume_pending import consume_pending
+from agentruntime.nodes.prompt_enhancer import (
     _recent_message_snippets,
     prompt_enhancer_ask,
     prompt_enhancer_propose,
 )
-from kare.routing import resolve_effort, route_after_consume_pending
-from kare.testing import ScriptedChatModel, captured_into, make_host
-from kare.threads import RUNNING, MemoryThreadStore, RunInfo
-from kare.tools.ask_user import create_ask_user_tool
+from agentruntime.routing import resolve_effort, route_after_consume_pending
+from agentruntime.testing import ScriptedChatModel, captured_into, make_host
+from agentruntime.threads import RUNNING, MemoryThreadStore, RunInfo
+from agentruntime.tools.ask_user import create_ask_user_tool
 
 
 class _Memory:
@@ -31,7 +31,7 @@ def _host():
 async def _compact(messages, retrieved, cut):
     events: list[dict] = []
     with (
-        patch("kare.nodes.compact.find_cut_point", return_value=cut),
+        patch("agentruntime.nodes.compact.find_cut_point", return_value=cut),
         captured_into(events),
     ):
         result = await compact_messages(
@@ -82,7 +82,7 @@ class TestCompaction:
         events: list[dict] = []
         host = make_host(ScriptedChatModel(responses=[]), memory=Broken())
         with (
-            patch("kare.nodes.compact.find_cut_point", return_value=1),
+            patch("agentruntime.nodes.compact.find_cut_point", return_value=1),
             captured_into(events),
         ):
             result = await compact_messages(
@@ -95,7 +95,7 @@ class TestCompaction:
         assert events[-1] == {"type": "live_progress_done"}
 
     async def test_giving_up_keeps_the_summary_made_and_numbers_each_batch(self):
-        from kare.results import MemoryResultStore
+        from agentruntime.results import MemoryResultStore
 
         class Broken:
             async def absorb(self, *args):
@@ -115,7 +115,7 @@ class TestCompaction:
             "compact_failures": 2,
             "compacted_kept": 1,
         }
-        with patch("kare.nodes.compact.find_cut_point", return_value=1), captured_into([]):
+        with patch("agentruntime.nodes.compact.find_cut_point", return_value=1), captured_into([]):
             result = await compact_messages(
                 state,
                 {"configurable": {"thread_id": "t"}},
@@ -134,8 +134,8 @@ class TestCompaction:
         assert [m.id for m in result["messages"]] == ["h0"]
 
     def test_routing_near_the_window_does_not_wait_out_the_backoff(self):
-        from kare.host import EngineLimits
-        from kare.routing import should_compact
+        from agentruntime.host import EngineLimits
+        from agentruntime.routing import should_compact
 
         messages = [HumanMessage(content="word " * 400) for _ in range(5)]
         state = {"messages": messages, "compact_retry_at": 8}
@@ -145,10 +145,10 @@ class TestCompaction:
         assert should_compact(state, near) == "compact"
 
     def test_routing_waits_out_the_backoff(self):
-        from kare.routing import should_compact
+        from agentruntime.routing import should_compact
 
         messages = [HumanMessage(content="x")] * 5
-        with patch("kare.routing._over_budget", return_value=(True, 2)) as over:
+        with patch("agentruntime.routing._over_budget", return_value=(True, 2)) as over:
             assert should_compact({"messages": messages, "compact_retry_at": 8}) == "agent"
             over.assert_not_called()
             assert should_compact({"messages": messages, "compact_retry_at": 5}) == "compact"
@@ -316,7 +316,7 @@ def _pending(**extra):
 
 
 async def _ask(state, answer):
-    with patch("kare.nodes.prompt_enhancer.interrupt", return_value=answer) as interrupt:
+    with patch("agentruntime.nodes.prompt_enhancer.interrupt", return_value=answer) as interrupt:
         result = await prompt_enhancer_ask(state, ON)
     return result, interrupt
 
@@ -390,7 +390,7 @@ class TestAskUser:
     )
     def test_answer_shapes(self, answer, expected):
         tool = create_ask_user_tool()
-        with patch("kare.tools.ask_user.interrupt", return_value=answer) as interrupt:
+        with patch("agentruntime.tools.ask_user.interrupt", return_value=answer) as interrupt:
             result = tool.invoke(
                 {
                     "name": "ask_user",
@@ -406,8 +406,8 @@ class TestAskUser:
 
 
 def test_a_summary_part_leaves_room_for_the_summary_it_folds_into():
-    from kare.compaction import _count_text
-    from kare.nodes.compact import part_budget
+    from agentruntime.compaction import _count_text
+    from agentruntime.nodes.compact import part_budget
 
     summary = "word " * 3000
     assert part_budget(None, summary) is None
@@ -417,10 +417,10 @@ def test_a_summary_part_leaves_room_for_the_summary_it_folds_into():
 
 
 async def test_each_summary_part_leaves_room_for_the_summary_the_last_one_returned():
-    from kare.compaction import _count_text
-    from kare.nodes.compact import part_budget
-    from kare.summary import transcript
-    from kare.testing import StaticModels
+    from agentruntime.compaction import _count_text
+    from agentruntime.nodes.compact import part_budget
+    from agentruntime.summary import transcript
+    from agentruntime.testing import StaticModels
 
     window = 8_000
     calls: list[tuple[str, list]] = []
@@ -439,7 +439,7 @@ async def test_each_summary_part_leaves_room_for_the_summary_the_last_one_return
     model = ScriptedChatModel(responses=[])
     host = make_host(model, memory=_Memory(), summarizer=Summarizer(), models=Windowed(model))
     messages = [HumanMessage(content="word " * 900, id=f"h{k}") for k in range(8)]
-    with patch("kare.nodes.compact.find_cut_point", return_value=7), captured_into([]):
+    with patch("agentruntime.nodes.compact.find_cut_point", return_value=7), captured_into([]):
         await compact_messages({"messages": messages}, {}, host=host, store=None)
 
     assert len(calls) > 2
@@ -449,8 +449,8 @@ async def test_each_summary_part_leaves_room_for_the_summary_the_last_one_return
 
 
 async def test_giving_up_partway_keeps_the_parts_already_summarized():
-    from kare.results import MemoryResultStore
-    from kare.testing import StaticModels
+    from agentruntime.results import MemoryResultStore
+    from agentruntime.testing import StaticModels
 
     calls = 0
 
@@ -471,7 +471,7 @@ async def test_giving_up_partway_keeps_the_parts_already_summarized():
     model = ScriptedChatModel(responses=[])
     host = make_host(model, memory=_Memory(), summarizer=Summarizer(), models=Windowed(model))
     messages = [HumanMessage(content="word " * 900, id=f"h{k}") for k in range(8)]
-    with patch("kare.nodes.compact.find_cut_point", return_value=7), captured_into([]):
+    with patch("agentruntime.nodes.compact.find_cut_point", return_value=7), captured_into([]):
         result = await compact_messages(
             {"messages": messages, "summary": "older"},
             {"configurable": {"thread_id": "t"}},

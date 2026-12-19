@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// `kare-code fetch|check [--dir DIR]`: get the sandbox's interpreters, or try them.
+// `agentruntime-code fetch|check [--dir DIR]`: get the sandbox's interpreters, or try them.
 
 import { realpathSync } from "node:fs";
 import { pathToFileURL } from "node:url";
@@ -42,7 +42,7 @@ export async function main(argv: readonly string[], output: CliOutput): Promise<
   }
   const command = args[0];
   if (args.length !== 1 || (command !== "fetch" && command !== "check")) {
-    output.err("usage: kare-code fetch|check [--dir DIR]");
+    output.err("usage: agentruntime-code fetch|check [--dir DIR]");
     return 2;
   }
   try {

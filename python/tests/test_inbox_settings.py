@@ -3,9 +3,9 @@
 from langchain_core.messages import AIMessage, HumanMessage
 from langchain_core.tools import tool
 
-from kare.graph import create_agent_runtime
-from kare.testing import ScriptedChatModel, StaticTools, make_host
-from kare.threads import MemoryThreadStore
+from agentruntime.graph import create_agent_runtime
+from agentruntime.testing import ScriptedChatModel, StaticTools, make_host
+from agentruntime.threads import MemoryThreadStore
 
 
 async def test_a_message_with_host_keys_changes_them_for_the_rest_of_the_run():
@@ -57,8 +57,8 @@ async def test_a_message_with_host_keys_changes_them_for_the_rest_of_the_run():
 
 
 async def test_a_pausing_tool_that_did_not_ask_is_read_as_results():
-    from kare.host import ToolPolicy
-    from kare.testing import captured_into
+    from agentruntime.host import ToolPolicy
+    from agentruntime.testing import captured_into
 
     @tool
     async def propose(steps: str) -> str:

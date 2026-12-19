@@ -4,7 +4,7 @@ import { isMainThread, parentPort, workerData } from "node:worker_threads";
 
 import { answer, type Job } from "./serve.js";
 
-if (!isMainThread && parentPort && (workerData as { kareFiles?: boolean } | null)?.kareFiles) {
+if (!isMainThread && parentPort && (workerData as { agentruntimeFiles?: boolean } | null)?.agentruntimeFiles) {
   const port = parentPort;
   port.once("message", (job: Job) => {
     void answer(job).then(([reply, transfer]) => port.postMessage(reply, transfer));

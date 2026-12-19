@@ -25,7 +25,7 @@ import { ScriptedChatModel, StaticModels } from "../src/testing.js";
 
 let dir: string;
 beforeEach(() => {
-  dir = mkdtempSync(join(tmpdir(), "kare-knowledge-"));
+  dir = mkdtempSync(join(tmpdir(), "agentruntime-knowledge-"));
 });
 afterEach(() => {
   setLogger(null);
@@ -79,7 +79,7 @@ describe("GraphExtractor", () => {
 
 describe("SqliteGraphStore", () => {
   it("keeps the graph in a file, beside a PageIndex, across reopening", async () => {
-    const path = join(dir, "kare.db");
+    const path = join(dir, "agentruntime.db");
     const index = new PageIndex(path);
     await index.put("1", "Staff", ["Jane Doe works for Acme Corp.", "Lunch menu."]);
     let graph = new SqliteGraphStore(path);

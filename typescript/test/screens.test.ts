@@ -84,10 +84,10 @@ async function until<T>(get: () => T | undefined | null | false, seconds = 20): 
 }
 
 async function relay(): Promise<string> {
-  const dir = mkdtempSync(join(tmpdir(), "kare-screens-"));
+  const dir = mkdtempSync(join(tmpdir(), "agentruntime-screens-"));
   writeFileSync(join(dir, "tokens"), "device-token\n");
   const child = spawn(
-    `${PYTHON} -m kare.peers --host 127.0.0.1 --port 0 --data '${join(dir, "data")}' --token-file '${join(dir, "tokens")}'`,
+    `${PYTHON} -m agentruntime.peers --host 127.0.0.1 --port 0 --data '${join(dir, "data")}' --token-file '${join(dir, "tokens")}'`,
     { shell: true, stdio: ["ignore", "ignore", "pipe"] },
   );
   relays.push(child);
@@ -100,7 +100,7 @@ async function relay(): Promise<string> {
 describe.skipIf(!PYTHON)("screens through a relay (Python relay)", () => {
   it("stops at once even when stopped while it is still connecting to the relay", async () => {
     const address = await relay();
-    const host = new ScreenHost(mkdtempSync(join(tmpdir(), "kare-screen-host-")), {
+    const host = new ScreenHost(mkdtempSync(join(tmpdir(), "agentruntime-screen-host-")), {
       name: "Ada's floor",
       relay: address,
       // Slow to give its token: stop() comes while it is still connecting.
@@ -117,7 +117,7 @@ describe.skipIf(!PYTHON)("screens through a relay (Python relay)", () => {
 
   it("pairs a screen by its code, then links it again without one, end to end", async () => {
     const address = await relay();
-    const dir = mkdtempSync(join(tmpdir(), "kare-screen-host-"));
+    const dir = mkdtempSync(join(tmpdir(), "agentruntime-screen-host-"));
     const served: string[] = [];
     let changes = 0;
     const relayStates: string[] = [];
@@ -177,7 +177,7 @@ describe.skipIf(!PYTHON)("screens through a relay (Python relay)", () => {
 
   it("links a Python screen to a Node device, end to end", async () => {
     const address = await relay();
-    const dir = mkdtempSync(join(tmpdir(), "kare-screen-host-"));
+    const dir = mkdtempSync(join(tmpdir(), "agentruntime-screen-host-"));
     const host = new ScreenHost(dir, {
       name: "Node floor",
       relay: address,
@@ -194,8 +194,8 @@ describe.skipIf(!PYTHON)("screens through a relay (Python relay)", () => {
     await new Promise((r) => setTimeout(r, 200));
     const script = [
       "import asyncio, json, sys",
-      "from kare.peers.identity import Identity",
-      "from kare.peers.screens import link_screen, read_screen_code",
+      "from agentruntime.peers.identity import Identity",
+      "from agentruntime.peers.screens import link_screen, read_screen_code",
       "async def main():",
       "    link, welcome = await link_screen(Identity.generate('Py'), code=read_screen_code(sys.argv[1]), name='Python phone')",
       "    await link.send({'text': 'hi'})",
@@ -216,7 +216,7 @@ describe.skipIf(!PYTHON)("screens through a relay (Python relay)", () => {
 
   it("closes a link whose messages fail their check", async () => {
     const address = await relay();
-    const dir = mkdtempSync(join(tmpdir(), "kare-screen-host-"));
+    const dir = mkdtempSync(join(tmpdir(), "agentruntime-screen-host-"));
     let ended = false;
     const host = new ScreenHost(dir, {
       name: "Floor",
@@ -248,7 +248,7 @@ describe.skipIf(!PYTHON)("screens through a relay (Python relay)", () => {
 
 describe("a screen host's relay connection", () => {
   it("is told as it fails to be made, without touching the paired screens", async () => {
-    const dir = mkdtempSync(join(tmpdir(), "kare-screen-host-"));
+    const dir = mkdtempSync(join(tmpdir(), "agentruntime-screen-host-"));
     const states: string[] = [];
     let changes = 0;
     const host = new ScreenHost(dir, {

@@ -3,7 +3,7 @@
 import httpx
 import openai
 
-from kare.retry import is_openai_transport_error as _is_transport_error
+from agentruntime.retry import is_openai_transport_error as _is_transport_error
 
 _REQUEST = httpx.Request("POST", "http://proxy.test/v1/chat/completions")
 
@@ -62,9 +62,9 @@ class TestAnswerTextSeen:
         from langchain_core.language_models.fake_chat_models import GenericFakeChatModel
         from langchain_core.messages import AIMessage, HumanMessage
 
-        from kare.graph import create_agent_runtime
-        from kare.testing import make_host
-        from kare.threads import MemoryThreadStore
+        from agentruntime.graph import create_agent_runtime
+        from agentruntime.testing import make_host
+        from agentruntime.threads import MemoryThreadStore
 
         model = GenericFakeChatModel(messages=iter([AIMessage(content="hello there")]))
         runtime = create_agent_runtime(MemoryThreadStore(), host=make_host(model))
@@ -80,7 +80,7 @@ class TestAnswerTextSeen:
         assert "".join(tokens) == "hello there"
 
     async def test_tool_call_chunks_do_not_count_as_text(self):
-        from kare.nodes.agent import _AnswerTextSeen
+        from agentruntime.nodes.agent import _AnswerTextSeen
 
         tracker = _AnswerTextSeen()
         await tracker.on_llm_new_token("")
@@ -96,8 +96,8 @@ async def test_the_host_decides_what_is_retried():
 
     from langchain_core.messages import AIMessage, HumanMessage
 
-    from kare.nodes.agent import agent_node
-    from kare.testing import ScriptedChatModel, StaticModels, make_host
+    from agentruntime.nodes.agent import agent_node
+    from agentruntime.testing import ScriptedChatModel, StaticModels, make_host
 
     class RetriesValueErrors(StaticModels):
         def is_retryable(self, exc):
@@ -115,7 +115,7 @@ async def test_the_host_decides_what_is_retried():
     object.__setattr__(model, "_generate", flaky)
     host = make_host(model)
     host = host.__class__(**{**host.__dict__, "models": RetriesValueErrors(model)})
-    with patch("kare.nodes.agent.asyncio.sleep", return_value=None):
+    with patch("agentruntime.nodes.agent.asyncio.sleep", return_value=None):
         result = await agent_node({"messages": [HumanMessage(content="hi")]}, {}, host=host)
 
     assert len(attempts) == 2
@@ -127,8 +127,8 @@ async def test_a_failing_call_is_tried_ten_times_with_growing_waits_each_announc
 
     from langchain_core.messages import HumanMessage
 
-    from kare.nodes.agent import agent_node
-    from kare.testing import ScriptedChatModel, StaticModels, make_host
+    from agentruntime.nodes.agent import agent_node
+    from agentruntime.testing import ScriptedChatModel, StaticModels, make_host
 
     class RetriesValueErrors(StaticModels):
         def is_retryable(self, exc):
@@ -151,8 +151,8 @@ async def test_a_failing_call_is_tried_ten_times_with_growing_waits_each_announc
         waits.append(seconds)
 
     with (
-        patch("kare.nodes.agent.asyncio.sleep", side_effect=wait),
-        patch("kare.nodes.agent.emit_event", side_effect=events.append),
+        patch("agentruntime.nodes.agent.asyncio.sleep", side_effect=wait),
+        patch("agentruntime.nodes.agent.emit_event", side_effect=events.append),
     ):
         try:
             await agent_node({"messages": [HumanMessage(content="hi")]}, {}, host=host)
@@ -176,8 +176,8 @@ async def test_a_call_is_tried_again_only_before_any_of_its_reply_streamed():
 
     from langchain_core.messages import HumanMessage
 
-    from kare.nodes.agent import agent_node
-    from kare.testing import ScriptedChatModel, StaticModels, make_host
+    from agentruntime.nodes.agent import agent_node
+    from agentruntime.testing import ScriptedChatModel, StaticModels, make_host
 
     class RetriesValueErrors(StaticModels):
         def is_retryable(self, exc):
@@ -202,7 +202,7 @@ async def test_a_call_is_tried_again_only_before_any_of_its_reply_streamed():
 
     async def run(opening: AIMessageChunk) -> int:
         host, attempts = flaky(opening)
-        with patch("kare.nodes.agent.asyncio.sleep", return_value=None):
+        with patch("agentruntime.nodes.agent.asyncio.sleep", return_value=None):
             try:
                 await agent_node({"messages": [HumanMessage(content="hi")]}, {}, host=host)
             except ValueError:

@@ -3,8 +3,16 @@ from pathlib import Path
 
 import pytest
 
-from kare.code import artifacts
-from kare.code.artifacts import ARTIFACTS, SCRIPTS, Artifact, ArtifactError, fetch, load, script
+from agentruntime.code import artifacts
+from agentruntime.code.artifacts import (
+    ARTIFACTS,
+    SCRIPTS,
+    Artifact,
+    ArtifactError,
+    fetch,
+    load,
+    script,
+)
 
 DATA = b"\0asm fake interpreter"
 FAKE = Artifact(
@@ -24,7 +32,9 @@ class TestLoad:
         assert load(FAKE, tmp_path) == DATA
 
     def test_a_missing_file_says_how_to_get_it(self, tmp_path):
-        with pytest.raises(ArtifactError, match="is missing. Run `python -m kare.code fetch`"):
+        with pytest.raises(
+            ArtifactError, match="is missing. Run `python -m agentruntime.code fetch`"
+        ):
             load(FAKE, tmp_path)
 
     @pytest.mark.parametrize("data", [DATA + b"x", DATA[:-1] + b"!", b""])
@@ -181,17 +191,17 @@ class TestUnpacked:
 
 class TestDefaultDir:
     def test_environment_names_it(self, monkeypatch, tmp_path):
-        monkeypatch.setenv("KARE_CODE_DIR", str(tmp_path))
+        monkeypatch.setenv("AGENTRUNTIME_CODE_DIR", str(tmp_path))
 
         assert artifacts.default_dir() == tmp_path
 
     def test_else_the_user_cache(self, monkeypatch):
-        monkeypatch.delenv("KARE_CODE_DIR", raising=False)
+        monkeypatch.delenv("AGENTRUNTIME_CODE_DIR", raising=False)
 
-        assert artifacts.default_dir() == Path.home() / ".cache" / "kare" / "code"
+        assert artifacts.default_dir() == Path.home() / ".cache" / "agentruntime" / "code"
 
     def test_fetch_uses_it(self, monkeypatch, tmp_path):
-        monkeypatch.setenv("KARE_CODE_DIR", str(tmp_path))
+        monkeypatch.setenv("AGENTRUNTIME_CODE_DIR", str(tmp_path))
 
         assert fetch(artifacts=(FAKE,), download=lambda url, limit: DATA) == [tmp_path / FAKE.file]
 

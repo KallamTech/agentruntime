@@ -1,5 +1,5 @@
 // The supported interface. Everything else may change between 0.x releases;
-// `kare-ai/testing` (scripted model, test host) is public too.
+// `@kallamtech/agentruntime/testing` (scripted model, test host) is public too.
 
 export {
   createAgent,

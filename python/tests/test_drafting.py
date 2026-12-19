@@ -2,9 +2,9 @@ from datetime import datetime, timedelta, timezone
 
 import pytest
 
-import kare
-from kare.citations import SourceCollector
-from kare.drafting import (
+import agentruntime
+from agentruntime.citations import SourceCollector
+from agentruntime.drafting import (
     DRAFTING_GUIDANCE,
     EDIT_DRAFT,
     LIST_DRAFTS,
@@ -22,7 +22,7 @@ from kare.drafting import (
     format_draft,
     iso_time,
 )
-from kare.host import ToolRequest
+from agentruntime.host import ToolRequest
 
 
 def _clock():
@@ -143,5 +143,5 @@ def test_reads_are_concurrent_and_repeatable_and_the_guidance_is_exported():
     version = DraftVersion("3", 1, "T", "C", "", "a", "")
     assert format_draft(version, 2) == "Draft 3: T (version 1 of 2)\n\nC"
     assert "never contains the draft's body" in DRAFTING_GUIDANCE
-    assert kare.DRAFTING_GUIDANCE is DRAFTING_GUIDANCE
-    assert kare.drafting_module is drafting_module
+    assert agentruntime.DRAFTING_GUIDANCE is DRAFTING_GUIDANCE
+    assert agentruntime.drafting_module is drafting_module

@@ -2,7 +2,7 @@
 
 from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
 
-from kare.message_sanitize import sanitize_tool_pairs
+from agentruntime.message_sanitize import sanitize_tool_pairs
 
 
 def _ai_with_tool_calls(*calls: tuple[str, str]) -> AIMessage:

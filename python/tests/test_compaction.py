@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
 
-from kare.compaction import (
+from agentruntime.compaction import (
     COMPACT_TOKEN_THRESHOLD,
     find_cut_point,
     message_tokens,
@@ -56,7 +56,7 @@ class TestMessageTokens:
         """Repeated calls on the same content must reuse the LRU cache
         so a 200-message window doesn't pay 200 encode roundtrips per
         turn — only the new turn's worth gets encoded."""
-        from kare.compaction import _ENCODER_NAME, _count_text_cached
+        from agentruntime.compaction import _ENCODER_NAME, _count_text_cached
 
         _count_text_cached.cache_clear()
         text = "the quick brown fox jumps over the lazy dog " * 10
@@ -72,7 +72,7 @@ class TestMessageTokens:
         memory cost — at maxsize=4096 a worst-case 100kB tool result
         per entry would hold ~400MB. Long results are also typically
         unique per call (one-shot dumps) so cache hit rate is poor."""
-        from kare.compaction import (
+        from agentruntime.compaction import (
             _CACHE_LENGTH_LIMIT,
             _count_text,
             _count_text_cached,
@@ -93,7 +93,7 @@ class TestShouldCompactLogsWhenNoSafeCut:
         """Stuck-growing case (window > threshold but only one
         HumanMessage at idx 0) must be observable in logs — silent
         unbounded growth is the harder failure mode to catch."""
-        from kare.compaction import COMPACT_TOKEN_THRESHOLD
+        from agentruntime.compaction import COMPACT_TOKEN_THRESHOLD
 
         msgs = [
             _human("kick off"),
@@ -104,7 +104,7 @@ class TestShouldCompactLogsWhenNoSafeCut:
             _tool("case_search", _filler(COMPACT_TOKEN_THRESHOLD + 5000), call_id="t1"),
             _ai("response"),
         ]
-        with caplog.at_level("WARNING", logger="kare.compaction"):
+        with caplog.at_level("WARNING", logger="agentruntime.compaction"):
             do_compact, cut = should_compact(msgs)
         assert do_compact is False
         assert cut == 0

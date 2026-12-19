@@ -2,10 +2,10 @@ import asyncio
 
 import pytest
 
-from kare.citations import SourceCollector
-from kare.files import Limits
-from kare.host import ToolRequest
-from kare.spreadsheets import (
+from agentruntime.citations import SourceCollector
+from agentruntime.files import Limits
+from agentruntime.host import ToolRequest
+from agentruntime.spreadsheets import (
     LIST_TABLES_TOOL,
     MAX_QUERY_LIMIT,
     QUERY_TOOL,

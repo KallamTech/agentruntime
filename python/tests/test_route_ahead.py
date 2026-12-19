@@ -6,14 +6,14 @@ from types import SimpleNamespace
 
 from langchain_core.messages import AIMessage, HumanMessage
 
-from kare.aux_model import AuxModel
-from kare.graph import create_agent_runtime
-from kare.host import EngineLimits, Route
-from kare.runner import pending_interrupt
-from kare.runtime import Resume
-from kare.testing import ScriptedChatModel, StaticModels, make_host
-from kare.threads import MemoryThreadStore
-from kare.titles import Titles
+from agentruntime.aux_model import AuxModel
+from agentruntime.graph import create_agent_runtime
+from agentruntime.host import EngineLimits, Route
+from agentruntime.runner import pending_interrupt
+from agentruntime.runtime import Resume
+from agentruntime.testing import ScriptedChatModel, StaticModels, make_host
+from agentruntime.threads import MemoryThreadStore
+from agentruntime.titles import Titles
 
 
 class SlowRouter:

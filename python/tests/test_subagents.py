@@ -6,12 +6,12 @@ from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
 from langchain_core.tools import tool
 from pydantic import BaseModel
 
-from kare.graph import create_agent_runtime
-from kare.modules import ModularTools, ToolModule, module_of
-from kare.subagents import SubAgent, subagent
-from kare.task import SUBMIT_TOOL, Task
-from kare.testing import ScriptedChatModel, StaticModels, make_host, tool_call
-from kare.threads import MemoryThreadStore
+from agentruntime.graph import create_agent_runtime
+from agentruntime.modules import ModularTools, ToolModule, module_of
+from agentruntime.subagents import SubAgent, subagent
+from agentruntime.task import SUBMIT_TOOL, Task
+from agentruntime.testing import ScriptedChatModel, StaticModels, make_host, tool_call
+from agentruntime.threads import MemoryThreadStore
 
 
 @tool
@@ -127,7 +127,7 @@ READER = SubAgent(
 
 
 async def test_sources_status_and_outside_content_reach_the_caller():
-    from kare.host import ToolPolicy
+    from agentruntime.host import ToolPolicy
 
     parent = _parent(tool_call("reader", "r1", request="Rent?"), AIMessage("5k [1]."))
     cheap = ScriptedChatModel(

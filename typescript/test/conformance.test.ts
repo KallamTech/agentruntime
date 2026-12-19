@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import { loadCases, runCase } from "../src/conformance/index.js";
 import { MemoryThreadStore } from "../src/threads.js";
 
-const dir = process.env.KARE_CASES ?? resolve(import.meta.dirname, "../../conformance/cases");
+const dir = process.env.AGENTRUNTIME_CASES ?? resolve(import.meta.dirname, "../../conformance/cases");
 
 /** A store whose calls (all of them, or the ones named) take a moment, as a database's do. */
 function slowStore(slowed: string[] | null): MemoryThreadStore {

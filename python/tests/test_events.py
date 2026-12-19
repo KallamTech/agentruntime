@@ -1,21 +1,21 @@
-"""Every event and interrupt payload the engine emits matches ``kare.events``."""
+"""Every event and interrupt payload the engine emits matches ``agentruntime.events``."""
 
 from langchain_core.messages import AIMessage, HumanMessage
 from langchain_core.tools import tool
 
-from kare.events import EVENT_TYPES, InputRequest, conforms
-from kare.graph import create_agent_runtime
-from kare.runner import pending_interrupt
-from kare.runtime import Resume
-from kare.testing import (
+from agentruntime.events import EVENT_TYPES, InputRequest, conforms
+from agentruntime.graph import create_agent_runtime
+from agentruntime.runner import pending_interrupt
+from agentruntime.runtime import Resume
+from agentruntime.testing import (
     RecordingRunStore,
     ScriptedChatModel,
     StaticPrompts,
     make_host,
     tool_call,
 )
-from kare.threads import MemoryThreadStore
-from kare.tools.ask_user import create_ask_user_tool
+from agentruntime.threads import MemoryThreadStore
+from agentruntime.tools.ask_user import create_ask_user_tool
 
 
 @tool

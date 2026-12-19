@@ -10,11 +10,11 @@ from pathlib import Path
 import pytest
 import wasmtime
 
-from kare.code import CRASHED, EXITED, TIMEOUT, CodeLimits, CodeResult, format_result
-from kare.code import __main__ as cli
-from kare.code import wasm as wasm_module
-from kare.code.artifacts import PYTHON, QUICKJS, ArtifactError, default_dir
-from kare.code.wasm import WasmSandbox, check_module, guest, utf8
+from agentruntime.code import CRASHED, EXITED, TIMEOUT, CodeLimits, CodeResult, format_result
+from agentruntime.code import __main__ as cli
+from agentruntime.code import wasm as wasm_module
+from agentruntime.code.artifacts import PYTHON, QUICKJS, ArtifactError, default_dir
+from agentruntime.code.wasm import WasmSandbox, check_module, guest, utf8
 
 CONFORMANCE = Path(__file__).resolve().parents[2] / "conformance" / "code"
 VECTORS = json.loads((CONFORMANCE / "sandbox.json").read_text())
@@ -26,9 +26,9 @@ LIMITS = CodeLimits()
 def sandbox():
     box = WasmSandbox()
     if not box.available():
-        if os.environ.get("KARE_CODE_REQUIRED"):
+        if os.environ.get("AGENTRUNTIME_CODE_REQUIRED"):
             pytest.fail(f"the interpreters are not in {default_dir()}")
-        pytest.skip("the interpreters are not fetched: python -m kare.code fetch")
+        pytest.skip("the interpreters are not fetched: python -m agentruntime.code fetch")
     yield box
 
 
@@ -185,7 +185,7 @@ class TestGuests:
         monkeypatch.setattr(wasm_module.Wasi, "call", broken)
         exits = next(g for g in GUESTS["guests"] if g["name"] == "exits")
 
-        with caplog.at_level(logging.WARNING, logger="kare.code.wasm"):
+        with caplog.at_level(logging.WARNING, logger="agentruntime.code.wasm"):
             assert self.run(base64.b64decode(exits["wasm"])) == CodeResult(CRASHED)
 
         assert "host bug" in caplog.text
@@ -285,11 +285,11 @@ class TestCli:
 async def test_a_turn_runs_real_code(sandbox):
     from langchain_core.messages import AIMessage, HumanMessage
 
-    from kare.code import code_module
-    from kare.graph import create_agent_runtime
-    from kare.modules import ModularTools
-    from kare.testing import ScriptedChatModel, make_host, tool_call
-    from kare.threads import MemoryThreadStore
+    from agentruntime.code import code_module
+    from agentruntime.graph import create_agent_runtime
+    from agentruntime.modules import ModularTools
+    from agentruntime.testing import ScriptedChatModel, make_host, tool_call
+    from agentruntime.threads import MemoryThreadStore
 
     model = ScriptedChatModel(
         responses=[
@@ -443,11 +443,11 @@ class TestReviewFixes:
 async def test_a_turn_s_program_reads_the_run_s_files(sandbox):
     from langchain_core.messages import AIMessage, HumanMessage
 
-    from kare.code import code_module
-    from kare.graph import create_agent_runtime
-    from kare.modules import ModularTools
-    from kare.testing import ScriptedChatModel, make_host, tool_call
-    from kare.threads import MemoryThreadStore
+    from agentruntime.code import code_module
+    from agentruntime.graph import create_agent_runtime
+    from agentruntime.modules import ModularTools
+    from agentruntime.testing import ScriptedChatModel, make_host, tool_call
+    from agentruntime.threads import MemoryThreadStore
 
     model = ScriptedChatModel(
         responses=[

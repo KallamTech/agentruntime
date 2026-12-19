@@ -1,11 +1,11 @@
 from langchain_core.messages import AIMessage
 
-from kare.aux_model import AuxModel
-from kare.followups import FOLLOWUP_INSTRUCTIONS, FollowUps
-from kare.host import FinishedTurn
-from kare.memory_extract import MemoryExtractor
-from kare.testing import ScriptedChatModel, StaticModels
-from kare.turn_notes import TurnNotes
+from agentruntime.aux_model import AuxModel
+from agentruntime.followups import FOLLOWUP_INSTRUCTIONS, FollowUps
+from agentruntime.host import FinishedTurn
+from agentruntime.memory_extract import MemoryExtractor
+from agentruntime.testing import ScriptedChatModel, StaticModels
+from agentruntime.turn_notes import TurnNotes
 
 
 async def test_a_part_runs_alone_with_its_own_prompt_when_the_other_does_not_want_the_turn():

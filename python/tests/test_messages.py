@@ -5,10 +5,10 @@ import json
 import pytest
 from langchain_core.messages import AIMessage, HumanMessage, SystemMessage, ToolMessage
 
-from kare.graph import create_agent_runtime
-from kare.messages import UnknownMessage, from_json, to_json
-from kare.testing import ScriptedChatModel, make_host
-from kare.threads import MemoryThreadStore, UnknownFormat
+from agentruntime.graph import create_agent_runtime
+from agentruntime.messages import UnknownMessage, from_json, to_json
+from agentruntime.testing import ScriptedChatModel, make_host
+from agentruntime.threads import MemoryThreadStore, UnknownFormat
 
 
 def _round_trip(message):

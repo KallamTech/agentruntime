@@ -26,7 +26,7 @@ import {
 
 let dir: string;
 beforeEach(() => {
-  dir = mkdtempSync(join(tmpdir(), "kare-vision-"));
+  dir = mkdtempSync(join(tmpdir(), "agentruntime-vision-"));
 });
 afterEach(() => rmSync(dir, { recursive: true, force: true }));
 
@@ -90,7 +90,7 @@ describe("PageReader", () => {
 
 describe("SqliteVisualStore", () => {
   it("keeps pages in a file it can share with a PageIndex, across reopening", () => {
-    const path = join(dir, "kare.db");
+    const path = join(dir, "agentruntime.db");
     const index = new PageIndex(path);
     const store = new SqliteVisualStore(path);
     store.put("d", 1, { text: "Hello", model: "ocr" });

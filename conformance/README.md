@@ -16,20 +16,20 @@ before comparing.
 
 ```sh
 # Python
-cd python && uv run python -m kare.conformance [names…]
+cd python && uv run python -m agentruntime.conformance [names…]
 
 # TypeScript
 cd typescript && npm run conformance -- [names…]
 ```
 
 Outside a checkout, point the Python runner at a copy of this folder with `--cases DIR` or
-`KARE_CONFORMANCE_CASES`.
+`AGENTRUNTIME_CONFORMANCE_CASES`.
 
 ## Adding or changing a case
 
 1. Describe the behaviour in `SPEC.md` first.
 2. Write the case's host and steps, then record its `expect` from the Python implementation:
-   `uv run python -m kare.conformance --record <name>`.
+   `uv run python -m agentruntime.conformance --record <name>`.
 3. Read the recorded diff: it is the contract other implementations will be held to.
 4. Make the TypeScript implementation pass it.
 
@@ -44,5 +44,5 @@ than scripted ones:
 - `guests.json`: hand-written WebAssembly modules (as text and as bytes) with the outcome the
   built-in sandbox must give them, and modules it must refuse to run.
 
-Both packages' tests run them once the interpreters are fetched (`python -m kare.code fetch`);
-`KARE_CODE_REQUIRED=1` fails the tests instead of skipping them when the interpreters are missing.
+Both packages' tests run them once the interpreters are fetched (`python -m agentruntime.code fetch`);
+`AGENTRUNTIME_CODE_REQUIRED=1` fails the tests instead of skipping them when the interpreters are missing.

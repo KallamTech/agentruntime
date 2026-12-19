@@ -3,9 +3,9 @@ import json
 import httpx
 import pytest
 
-from kare.citations import SourceCollector
-from kare.host import ToolRequest
-from kare.speech import (
+from agentruntime.citations import SourceCollector
+from agentruntime.host import ToolRequest
+from agentruntime.speech import (
     LIST_RECORDINGS,
     TRANSCRIBE,
     TRANSCRIPTION_MODULE,

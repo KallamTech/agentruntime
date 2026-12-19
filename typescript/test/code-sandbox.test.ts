@@ -52,7 +52,7 @@ const GUESTS = JSON.parse(await readFile(join(CONFORMANCE, "guests.json"), "utf8
 const LIMITS = new CodeLimits();
 const sandbox = new WasmSandbox();
 const ready = await sandbox.available();
-if (!ready && process.env.KARE_CODE_REQUIRED) throw new Error(`the interpreters are not in ${defaultDir()}`);
+if (!ready && process.env.AGENTRUNTIME_CODE_REQUIRED) throw new Error(`the interpreters are not in ${defaultDir()}`);
 
 const wasmApi = (globalThis as unknown as { WebAssembly: { compile(bytes: Uint8Array): Promise<WasmModule> } })
   .WebAssembly;
@@ -441,7 +441,7 @@ describe("capMemory", () => {
 
 describe.skipIf(!ready)("artifacts", () => {
   it("never runs a changed interpreter", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "kare-code-"));
+    const dir = await mkdtemp(join(tmpdir(), "agentruntime-code-"));
     for (const artifact of [PYTHON, QUICKJS]) {
       await copyFile(join(sandbox.directory, artifact.file), join(dir, artifact.file));
     }
@@ -458,7 +458,7 @@ describe.skipIf(!ready)("artifacts", () => {
 
 describe("missing interpreters", () => {
   it("says so", async () => {
-    const box = new WasmSandbox(await mkdtemp(join(tmpdir(), "kare-code-")));
+    const box = new WasmSandbox(await mkdtemp(join(tmpdir(), "agentruntime-code-")));
 
     expect(await box.available()).toBe(false);
     await expect(box.run("python", "print(1)", LIMITS)).rejects.toThrow("is missing");
@@ -538,13 +538,13 @@ describe("cli", () => {
     const { err, io } = output();
 
     expect(await main(argv, io)).toBe(2);
-    expect(err).toEqual(["usage: kare-code fetch|check [--dir DIR]"]);
+    expect(err).toEqual(["usage: agentruntime-code fetch|check [--dir DIR]"]);
   });
 
   it("fails the check without interpreters", async () => {
     const { err, io } = output();
 
-    expect(await main(["check", "--dir", await mkdtemp(join(tmpdir(), "kare-code-"))], io)).toBe(1);
+    expect(await main(["check", "--dir", await mkdtemp(join(tmpdir(), "agentruntime-code-"))], io)).toBe(1);
     expect(err[0]).toContain("is missing");
   });
 

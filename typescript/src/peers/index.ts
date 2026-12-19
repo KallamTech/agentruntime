@@ -1,4 +1,4 @@
-// Peers: KARE runtimes on different devices that ask each other and share boards (PEERS.md).
+// Peers: runtimes on different devices that ask each other and share boards (PEERS.md).
 
 export { Board, BoardError, type Entry, type RoomDoc } from "./board.js";
 export {

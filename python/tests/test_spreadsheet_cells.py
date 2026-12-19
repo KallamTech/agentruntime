@@ -8,15 +8,20 @@ from pathlib import Path
 
 import pytest
 
-from kare.citations import SourceCollector
-from kare.draft_kinds import DraftError, apply_grid_edit, check_spreadsheet, workbook_content
-from kare.drafting import SqliteDraftStore, drafting_module
-from kare.files import Cell, CellSheet, DefinedName, FileError, Limits, Workbook, read_cells
-from kare.files import cells as cells_module
-from kare.files.formulas import cell_references, is_aggregate, move_formula
-from kare.files.isolate import decode_workbook
-from kare.host import ToolRequest
-from kare.spreadsheets import (
+from agentruntime.citations import SourceCollector
+from agentruntime.draft_kinds import (
+    DraftError,
+    apply_grid_edit,
+    check_spreadsheet,
+    workbook_content,
+)
+from agentruntime.drafting import SqliteDraftStore, drafting_module
+from agentruntime.files import Cell, CellSheet, DefinedName, FileError, Limits, Workbook, read_cells
+from agentruntime.files import cells as cells_module
+from agentruntime.files.formulas import cell_references, is_aggregate, move_formula
+from agentruntime.files.isolate import decode_workbook
+from agentruntime.host import ToolRequest
+from agentruntime.spreadsheets import (
     MAX_NAMES_SHOWN,
     MAX_SECTIONS,
     MAX_TOTALS,

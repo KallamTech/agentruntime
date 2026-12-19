@@ -11,9 +11,9 @@ from pathlib import Path
 
 import pytest
 
-from kare import files
-from kare.attachments import Attachments, fence
-from kare.files import (
+from agentruntime import files
+from agentruntime.attachments import Attachments, fence
+from agentruntime.files import (
     EmptyFile,
     FileError,
     FileTooLarge,
@@ -28,16 +28,16 @@ from kare.files import (
     render_pages,
     sniff,
 )
-from kare.files import archive as archive_mod
-from kare.files import sheets as sheets_mod
-from kare.files import xlsx as xlsx_mod
-from kare.files.archive import Archive
-from kare.files.docx import parse_docx
-from kare.files.errors import requires
-from kare.files.pdf import parse_pdf, render_pdf
-from kare.files.sheets import _csv_rows, build_sheet, format_cell, render_sheet
-from kare.files.text import decode, lines
-from kare.files.xmlscan import scan_xml
+from agentruntime.files import archive as archive_mod
+from agentruntime.files import sheets as sheets_mod
+from agentruntime.files import xlsx as xlsx_mod
+from agentruntime.files.archive import Archive
+from agentruntime.files.docx import parse_docx
+from agentruntime.files.errors import requires
+from agentruntime.files.pdf import parse_pdf, render_pdf
+from agentruntime.files.sheets import _csv_rows, build_sheet, format_cell, render_sheet
+from agentruntime.files.text import decode, lines
+from agentruntime.files.xmlscan import scan_xml
 
 FILES = Path(__file__).resolve().parents[2] / "conformance" / "cases" / "files"
 HERE = Limits(isolate=False)
@@ -221,7 +221,7 @@ def test_xml_scan_names_and_caps():
 
 
 def test_xml_is_fed_in_chunks(monkeypatch):
-    from kare.files import xmlscan
+    from agentruntime.files import xmlscan
 
     monkeypatch.setattr(xmlscan, "_CHUNK", 3)
     found = Collect()
@@ -262,7 +262,7 @@ def test_docx_without_body_or_document():
 
 
 def test_docx_text_cap_is_absolute(monkeypatch):
-    from kare.files import docx as docx_mod
+    from agentruntime.files import docx as docx_mod
 
     monkeypatch.setattr(docx_mod, "MAX_TEXT_CHARS", 10)
     with pytest.raises(FileTooLarge, match="docx text is too large"):
@@ -561,7 +561,7 @@ def test_pdf_errors(monkeypatch):
             raise pypdf.errors.DependencyError("cryptography>=3.1 is required")
 
     monkeypatch.setattr(pypdf, "PdfReader", Broken)
-    with pytest.raises(ImportError, match=r"install kare-ai\[files\]"):
+    with pytest.raises(ImportError, match=r"install kallam-agentruntime\[files\]"):
         parse_pdf(read("text.pdf"), 50, 1000)
 
     class NoPages:
@@ -595,7 +595,7 @@ def test_render_budget_and_bad_pages(monkeypatch):
     assert (len(pages), total) == (3, 3)
     pages, total = render_pdf(read("scanned.pdf"), 3, 36, len(pages[0]) + 1)
     assert (len(pages), total) == (1, 3)
-    from kare.files import pdf as pdf_mod
+    from agentruntime.files import pdf as pdf_mod
 
     def fail(*_args):
         raise RuntimeError("page")
@@ -767,7 +767,7 @@ def test_worker_answers_errors_as_json():
 
         header = json.dumps({"op": op, "args": args, "limits": Limits().__dict__}).encode()
         proc = subprocess.run(
-            [sys.executable, "-P", "-m", "kare.files.worker"],
+            [sys.executable, "-P", "-m", "agentruntime.files.worker"],
             input=len(header).to_bytes(4, "big") + header + data,
             capture_output=True,
             check=False,
@@ -829,7 +829,7 @@ def test_loader_edges():
         def boom(*_a):
             raise RuntimeError("worker down")
 
-        from kare import files as files_mod
+        from agentruntime import files as files_mod
 
         original = files_mod.render_pages
         files_mod.render_pages = boom
@@ -881,7 +881,7 @@ def test_files_module_exports():
 
 
 def test_worker_answers_every_failure(monkeypatch):
-    from kare.files import worker
+    from agentruntime.files import worker
 
     header = {"op": "parse", "args": {"kind": "text"}, "limits": {}}
     assert worker.answer(header, b"hi")["value"]["parsed_text"] == "hi"
@@ -899,7 +899,7 @@ def test_worker_answers_every_failure(monkeypatch):
 
 
 def test_worker_limits_what_the_platform_has(monkeypatch):
-    from kare.files import worker
+    from agentruntime.files import worker
 
     resource = pytest.importorskip("resource")
     calls = []
@@ -933,13 +933,13 @@ def test_xlsx_text_and_iso_edges():
 
 
 def test_dates_without_a_format():
-    from kare.files.dates import is_date_format, is_timedelta_format
+    from agentruntime.files.dates import is_date_format, is_timedelta_format
 
     assert not is_date_format(None) and not is_timedelta_format(None)
 
 
 def test_parse_wraps_bugs_and_empty_scans(monkeypatch):
-    from kare.files import text as text_mod
+    from agentruntime.files import text as text_mod
 
     def boom(*_a):
         raise KeyError("secret detail")
@@ -970,7 +970,7 @@ def test_sheet_helpers_edges():
 def test_attachment_render_reasons_and_failures():
     from langchain_core.messages import HumanMessage
 
-    from kare.attachments import render, with_attachments
+    from agentruntime.attachments import render, with_attachments
 
     att = {"id": "a", "filename": "f"}
     entries = [
@@ -1003,7 +1003,7 @@ def test_attachment_render_reasons_and_failures():
 
 
 def test_worker_volunteers_for_the_oom_killer(tmp_path):
-    from kare.files import worker
+    from agentruntime.files import worker
 
     target = tmp_path / "oom_score_adj"
     target.write_text("0")
@@ -1013,7 +1013,7 @@ def test_worker_volunteers_for_the_oom_killer(tmp_path):
 
 
 def test_memory_errors_are_not_unreadable(monkeypatch):
-    from kare.files import pdf as pdf_mod
+    from agentruntime.files import pdf as pdf_mod
 
     def oom(*_a, **_k):
         raise MemoryError

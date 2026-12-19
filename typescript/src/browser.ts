@@ -1,7 +1,7 @@
 // Browser use (SPEC §37): an agent opens pages in a real browser, reads them and acts on them.
 // The module is the tools, the owner's approval of each new site, the address policy and the
 // hand-over for sign-ins. The browser itself is a `Browser` the host supplies; `ChromeBrowser`
-// (`kare-ai/chrome`) drives Chrome.
+// (`@kallamtech/agentruntime/chrome`) drives Chrome.
 
 import { tool } from "@langchain/core/tools";
 import { z } from "zod";

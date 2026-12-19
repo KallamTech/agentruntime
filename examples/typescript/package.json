@@ -1,5 +1,5 @@
 {
-  "name": "kare-examples",
+  "name": "agentruntime-examples",
   "private": true,
   "type": "module",
   "scripts": {
@@ -9,9 +9,9 @@
     "typecheck": "tsc"
   },
   "dependencies": {
+    "@kallamtech/agentruntime": "^0.21.0",
     "@langchain/core": "^1.5.4",
     "@langchain/openai": "^1.8.8",
-    "kare-ai": "^0.20.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {
