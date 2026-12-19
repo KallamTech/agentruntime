@@ -13,6 +13,12 @@ A ReAct agent loop with its own durable runtime, on LangChain's chat models and 
 Anthropic, Gemini, Ollama and every other provider LangChain supports work unchanged. Also
 [in TypeScript](https://www.npmjs.com/package/@kallamtech/agentruntime), with the same behaviour and thread format.
 
+<p align="center"><img src="https://raw.githubusercontent.com/KallamTech/agentruntime/main/docs/demo/crash-python.gif" alt="An agent charges a card, its process is killed with kill -9, and a new process takes the run over and finishes it without charging the card again" width="731"></p>
+
+The process is killed with `kill -9` right after the agent charged the card. A new process
+finds the run in Postgres, takes it over and finishes it: the card is charged once.
+([The demo's code](https://github.com/KallamTech/agentruntime/tree/main/docs/demo): a real run, with the model's replies scripted.)
+
 ## Install
 
 ```sh
