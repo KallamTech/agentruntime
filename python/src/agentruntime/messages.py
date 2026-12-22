@@ -99,9 +99,8 @@ def from_json(data: dict) -> BaseMessage:
     fields: dict[str, Any] = {
         "content": content,
         "additional_kwargs": dict(data.get("meta") or {}),
+        "id": data.get("id") or None,
     }
-    if data.get("id"):
-        fields["id"] = data["id"]
     if data.get("name"):
         fields["name"] = data["name"]
     if cls is AIMessage:

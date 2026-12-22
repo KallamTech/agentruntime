@@ -13,6 +13,8 @@ All notable changes to both packages. They are released together with the same v
   ends it instead of leaving the thread busy.
 - A message sent during a run leaves the inbox only once it is saved, and isn't delivered twice after
   a crash. A finished job's result survives a failure of the step that took it.
+- Python: a stored message without an id is read without one on `langchain-core` 1.9.5 too, which
+  gave it a new id at each read.
 - The Postgres stores accept text with U+0000 (dropped) or a lone surrogate (stored as U+FFFD).
 - `TaskSession.ask` returns its answer after the conversation was compacted. TypeScript tasks follow
   the model's context window.
