@@ -160,6 +160,8 @@ function taskModels(models: ModelProvider, modelId: string | null): ModelProvide
     isRetryable: (error) => models.isRetryable(error),
   };
   if (models.cacheTtlSeconds) provider.cacheTtlSeconds = (id) => models.cacheTtlSeconds!(id);
+  if (models.contextWindow) provider.contextWindow = (id) => models.contextWindow!(id);
+  if (models.prewarm) provider.prewarm = (id, effort, messages, tools) => models.prewarm!(id, effort, messages, tools);
   return provider;
 }
 
@@ -328,7 +330,7 @@ export class TaskSession {
 
   private async run(input: Record<string, unknown> | Resume): Promise<TaskResult> {
     const config = this.config();
-    const before = (await this.messages()).length;
+    const before = new Set((await this.messages()).map((m) => m.id));
     const events: Record<string, unknown>[] = [];
     for await (const [kind, payload] of this.runtime.stream(input, config, { signal: this.signal })) {
       if (kind !== "custom" || !payload || typeof payload !== "object") continue;
@@ -338,7 +340,7 @@ export class TaskSession {
       this.onEvent?.(event);
     }
     const state = await this.runtime.getState(config);
-    const added = ((state.values.messages as BaseMessage[] | undefined) ?? []).slice(before);
+    const added = ((state.values.messages as BaseMessage[] | undefined) ?? []).filter((m) => !before.has(m.id));
     const answer = [...added].reverse().find((m) => isAI(m));
     return {
       text: answer ? textOf(answer) : "",

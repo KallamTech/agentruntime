@@ -14,6 +14,7 @@ an older engine still works.
 
 from __future__ import annotations
 
+import re
 from collections.abc import Mapping
 from contextlib import asynccontextmanager
 
@@ -119,9 +120,29 @@ async def setup_schema(pool) -> int:
         return max(current, SCHEMA_VERSION)
 
 
+_LONE_SURROGATE = re.compile("[\ud800-\udfff]")
+_JSON_ESCAPE = re.compile(
+    r"\\(?:\\|u0000|ud[89ab][0-9a-f]{2}\\ud[c-f][0-9a-f]{2}|(ud[89a-f][0-9a-f]{2}))"
+)
+
+
 def pg_text(value):
-    """Postgres text can't hold U+0000: the string without it."""
-    return value.replace("\x00", "") if isinstance(value, str) else value
+    """The string as Postgres text holds it: without U+0000, a lone surrogate as U+FFFD."""
+    if not isinstance(value, str):
+        return value
+    if _LONE_SURROGATE.search(value):
+        value = value.encode("utf-16", "surrogatepass").decode("utf-16", "replace")
+    return value.replace("\x00", "")
+
+
+def pg_json(encoded: str) -> str:
+    """JSON text as ``jsonb`` takes it: its strings as :func:`pg_text` leaves them."""
+    if "\\u0000" not in encoded and "\\ud" not in encoded:
+        return encoded
+    return _JSON_ESCAPE.sub(
+        lambda found: "\\ufffd" if found[1] else "" if found[0] == "\\u0000" else found[0],
+        encoded,
+    )
 
 
 async def fetch(conn, sql: str, params=()) -> list[dict]:

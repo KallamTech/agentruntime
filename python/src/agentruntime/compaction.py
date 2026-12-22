@@ -100,7 +100,7 @@ def _count_text_cached(encoder_name: str, text: str) -> int:
     assert encoder_name == _ENCODER_NAME, (
         f"encoder mismatch: cache key {encoder_name!r} vs module {_ENCODER_NAME!r}"
     )
-    return len(_get_encoder().encode(text))
+    return len(_get_encoder().encode(text, disallowed_special=()))
 
 
 _big_counts: OrderedDict[bytes, int] = OrderedDict()
@@ -117,7 +117,7 @@ def _count_text(text: str) -> int:
     key = hashlib.blake2b(text.encode("utf-8", "surrogatepass"), digest_size=16).digest()
     count = _big_counts.get(key)
     if count is None:
-        count = len(_get_encoder().encode(text))
+        count = len(_get_encoder().encode(text, disallowed_special=()))
         _big_counts[key] = count
         if len(_big_counts) > _BIG_CACHE_SIZE:
             _big_counts.popitem(last=False)

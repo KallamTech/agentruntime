@@ -101,8 +101,8 @@ async def test_thread_loads_and_saves_are_their_own_category():
 
     names = profile.summary()["segments"]
     assert names["checkpoint.load"]["count"] == 1
-    # One per step that changed something; the turn's message rides with the first.
-    assert names["checkpoint.save"]["count"] == 2
+    # The turn's message, then one per step that changed something.
+    assert names["checkpoint.save"]["count"] == 3
     assert profile.summary()["checkpoint_ms"] >= 0
 
 

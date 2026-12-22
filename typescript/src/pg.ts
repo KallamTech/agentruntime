@@ -48,9 +48,20 @@ export async function inTransaction<T>(pool: PgPool, work: (client: PgClient) =>
   }
 }
 
-/** Postgres text can't hold U+0000: the string without it. */
+/** The string as Postgres text holds it: without U+0000, a lone surrogate as U+FFFD. */
 export function pgText<T>(value: T): T {
-  return (typeof value === "string" ? value.replaceAll("\0", "") : value) as T;
+  return (typeof value === "string" ? value.replace(LONE_SURROGATE, "\ufffd").replaceAll("\0", "") : value) as T;
+}
+
+const LONE_SURROGATE = /\p{Surrogate}/gu;
+const JSON_ESCAPE = /\\(?:\\|u0000|ud[89ab][0-9a-f]{2}\\ud[c-f][0-9a-f]{2}|(ud[89a-f][0-9a-f]{2}))/g;
+
+/** JSON text as `jsonb` takes it: its strings as {@link pgText} leaves them. */
+export function pgJson(encoded: string): string {
+  if (!encoded.includes("\\u0000") && !encoded.includes("\\ud")) return encoded;
+  return encoded.replace(JSON_ESCAPE, (found: string, lone?: string) =>
+    lone ? "\\ufffd" : found === "\\u0000" ? "" : found,
+  );
 }
 
 /** Runs startup DDL in one transaction, one process at a time. */

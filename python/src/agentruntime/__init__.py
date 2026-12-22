@@ -56,6 +56,7 @@ _EXPORTS = {
     "RunLost": "runtime",
     "RunStopRequested": "runtime",
     "RunTimedOut": "runtime",
+    "StepLimitReached": "runtime",
     "ToolStalled": "runtime",
     # Storage
     "MemoryThreadStore": "threads",

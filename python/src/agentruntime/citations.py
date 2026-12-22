@@ -39,11 +39,11 @@ class CitationFormat:
 
     @cached_property
     def with_pages(self) -> re.Pattern:
-        return re.compile(rf"\[{self._word}\s+(\d+),?\s*Pages?\s+([\d,\s]+?)\]")
+        return re.compile(rf"\[{self._word}\s+(\d{{1,15}}),?\s*Pages?\s+([\d,\s]+?)\]")
 
     @cached_property
     def bare(self) -> re.Pattern:
-        return re.compile(rf"\[{self._word}\s+(\d+)\s*\](?!\s*,?\s*Pages?)")
+        return re.compile(rf"\[{self._word}\s+(\d{{1,15}})\s*\](?!\s*,?\s*Pages?)")
 
     @cached_property
     def header(self) -> re.Pattern:
@@ -73,23 +73,23 @@ class CitationFormat:
         """
         w = self._word
         return re.compile(
-            rf"\[{w}\s+(\d+),?\s*Pages?\s+([\d,\s]+?)\]"
+            rf"\[{w}\s+(\d{{1,15}}),?\s*Pages?\s+([\d,\s]+?)\]"
             r"|"
-            rf"\({w}\s+(\d+),?\s*Pages?\s+([\d,\s]+?)\)"
+            rf"\({w}\s+(\d{{1,15}}),?\s*Pages?\s+([\d,\s]+?)\)"
             r"|"
-            rf"\[{w}\s+(\d+)\s*\]"
+            rf"\[{w}\s+(\d{{1,15}})\s*\]"
             r"|"
-            rf"\({w}\s+(\d+)\s*\)"
+            rf"\({w}\s+(\d{{1,15}})\s*\)"
             r"|"
-            rf'\[{w}\s+(\d+)\s*-\s*"[^"]*"\s*\]'
+            rf'\[{w}\s+(\d{{1,15}})\s*-\s*"[^"]*"\s*\]'
             r"|"
-            rf'\({w}\s+(\d+)\s*-\s*"[^"]*"\s*\)'
+            rf'\({w}\s+(\d{{1,15}})\s*-\s*"[^"]*"\s*\)'
             r"|"
             r"\[URL:\s*(https?://[^\s\)\]\"']+)\s*\]"
             r"|"
             r"(?<!\]\()(https?://[^\s\)\]\"']+)"
             r"|"
-            r"\[(\d+)\]"
+            r"\[(\d{1,15})\]"
         )
 
     def name(self, doc_id: int) -> str:
@@ -97,6 +97,7 @@ class CitationFormat:
 
 
 DEFAULT_FORMAT = CitationFormat()
+_NUMBER = re.compile(r"\d{1,15}")
 
 
 def _as_int(value) -> Optional[int]:
@@ -105,9 +106,13 @@ def _as_int(value) -> Optional[int]:
         return None
     if isinstance(value, int):
         return value
-    if isinstance(value, str) and value.strip().isdigit():
+    if isinstance(value, str) and _NUMBER.fullmatch(value.strip()):
         return int(value.strip())
     return None
+
+
+def _numbers(listed: str) -> List[int]:
+    return [n for n in map(_as_int, listed.split(",")) if n is not None]
 
 
 class SourceCollector:
@@ -204,7 +209,7 @@ class SourceCollector:
         for match in self.fmt.with_pages.finditer(tool_output):
             document_id = int(match.group(1))
             pages_raw = match.group(2)
-            page_numbers = [int(p.strip()) for p in pages_raw.split(",") if p.strip().isdigit()]
+            page_numbers = _numbers(pages_raw)
             if page_numbers:
                 self.add_document_source(document_id, page_numbers)
 
@@ -391,7 +396,7 @@ def finalize_inline_citations(
         if match.group(1) is not None or match.group(3) is not None:
             document_id = int(match.group(1) or match.group(3))
             pages_raw = match.group(2) or match.group(4) or ""
-            bracket_pages = {int(p.strip()) for p in pages_raw.split(",") if p.strip().isdigit()}
+            bracket_pages = set(_numbers(pages_raw))
             row_idx = _find_doc_row(sources, document_id, bracket_pages)
             unmatched_repr = match.group(0)
             allow_auto_register = True

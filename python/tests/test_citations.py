@@ -732,3 +732,27 @@ class TestRenderSourcesMarkdown:
             ]
         )
         assert r"[Wiki](https://en.wikipedia.org/wiki/Foo_\(bar\))" in out
+
+
+class TestLongNumbers:
+    LONG = "1" * 5000
+
+    def test_a_number_too_long_for_an_id_names_no_document(self):
+        collector = SourceCollector(fmt=EXHIBIT_CITATIONS)
+        collector.extract_document_sources(
+            f"[Exhibit {self.LONG}] [Exhibit {self.LONG}, Page 1] [Exhibit 7, Pages 2, {self.LONG}]"
+        )
+        assert collector.get_document_sources() == [{"document_id": 7, "page_numbers": [2]}]
+
+    def test_an_explicit_source_with_such_a_number_is_dropped(self):
+        collector = SourceCollector(fmt=EXHIBIT_CITATIONS)
+        collector.add_explicit_sources([{"exhibit_id": self.LONG}, {"exhibit_id": "²"}])
+        assert collector.get_all() == []
+
+    def test_an_answer_keeps_such_a_marker_as_written(self):
+        for marker in (
+            f"[Exhibit {self.LONG}]",
+            f"(Exhibit {self.LONG}, Page 2)",
+            f"[{self.LONG}]",
+        ):
+            assert finalize_inline_citations(marker, []) == (marker, [], [])

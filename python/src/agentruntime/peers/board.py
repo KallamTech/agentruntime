@@ -12,6 +12,7 @@ from __future__ import annotations
 import time
 import uuid
 from dataclasses import dataclass, field
+from typing import Any
 
 from agentruntime.peers.identity import (
     Identity,
@@ -143,13 +144,26 @@ class Board:
     doc: dict
     entries: dict[str, dict[str, dict]] = field(default_factory=dict)
     seq: int = 0
+    # Per author, the ``seq`` up to which pulls brought every entry; one sent on its own
+    # (``kare/BoardEntries``) can be ahead of others still missing.
+    pulled: dict[str, int] = field(default_factory=dict)
 
     @classmethod
     def from_json(cls, data: dict) -> Board:
-        return cls(data["doc"], data.get("entries") or {}, int(data.get("seq") or 0))
+        return cls(
+            data["doc"],
+            data.get("entries") or {},
+            int(data.get("seq") or 0),
+            data.get("pulled") or {},
+        )
 
     def to_json(self) -> dict:
-        return {"doc": self.doc, "entries": self.entries, "seq": self.seq}
+        return {
+            "doc": self.doc,
+            "entries": self.entries,
+            "seq": self.seq,
+            "pulled": self.pulled,
+        }
 
     @property
     def id(self) -> str:
@@ -165,25 +179,54 @@ class Board:
             if keyed
         }
 
-    def since(self, have: dict[str, int], limit: int | None = None) -> list[dict]:
-        """Entries newer than ``have``, each author's in ``seq`` order. With ``limit``, a
-        prefix: the asker's ``have`` then advances past what it got and the next pull
-        brings the rest."""
+    def complete(self, me: str) -> dict[str, int]:
+        """Per author, the ``seq`` up to which nothing is missing here: what ``me`` wrote, and
+        what pulls brought of the others."""
+        own = self.have().get(me)
+        return {**self.pulled, **({me: own} if own else {})}
+
+    def since(
+        self,
+        have: dict[str, int],
+        limit: int | None = None,
+        complete: dict[str, int] | None = None,
+    ) -> list[dict]:
+        """Entries newer than ``have``, each author's in ``seq`` order, those past ``complete``
+        after all others. With ``limit``, a prefix: the asker's ``have`` then advances past what
+        it got and the next pull brings the rest."""
         newer = [
             entry
             for author, keyed in self.entries.items()
             for entry in sorted(keyed.values(), key=lambda e: e["seq"])
             if entry["seq"] > int(have.get(author) or 0)
         ]
+        if complete is not None:
+            newer.sort(key=lambda e: e["seq"] > complete.get(e["author"], 0))
         return newer if limit is None else newer[:limit]
 
     def merge(self, entries: list[dict]) -> int:
         """Keep the valid ones that are newer; returns how many changed the board."""
+        return self._merge(self._valid(entries))
+
+    def merge_pulled(self, entries: list[dict], complete: Any = None) -> bool:
+        """``merge`` a pull's reply; ``complete`` is the replying device's, none from one that
+        doesn't say. True when the board or what the next pull asks for changed."""
+        valid = self._valid(entries)
+        before = dict(self.pulled)
+        for entry in valid:
+            author, seq = entry["author"], entry["seq"]
+            upto = complete.get(author) if isinstance(complete, dict) else seq
+            if _int(upto) and self.pulled.get(author, 0) < seq <= upto:
+                self.pulled[author] = seq
+        return self._merge(valid) > 0 or self.pulled != before
+
+    def _valid(self, entries: list[dict]) -> list[dict]:
         keys = self.members()
+        return [e for e in entries if entry_valid(e, keys) and e["room"] == self.id]
+
+    def _merge(self, entries: list[dict]) -> int:
         changed = 0
         for entry in entries:
-            if not entry_valid(entry, keys) or entry["room"] != self.id:
-                continue
             keyed = self.entries.setdefault(entry["author"], {})
             current = keyed.get(entry["key"])
             if current is None and len(keyed) >= MAX_KEYS_PER_AUTHOR:
@@ -208,6 +251,7 @@ class Board:
         self.doc = doc
         keys = self.members()
         self.entries = {a: e for a, e in self.entries.items() if a in keys}
+        self.pulled = {a: seq for a, seq in self.pulled.items() if a in keys}
         return True
 
     def write(self, me: Identity, key: str, text: str) -> tuple[dict, str]:

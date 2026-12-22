@@ -13,7 +13,7 @@ from benchmarks.agentruntime.load import run
 
 DSN = os.getenv("AGENTRUNTIME_TEST_DSN")
 # Four tool rounds and an answer: claim, load, end, a first record read, one inbox
-# read, ten saves, four result saves, four digests and one digest read.
+# read, eleven saves, four result saves, four digests and one digest read.
 QUERY_BUDGET_PER_TURN = 25
 
 
@@ -38,4 +38,4 @@ async def test_concurrent_chats_stay_within_the_query_budget():
 
     assert report["turns"] == 20
     assert report["queries_per_turn"] <= QUERY_BUDGET_PER_TURN, report["queries_by_kind_per_turn"]
-    assert report["queries_by_kind_per_turn"]["threads.take"] <= 1.5
+    assert report["queries_by_kind_per_turn"]["threads.peek_inbox"] <= 1.5

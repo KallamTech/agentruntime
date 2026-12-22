@@ -15,13 +15,13 @@ The package is `agentruntime.peers` in Python (extra `kallam-agentruntime[peers]
 
 - **b64**: base64url without padding. Keys, tokens, signatures and encrypted fields a peer sends must be canonical (decoding and encoding again gives the same text); signatures are 86 characters.
 - **Canonical JSON**: keys sorted, no whitespace, non-ASCII characters as themselves (Python `json.dumps(v, sort_keys=True, separators=(",", ":"), ensure_ascii=False)`). Signatures cover the canonical bytes, prefixed with a context line. Signed objects hold only strings, integers, lists and objects (no floats, no lone surrogates), so every implementation produces the same bytes; anything else fails verification.
-- **Frames**: a 4-byte big-endian length, then that many bytes of UTF-8 JSON. At most 4 MiB, and 16 KiB before the other side is authenticated. A device handles at most 64 unauthenticated connections at once.
+- **Frames**: a 4-byte big-endian length, then that many bytes of UTF-8 JSON. At most 4 MiB, and 16 KiB before the other side is authenticated. A device handles at most 64 unauthenticated connections at once, 4 of them from one address.
 
 ## 3. Identity
 
 - A device has an **Ed25519 key**, made on first use, plus a 32-byte **discovery secret**.
 - Its **id** is the lowercase hex SHA-256 of the raw 32-byte Ed25519 public key.
-- Its **TLS certificate** is self-signed X.509 over the Ed25519 key, made at start (CN `agentruntime-peer`, valid from a day ago for ten years). Only its key matters: peers pin the id, not the certificate.
+- Its **TLS certificate** is self-signed X.509 over the Ed25519 key, made at start (CN `kare-peer`, valid from a day ago for ten years). Only its key matters: peers pin the id, not the certificate.
 - The private keys stay on the device (`identity.json`, mode 600, in the peers folder). The TLS key is made from the identity at each start; it reaches the disk only encrypted under a random password held in memory, and only while the TLS library loads it.
 
 ### 3.1 State at rest
@@ -177,6 +177,8 @@ With `escalate`, the asking peer stands in for the owner: a pause in the task's 
 
 Every message to a peer (requests, replies, cancellations, room documents, board entries) goes through a durable outbox. The node tries each due message: first the peer's known addresses (5 s each), then a link through the relay if it holds one. A message that fails waits 2, 4, 8 … seconds, at most `retry_max_seconds` (300). Once a message is older than `mailbox_after_seconds` (60) and the node holds a relay connection, it is encrypted with the peer's ratchet (§8.1) and posted to the relay's mailbox (§8.2), which counts as sent. The envelope is kept with the message and the ratchet state saved in the same file write (`outbox.json` holds both), before the post; when that write fails, the step is undone in memory too. A crash can repeat a post, never a message key, and a message key used again (a restored backup) still gets a fresh nonce (§8.1). Files are written with `F_FULLFSYNC` on macOS (fsync elsewhere) and their folder synced after the rename. A message older than `outbox_ttl_seconds` (7 days) is dropped; a dropped `SendMessage` is delivered as "could not reach". A JSON-RPC error drops the message. Each peer's messages go out in a task of their own, so a slow peer holds up no other, and deliveries run apart from the outbox.
 
+**When a request ends without an answer.** A JSON-RPC error to `SendMessage` ends the request as failed; for an answer to a question (`taskId`), only `-32001` does. Unpairing ends the requests open with that peer as unreachable, and so does `-32001` to a request sent more than 7 days ago. `ask` refuses text over `max_request_chars` before it is sent.
+
 ## 8. Relay and mailbox
 
 A relay (`python -m agentruntime.peers --port 7300 --tls-cert CERT --tls-key KEY [--ws-port PORT [--ws-path PATH] [--trust-forwarded CIDR …]] [--data DIR --secret-file FILE] [--allow FILE] [--token-file FILE] [--open] [--max-total-mb N]`) helps devices that can't reach each other, and holds mail for devices that are offline.
@@ -265,9 +267,9 @@ An **entry** `{room, author, seq, key, text, at, sig}` (exactly those fields; `s
 
 | Method              | Params                        | Result                                                                                                                                               |
 | ------------------- | ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `kare/Room`         | `{room: document}`            | `{}`; a newer `version` replaces the older one, and a device dropped from the members drops the room                                                 |
+| `kare/Room`         | `{room: document}`            | `{}`; a newer `version` replaces the older one, and a device dropped from the members drops the room. A room new to a host that decides (`on_room`) is answered at once, kept until decided (at most 64, asked again after a restart), then joined and synced or dropped                                               |
 | `kare/BoardEntries` | `{room, entries}`             | `{}`; sent to every paired member after a write                                                                                                      |
-| `kare/BoardPull`    | `{room, have: {author: seq}}` | `{room: document, entries}`: the entries with a higher `seq` than `have`, each author's in `seq` order, at most 1,000; the next pull brings the rest |
+| `kare/BoardPull`    | `{room, have: {author: seq}}` | `{room: document, entries, complete?: {author: seq}}`: the entries with a higher `seq` than `have`, each author's in `seq` order, at most 1,000; the next pull brings the rest. `have` is the `seq` per author up to which pulls brought everything; `complete` is the same for the device that replies, and its entries past it come last. A device that doesn't know `complete` ignores or omits it |
 
 Each node pulls from its paired members every `sync_seconds` (60). For the agent:
 
@@ -334,4 +336,4 @@ A device's owner can open it from another screen, such as a phone's browser, thr
 3. The screen checks that the key is the id's, that the id is the one it expected (the code's, or the paired device's), and the signature. Screen → `{"type": "screen_auth", "sig"}` over `kare-screen-auth-v1\n<device id>\n<screen id>\n<screen eph>\n<device eph>`.
 4. The device checks the signature. Only now does a code's screen become paired, and the code stops working. Each step has 10 s.
 
-**The channel.** Both take HKDF-SHA256 over the X25519 secret (all zero is refused), salt SHA-256(`kare-screen-v1\n<screen eph>\n<device eph>`), info `kare-screen-keys-v1`, 64 bytes: the first 32 key messages to the device, the rest messages to the screen. Each message is a frame `{"c": b64(AES-256-GCM(key, nonce, JSON, aad))}`: the nonce is 4 zero bytes and a 64-bit big-endian counter from 0, one per direction; the aad is `agentruntime-screen-s2d` or `agentruntime-screen-d2s`. A message that fails its check closes the link. The device's first message is `{"t": "welcome", "name", "paired": <it was paired just now>}`; what the two say after it is the host's. A screen the owner removes (`remove(id)`) can't link again, and its links close. `conformance/peers/vectors.json` (`screens`) pins the proof, the signed texts, the keys and sealed messages.
+**The channel.** Both take HKDF-SHA256 over the X25519 secret (all zero is refused), salt SHA-256(`kare-screen-v1\n<screen eph>\n<device eph>`), info `kare-screen-keys-v1`, 64 bytes: the first 32 key messages to the device, the rest messages to the screen. Each message is a frame `{"c": b64(AES-256-GCM(key, nonce, JSON, aad))}`: the nonce is 4 zero bytes and a 64-bit big-endian counter from 0, one per direction; the aad is `kare-screen-s2d` or `kare-screen-d2s`. A message that fails its check closes the link. The device's first message is `{"t": "welcome", "name", "paired": <it was paired just now>}`; what the two say after it is the host's. A screen the owner removes (`remove(id)`) can't link again, and its links close. `conformance/peers/vectors.json` (`screens`) pins the proof, the signed texts, the keys and sealed messages.

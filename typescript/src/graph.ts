@@ -581,7 +581,7 @@ export async function callTools(
       }
       entry.status = errored ? "failed" : "complete";
       if (turnCalls !== null && !errored) turnCalls.add(name, args, callId);
-      done[callId] = { content: result, errored };
+      done[callId] = { content: outputs[outputs.length - 1]!.content, errored };
       if (!errored && (host.guard.isContentTool(name) || external.has(name))) progress.content_seen = true;
       progress.sources = sources.getAll();
       progress.retrieved_context = retrieved.serialize();

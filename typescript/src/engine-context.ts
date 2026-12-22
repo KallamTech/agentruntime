@@ -18,6 +18,8 @@ export interface StepRun {
 export interface InboxHint {
   waiting: boolean;
   owner?: string;
+  /** Keys of the entries the running step read and that are still in the inbox. */
+  read?: string[];
 }
 
 /** What Python keeps in context variables: one immutable record per async scope. */
@@ -111,6 +113,19 @@ export function sleep(ms: number, signal?: AbortSignal): Promise<void> {
     };
     signal?.addEventListener("abort", onAbort, { once: true });
   });
+}
+
+const LONGEST_TIMEOUT_MS = 2 ** 31 - 1;
+
+/** Runs `fn` after `ms`, however long, as `setTimeout` can't; the result cancels it. */
+export function after(ms: number, fn: () => void): () => void {
+  let timer: ReturnType<typeof setTimeout>;
+  const wait = (left: number) => {
+    const now = Math.min(left, LONGEST_TIMEOUT_MS);
+    timer = setTimeout(() => (left > now ? wait(left - now) : fn()), now);
+  };
+  wait(ms);
+  return () => clearTimeout(timer);
 }
 
 /** One turn of the event loop, like `asyncio.sleep(0)`. */

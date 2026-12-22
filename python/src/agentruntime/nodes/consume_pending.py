@@ -24,10 +24,9 @@ from agentruntime.results import ResultStore, evict, put_away_args, text_of
 from agentruntime.retrieved_context import RetrievedContext
 from agentruntime.routing import resolve_effort
 from agentruntime.runtime import (
-    current_owner,
     forget_toolsets,
-    inbox_taken,
     inbox_waiting,
+    read_inbox,
     run_local,
 )
 from agentruntime.state import ChatState
@@ -332,8 +331,7 @@ async def consume_pending(
     thread_id = configurable.get("thread_id")
     items: list[dict] = []
     if inbox is not None and thread_id and inbox_waiting():
-        items = await inbox.take(str(thread_id), run_id and str(run_id), current_owner())
-        inbox_taken()
+        items = await read_inbox(inbox, str(thread_id), run_id and str(run_id))
 
     delivered: list[dict] = []
     handed_in: list[dict] = []

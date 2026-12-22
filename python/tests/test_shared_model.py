@@ -11,7 +11,7 @@ from agentruntime.graph import create_agent_runtime
 from agentruntime.host import EngineLimits, FinishedTurn
 from agentruntime.nodes.agent import EMPTY_REPLY_NOTE
 from agentruntime.results import MemoryResultStore
-from agentruntime.side_work import ModelGate
+from agentruntime.side_work import ModelGate, SideJob, SideWork
 from agentruntime.testing import ScriptedChatModel, StaticModels, make_host
 from agentruntime.threads import MemoryThreadStore
 from agentruntime.titles import Titles
@@ -354,3 +354,33 @@ async def test_a_stop_asked_of_a_run_ends_a_task_s_waits_to_try_its_model_again(
     assert await outer.request_stop(_config("r1"), "r1")
     await asyncio.gather(running, return_exceptions=True)
     assert time.monotonic() - started < 5
+
+
+async def test_side_work_is_superseded_only_by_a_later_turn_of_its_thread():
+    done = []
+
+    def job(name, thread_id):
+        async def run():
+            done.append(name)
+
+        return SideJob(name, thread_id, run, drop_when_superseded=True)
+
+    side = SideWork(lambda run, writer: asyncio.ensure_future(run()))
+    side.enter("a")
+    side.add(job("a1", "a"))
+    side.add(job("b1", "b"))
+    side.leave()
+    side.enter("a")
+    side.add(job("a2", "a"))
+    side.leave()
+    await side.drained()
+    assert done == ["b1", "a2"]
+
+
+async def test_side_work_keeps_nothing_of_the_threads_it_has_served():
+    side = SideWork(lambda run, writer: asyncio.ensure_future(run()))
+    before = len(str(vars(side)))
+    for n in range(50):
+        side.enter(f"thread-{n}")
+        side.leave()
+    assert len(str(vars(side))) == before

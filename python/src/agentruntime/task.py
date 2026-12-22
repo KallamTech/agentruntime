@@ -333,7 +333,7 @@ class TaskSession:
 
     async def _run(self, input) -> TaskResult:
         config = self._config()
-        before = len(await self.messages())
+        before = {m.id for m in await self.messages()}
         events: list[dict] = []
         async for kind, payload in self.runtime.astream(input, config):
             if kind == "custom" and isinstance(payload, dict):
@@ -345,7 +345,7 @@ class TaskSession:
                 if self._on_event is not None:
                     self._on_event(payload)
         state = await self.runtime.aget_state(config)
-        added = list(state.values.get("messages") or [])[before:]
+        added = [m for m in state.values.get("messages") or [] if m.id not in before]
         answer = next((m for m in reversed(added) if isinstance(m, AIMessage)), None)
         return TaskResult(
             text=_text_of(answer) if answer is not None else "",

@@ -1,6 +1,8 @@
+import { createHash } from "node:crypto";
+
 import { FORMAT, fromJson, toJson } from "./messages.js";
 import type { BaseMessage } from "@langchain/core/messages";
-import { inTransaction, query, type PgPool } from "./pg.js";
+import { inTransaction, pgJson, query, type PgPool } from "./pg.js";
 import { setupSchema } from "./schema.js";
 
 /** Messages that may wait in a running run's inbox; one more raises InboxFull. */
@@ -37,6 +39,10 @@ function encodedEntry(entry: InboxEntry): string {
     throw new InboxEntryTooLarge(`inbox entry of ${size} bytes; the limit is ${INBOX_ENTRY_LIMIT}`);
   }
   return encoded;
+}
+
+function entryKey(entry: InboxEntry): string {
+  return createHash("sha256").update(JSON.stringify(entry)).digest("hex");
 }
 
 export const RUNNING = "running";
@@ -221,6 +227,14 @@ export interface ThreadStore {
   enqueue(threadId: string, entry: InboxEntry, runId?: string | null): Promise<RunInfo | null>;
   /** Remove and return everything in the inbox (only while `runId` on `owner` holds the thread). */
   take(threadId: string, runId?: string | null, owner?: string | null): Promise<InboxEntry[]>;
+  /**
+   * Optional, with `dropFromInbox`: the waiting entries as `[key, entry]`, in order (same rules as
+   * `take`). A store with both has a run take its messages out only once they are saved; without
+   * them the run uses `take`.
+   */
+  peekInbox?(threadId: string, runId?: string | null, owner?: string | null): Promise<[string, InboxEntry][]>;
+  /** Remove the first entry of each of `keys`; whether any entry still waits. */
+  dropFromInbox?(threadId: string, keys: string[], runId?: string | null, owner?: string | null): Promise<boolean>;
   /** Ask the running run `runId` to stop; false when it is not running. */
   requestStop(threadId: string, runId: string): Promise<boolean>;
   /** The thread's run record and how many messages wait in its inbox. */
@@ -395,6 +409,29 @@ export class MemoryThreadStore implements ThreadStore {
     return entries;
   }
 
+  async peekInbox(threadId: string, runId?: string | null, owner?: string | null): Promise<[string, InboxEntry][]> {
+    if (this.heldByOther(threadId, runId, owner)) return [];
+    return (this.inbox.get(threadId) ?? []).map((entry) => [entryKey(entry), entry]);
+  }
+
+  async dropFromInbox(
+    threadId: string,
+    keys: string[],
+    runId?: string | null,
+    owner?: string | null,
+  ): Promise<boolean> {
+    if (this.heldByOther(threadId, runId, owner)) return false;
+    const left = [...keys];
+    const kept = (this.inbox.get(threadId) ?? []).filter((entry) => {
+      const at = left.indexOf(entryKey(entry));
+      if (at >= 0) left.splice(at, 1);
+      return at < 0;
+    });
+    if (kept.length) this.inbox.set(threadId, kept);
+    else this.inbox.delete(threadId);
+    return kept.length > 0;
+  }
+
   async requestStop(threadId: string, runId: string): Promise<boolean> {
     const current = RunInfo.of(this.runs.get(threadId));
     if (!current || current.id !== runId || current.state !== RUNNING) return false;
@@ -451,6 +488,9 @@ function signalsOf(rows: Record<string, unknown>[]): RunSignals | null {
   return row ? { inbox: Boolean(row.inbox), stop: Boolean(row.stop) } : null;
 }
 
+/** An inbox entry's key: Postgres reads and drops by its own text of it. */
+const ENTRY_KEY = "encode(sha256(convert_to(entry::text, 'UTF8')), 'hex')";
+
 /**
  * `agent_threads` in the connection's search path, on a node-postgres `Pool`; the same table,
  * rows and SQL as the Python `PostgresThreadStore`, so both engines can share threads.
@@ -487,7 +527,7 @@ export class PostgresThreadStore implements ThreadStore {
     runId?: string | null,
     owner?: string | null,
   ): Promise<RunSignals | null> {
-    const params = { t: threadId, v: version, d: document, run: runId ?? null, owner: owner ?? null };
+    const params = { t: threadId, v: version, d: pgJson(document), run: runId ?? null, owner: owner ?? null };
     if (runId === null || runId === undefined) {
       return signalsOf(
         await query(
@@ -545,7 +585,7 @@ export class PostgresThreadStore implements ThreadStore {
                        OR (run->>'id' = %(run)s::text
                            AND (%(owner)s::text IS NULL OR run->>'owner' = %(owner)s::text)))
                 ` + SIGNALS,
-        { p: progress, n: nextStep, v: version, t: threadId, run: runId ?? null, owner: owner ?? null },
+        { p: pgJson(progress), n: nextStep, v: version, t: threadId, run: runId ?? null, owner: owner ?? null },
       ),
     );
   }
@@ -591,7 +631,7 @@ export class PostgresThreadStore implements ThreadStore {
       {
         t: threadId,
         empty: JSON.stringify({ format: FORMAT, values: { messages: [] } }),
-        run: run.toJson(),
+        run: pgJson(run.toJson()),
         id: run.id,
         owner: run.owner,
         rid: replacing ? replacing.id : null,
@@ -616,7 +656,7 @@ export class PostgresThreadStore implements ThreadStore {
                 `,
       {
         t: threadId,
-        run: run.toJson(),
+        run: pgJson(run.toJson()),
         id: run.id,
         owner: run.owner,
         state: run.state,
@@ -628,7 +668,7 @@ export class PostgresThreadStore implements ThreadStore {
   }
 
   async enqueue(threadId: string, entry: InboxEntry, runId?: string | null): Promise<RunInfo | null> {
-    const params = { e: encodedEntry(entry), t: threadId, run: runId ?? null, limit: INBOX_LIMIT };
+    const params = { e: pgJson(encodedEntry(entry)), t: threadId, run: runId ?? null, limit: INBOX_LIMIT };
     const rows = await query(
       this.pool,
       `
@@ -670,6 +710,54 @@ export class PostgresThreadStore implements ThreadStore {
       { t: threadId, run: runId ?? null, owner: owner ?? null },
     );
     return rows[0] ? [...(rows[0].inbox as InboxEntry[])] : [];
+  }
+
+  async peekInbox(threadId: string, runId?: string | null, owner?: string | null): Promise<[string, InboxEntry][]> {
+    const rows = await query(
+      this.pool,
+      `
+                SELECT ${ENTRY_KEY} AS key, entry
+                FROM agent_threads, jsonb_array_elements(inbox) WITH ORDINALITY AS i(entry, at)
+                WHERE thread_id = %(t)s
+                  AND (%(run)s::text IS NULL OR run->>'id' = %(run)s::text)
+                  AND (%(owner)s::text IS NULL OR run->>'owner' = %(owner)s::text)
+                ORDER BY at
+                `,
+      { t: threadId, run: runId ?? null, owner: owner ?? null },
+    );
+    return rows.map((row) => [String(row.key), row.entry as InboxEntry]);
+  }
+
+  async dropFromInbox(
+    threadId: string,
+    keys: string[],
+    runId?: string | null,
+    owner?: string | null,
+  ): Promise<boolean> {
+    const rows = await query(
+      this.pool,
+      `
+                UPDATE agent_threads
+                SET inbox = (
+                    SELECT coalesce(jsonb_agg(entry ORDER BY at), '[]'::jsonb)
+                    FROM (
+                        SELECT entry, at, ${ENTRY_KEY} AS key,
+                               row_number() OVER (PARTITION BY ${ENTRY_KEY} ORDER BY at) AS nth
+                        FROM jsonb_array_elements(inbox) WITH ORDINALITY AS i(entry, at)
+                    ) waiting
+                    WHERE nth > (
+                        SELECT count(*) FROM unnest(%(keys)s::text[]) AS r(key)
+                        WHERE r.key = waiting.key
+                    )
+                )
+                WHERE thread_id = %(t)s
+                  AND (%(run)s::text IS NULL OR run->>'id' = %(run)s::text)
+                  AND (%(owner)s::text IS NULL OR run->>'owner' = %(owner)s::text)
+                RETURNING inbox <> '[]'::jsonb AS waiting
+                `,
+      { t: threadId, keys, run: runId ?? null, owner: owner ?? null },
+    );
+    return Boolean(rows[0]?.waiting);
   }
 
   async requestStop(threadId: string, runId: string): Promise<boolean> {

@@ -653,6 +653,26 @@ def test_guard_names_no_sources_for_what_a_program_printed():
     assert "Sources: [7] a contract" in search
 
 
+def test_guard_reads_no_source_from_a_number_too_long_for_an_id():
+    asked = []
+    guard = _guard(describe=lambda ids, configurable, cache: asked.append(ids) or [])
+    text = f"[Document {'1' * 5000}] [Document 3]"
+    wrapped = guard.wrap("search", text, external=False, configurable={}, cache={})
+    assert text in wrapped
+    assert asked == [[3]]
+
+
+def test_guard_reads_long_runs_in_linear_time():
+    import time
+
+    from agentruntime.guard import neutralise
+
+    started = time.process_time()
+    assert neutralise("<<" + " " * 100_000 + "x") == "<<" + " " * 100_000 + "x"
+    assert _guard().outbound_reason({"q": "a" * 100_000}, "") is None
+    assert time.process_time() - started < 10
+
+
 def test_wrap_digest_follows_its_source():
     from agentruntime.guard import wrap_digest
 

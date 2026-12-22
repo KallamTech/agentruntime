@@ -166,3 +166,49 @@ describe("batch tool", () => {
     expect(r.error).toContain("batch too large");
   });
 });
+
+describe("bounds", () => {
+  it("rounding past every digit of an integer is zero", () => {
+    expect(result("round(5, -10000000)")).toBe(0);
+    expect(result("round(-5, -100000000000)")).toBe(0);
+    expect(result("round(5.5, -10000000)")).toBe(0);
+  });
+
+  it("integers round to tens, half to even", () => {
+    const cases: Record<string, number> = {
+      "round(123456789, -3)": 123457000,
+      "round(25, -1)": 20,
+      "round(35, -1)": 40,
+      "round(-25, -1)": -20,
+      "round(-26, -1)": -30,
+      "round(50, -2)": 0,
+      "round(51, -2)": 100,
+      "round(7, 2)": 7,
+    };
+    for (const [expression, expected] of Object.entries(cases)) expect(result(expression), expression).toBe(expected);
+  });
+
+  it("a fractional power of a negative number is a domain error", () => {
+    expect(() => result("(-8) ** (1/3)")).toThrow("math domain error");
+  });
+
+  it("names every object has are not functions or constants", () => {
+    for (const name of ["constructor", "toString", "__proto__"]) {
+      expect(() => result(name)).toThrow("name not allowed");
+      expect(() => result(`${name}(1)`)).toThrow("function not allowed");
+    }
+  });
+
+  it("deeply nested arguments", () => {
+    let nested = "1";
+    for (let depth = 0; depth < 40; depth++) nested = `abs((${nested}) + 1)`;
+    expect(result(nested)).toBe(41);
+  });
+
+  it("a list is only a whole argument", () => {
+    expect(result("sum([1, 2], (3))")).toBe(6);
+    expect(result("max((1, 2))")).toBe(2);
+    expect(() => result("sum([1, 2] * 2)")).toThrow("expression node not allowed: List");
+    expect(() => result("sum((1, 2) + 2)")).toThrow("expression node not allowed: Tuple");
+  });
+});

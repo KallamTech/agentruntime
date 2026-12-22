@@ -48,7 +48,7 @@ export function countText(text: string | null | undefined): number {
     cache.set(key, hit);
     return hit;
   }
-  const count = getEncoder().encode(text).length;
+  const count = getEncoder().encode(text, [], []).length;
   remember(cache, key, count, cache === textCounts ? TEXT_CACHE_SIZE : BIG_CACHE_SIZE);
   return count;
 }

@@ -17,6 +17,7 @@ import {
   type ToolSet,
   ToolPolicy,
 } from "./host.js";
+import type { ResultStore } from "./results.js";
 import { isOpenAITransportError } from "./retry.js";
 import type { AgentRuntime } from "./runtime.js";
 import { MemoryThreadStore, type ThreadStore } from "./threads.js";
@@ -145,11 +146,13 @@ export function makeHost(
   });
 }
 
-export interface CreateAgentOptions extends Omit<MakeHostOptions, "prompts" | "external"> {
-  /** The agent's instructions. */
+export interface CreateAgentOptions extends Omit<MakeHostOptions, "external"> {
+  /** The agent's instructions; `prompts`, when given, takes its place. */
   systemPrompt?: string;
   /** Where threads are kept: in memory unless given (`PostgresThreadStore`: runs survive restarts). */
   threads?: ThreadStore;
+  /** Where large tool results are kept (`PostgresResultStore`); none unless given. */
+  results?: ResultStore | null;
 }
 
 /** An agent over `model` and `tools`; the other options go to the host (`EngineHost`). */
@@ -158,12 +161,12 @@ export function createAgent(
   tools?: EngineTool[] | ToolProvider | null,
   options: CreateAgentOptions = {},
 ): AgentRuntime {
-  const { systemPrompt, threads, ...hostOptions } = options;
+  const { systemPrompt, prompts, threads, results, ...hostOptions } = options;
   const host = makeHost(model, tools, {
     ...hostOptions,
-    prompts: new StaticPrompts({ system: systemPrompt ?? DEFAULT_SYSTEM_PROMPT }),
+    prompts: prompts ?? new StaticPrompts({ system: systemPrompt ?? DEFAULT_SYSTEM_PROMPT }),
   });
-  return createAgentRuntime(threads ?? new MemoryThreadStore(), { host });
+  return createAgentRuntime(threads ?? new MemoryThreadStore(), { host, results });
 }
 
 /** The name `model` was made for, `"scripted"` when it names none. */

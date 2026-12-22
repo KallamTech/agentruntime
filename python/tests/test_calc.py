@@ -145,3 +145,49 @@ class TestBatchTool:
     def test_rejects_oversized_batch(self):
         r = self._tool().invoke({"expressions": ["1"] * 51})
         assert "error" in r and "batch too large" in r["error"]
+
+
+class TestBounds:
+    def test_rounding_past_every_digit_of_an_integer_is_zero(self):
+        assert evaluate_expression("round(5, -10000000)")["result"] == 0
+        assert evaluate_expression("round(-5, -100000000000)")["result"] == 0
+        assert evaluate_expression("round(5.5, -10000000)")["result"] == 0
+
+    def test_integers_round_to_tens_half_to_even(self):
+        cases = {
+            "round(123456789, -3)": 123457000,
+            "round(25, -1)": 20,
+            "round(35, -1)": 40,
+            "round(-25, -1)": -20,
+            "round(-26, -1)": -30,
+            "round(50, -2)": 0,
+            "round(51, -2)": 100,
+            "round(7, 2)": 7,
+        }
+        for expression, expected in cases.items():
+            assert evaluate_expression(expression)["result"] == expected, expression
+
+    def test_a_fractional_power_of_a_negative_number_is_a_domain_error(self):
+        with pytest.raises(ValueError, match="math domain error"):
+            evaluate_expression("(-8) ** (1/3)")
+
+    def test_names_every_object_has_are_not_functions_or_constants(self):
+        for name in ("constructor", "toString", "__proto__"):
+            with pytest.raises(_CalcError, match="name not allowed"):
+                evaluate_expression(name)
+            with pytest.raises(_CalcError, match="function not allowed"):
+                evaluate_expression(f"{name}(1)")
+
+    def test_deeply_nested_arguments(self):
+        nested = "1"
+        for _ in range(40):
+            nested = f"abs(({nested}) + 1)"
+        assert evaluate_expression(nested)["result"] == 41
+
+    def test_a_list_is_only_a_whole_argument(self):
+        assert evaluate_expression("sum([1, 2], (3))")["result"] == 6
+        assert evaluate_expression("max((1, 2))")["result"] == 2
+        with pytest.raises(_CalcError, match="expression node not allowed: List"):
+            evaluate_expression("sum([1, 2] * 2)")
+        with pytest.raises(_CalcError, match="expression node not allowed: Tuple"):
+            evaluate_expression("sum((1, 2) + 2)")

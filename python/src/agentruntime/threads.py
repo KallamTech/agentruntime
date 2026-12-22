@@ -12,6 +12,7 @@ Any process can add to the inbox; only one run at a time can hold the thread.
 from __future__ import annotations
 
 import asyncio
+import hashlib
 import json
 import logging
 import time
@@ -19,7 +20,7 @@ from dataclasses import asdict, dataclass, replace
 from typing import Protocol
 
 from agentruntime.messages import FORMAT, from_json, to_json
-from agentruntime.schema import setup_schema
+from agentruntime.schema import pg_json, pg_text, setup_schema
 
 log = logging.getLogger(__name__)
 
@@ -45,10 +46,15 @@ _RUN_KEYS = (("id", str), ("owner", str), ("state", str), ("started_at", (int, f
 
 def _encoded_entry(entry: dict) -> str:
     encoded = json.dumps(entry, ensure_ascii=False, separators=(",", ":"))
-    size = len(encoded.encode())
+    size = len(encoded.encode("utf-8", "surrogatepass"))
     if size > INBOX_ENTRY_LIMIT:
         raise InboxEntryTooLarge(f"inbox entry of {size} bytes; the limit is {INBOX_ENTRY_LIMIT}")
     return encoded
+
+
+def _entry_key(entry: dict) -> str:
+    encoded = json.dumps(entry, sort_keys=True).encode()
+    return hashlib.sha256(encoded).hexdigest()
 
 
 RUNNING = "running"
@@ -114,6 +120,11 @@ class RunSignals:
 
 
 class ThreadStore(Protocol):
+    """Where threads are kept. A store may also have ``peek_inbox(thread_id, run_id, owner)``,
+    the waiting entries as ``(key, entry)`` in order, and ``drop_from_inbox(thread_id, keys,
+    run_id, owner)``, which removes the first entry of each key and says whether any wait still;
+    a run then takes its messages out only once they are saved. Without them it uses ``take``."""
+
     async def load(self, thread_id: str) -> tuple[dict, int] | None:
         """``(document, version)`` of the thread, or None if it has none yet."""
         ...
@@ -372,6 +383,36 @@ class MemoryThreadStore:
             return []
         return self._inbox.pop(thread_id, [])
 
+    async def peek_inbox(
+        self, thread_id: str, run_id: str | None = None, owner: str | None = None
+    ) -> list[tuple[str, dict]]:
+        await asyncio.sleep(0)
+        if self._held_by_other(thread_id, run_id, owner):
+            return []
+        return [(_entry_key(entry), entry) for entry in self._inbox.get(thread_id, [])]
+
+    async def drop_from_inbox(
+        self,
+        thread_id: str,
+        keys: list[str],
+        run_id: str | None = None,
+        owner: str | None = None,
+    ) -> bool:
+        await asyncio.sleep(0)
+        if self._held_by_other(thread_id, run_id, owner):
+            return False
+        left = list(keys)
+        kept = []
+        for entry in self._inbox.pop(thread_id, []):
+            key = _entry_key(entry)
+            if key in left:
+                left.remove(key)
+            else:
+                kept.append(entry)
+        if kept:
+            self._inbox[thread_id] = kept
+        return bool(kept)
+
     async def request_stop(self, thread_id: str, run_id: str) -> bool:
         await asyncio.sleep(0)
         current = RunInfo.of(self._runs.get(thread_id))
@@ -427,6 +468,10 @@ def _signals_of(row) -> RunSignals | None:
     return RunSignals(inbox=bool(row[0]), stop=bool(row[1])) if row else None
 
 
+# An inbox entry's key: Postgres reads and drops by its own text of it.
+_ENTRY_KEY = "encode(sha256(convert_to(entry::text, 'UTF8')), 'hex')"
+
+
 class PostgresThreadStore:
     """``agent_threads`` in the connection's search path, on a psycopg ``AsyncConnectionPool``.
 
@@ -458,7 +503,13 @@ class PostgresThreadStore:
         run_id: str | None = None,
         owner: str | None = None,
     ) -> RunSignals | None:
-        params = {"t": thread_id, "v": version, "d": document, "run": run_id, "owner": owner}
+        params = {
+            "t": thread_id,
+            "v": version,
+            "d": pg_json(document),
+            "run": run_id,
+            "owner": owner,
+        }
         async with self._pool.connection() as conn:
             if run_id is None:
                 cur = await conn.execute(
@@ -516,7 +567,7 @@ class PostgresThreadStore:
                 """
                 + _SIGNALS,
                 {
-                    "p": progress,
+                    "p": pg_json(progress),
                     "n": next_step,
                     "v": version,
                     "t": thread_id,
@@ -570,7 +621,7 @@ class PostgresThreadStore:
                 {
                     "t": thread_id,
                     "empty": json.dumps({"format": FORMAT, "values": {"messages": []}}),
-                    "run": run.to_json(),
+                    "run": pg_json(run.to_json()),
                     "id": run.id,
                     "owner": run.owner,
                     "rid": replacing.id if replacing else None,
@@ -594,7 +645,7 @@ class PostgresThreadStore:
                 """,
                 {
                     "t": thread_id,
-                    "run": run.to_json(),
+                    "run": pg_json(run.to_json()),
                     "id": run.id,
                     "owner": run.owner,
                     "state": run.state,
@@ -607,7 +658,8 @@ class PostgresThreadStore:
     async def enqueue(
         self, thread_id: str, entry: dict, run_id: str | None = None
     ) -> RunInfo | None:
-        params = {"e": _encoded_entry(entry), "t": thread_id, "run": run_id, "limit": INBOX_LIMIT}
+        encoded = pg_json(pg_text(_encoded_entry(entry)))
+        params = {"e": encoded, "t": thread_id, "run": run_id, "limit": INBOX_LIMIT}
         async with self._pool.connection() as conn:
             cur = await conn.execute(
                 """
@@ -652,6 +704,56 @@ class PostgresThreadStore:
             )
             row = await cur.fetchone()
         return list(row[0]) if row else []
+
+    async def peek_inbox(
+        self, thread_id: str, run_id: str | None = None, owner: str | None = None
+    ) -> list[tuple[str, dict]]:
+        async with self._pool.connection() as conn:
+            cur = await conn.execute(
+                f"""
+                SELECT {_ENTRY_KEY}, entry
+                FROM agent_threads, jsonb_array_elements(inbox) WITH ORDINALITY AS i(entry, at)
+                WHERE thread_id = %(t)s
+                  AND (%(run)s::text IS NULL OR run->>'id' = %(run)s::text)
+                  AND (%(owner)s::text IS NULL OR run->>'owner' = %(owner)s::text)
+                ORDER BY at
+                """,
+                {"t": thread_id, "run": run_id, "owner": owner},
+            )
+            return [(key, entry) for key, entry in await cur.fetchall()]
+
+    async def drop_from_inbox(
+        self,
+        thread_id: str,
+        keys: list[str],
+        run_id: str | None = None,
+        owner: str | None = None,
+    ) -> bool:
+        async with self._pool.connection() as conn:
+            cur = await conn.execute(
+                f"""
+                UPDATE agent_threads
+                SET inbox = (
+                    SELECT coalesce(jsonb_agg(entry ORDER BY at), '[]'::jsonb)
+                    FROM (
+                        SELECT entry, at, {_ENTRY_KEY} AS key,
+                               row_number() OVER (PARTITION BY {_ENTRY_KEY} ORDER BY at) AS nth
+                        FROM jsonb_array_elements(inbox) WITH ORDINALITY AS i(entry, at)
+                    ) waiting
+                    WHERE nth > (
+                        SELECT count(*) FROM unnest(%(keys)s::text[]) AS r(key)
+                        WHERE r.key = waiting.key
+                    )
+                )
+                WHERE thread_id = %(t)s
+                  AND (%(run)s::text IS NULL OR run->>'id' = %(run)s::text)
+                  AND (%(owner)s::text IS NULL OR run->>'owner' = %(owner)s::text)
+                RETURNING inbox <> '[]'::jsonb
+                """,
+                {"t": thread_id, "keys": keys, "run": run_id, "owner": owner},
+            )
+            row = await cur.fetchone()
+        return bool(row and row[0])
 
     async def request_stop(self, thread_id: str, run_id: str) -> bool:
         async with self._pool.connection() as conn:

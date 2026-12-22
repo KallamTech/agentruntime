@@ -8,7 +8,15 @@ from typing import Any
 from langchain_core.language_models import BaseChatModel
 
 from agentruntime.graph import create_agent_runtime
-from agentruntime.host import PLAN_TOOLS, EngineHost, ToolPolicy, ToolRequest, ToolSet
+from agentruntime.host import (
+    PLAN_TOOLS,
+    EngineHost,
+    PromptProvider,
+    ToolPolicy,
+    ToolRequest,
+    ToolSet,
+)
+from agentruntime.results import ResultStore
 from agentruntime.retry import is_openai_transport_error
 from agentruntime.runtime import AgentRuntime
 from agentruntime.threads import MemoryThreadStore, ThreadStore
@@ -97,7 +105,7 @@ def make_host(
     *,
     policy: ToolPolicy | None = None,
     external: frozenset[str] = frozenset(),
-    prompts: StaticPrompts | None = None,
+    prompts: PromptProvider | None = None,
     **components: Any,
 ) -> EngineHost:
     """An ``EngineHost`` over ``model`` and ``tools`` (a list, or any tool provider).
@@ -125,24 +133,29 @@ def create_agent(
     tools: list | None = None,
     *,
     system_prompt: str = DEFAULT_SYSTEM_PROMPT,
+    prompts: PromptProvider | None = None,
     threads: ThreadStore | None = None,
+    results: ResultStore | None = None,
     policy: ToolPolicy | None = None,
     **components: Any,
 ) -> AgentRuntime:
     """An agent over ``model`` (a chat model, or a name such as ``"openai:gpt-4.1-mini"``) and ``tools``.
 
     Threads are kept in memory unless ``threads`` is given (``PostgresThreadStore``):
-    then runs survive restarts. ``components`` go to the host
+    then runs survive restarts. ``prompts`` takes the place of ``system_prompt``; with
+    ``results``, large tool results are kept there (:mod:`agentruntime.results`). ``components`` go to the host
     (``EngineHost``), ``limits`` and ``models`` included.
     """
     host = make_host(
         chat_model(model),
         tools,
         policy=policy,
-        prompts=StaticPrompts(system=system_prompt),
+        prompts=prompts or StaticPrompts(system=system_prompt),
         **components,
     )
-    return create_agent_runtime(threads if threads is not None else MemoryThreadStore(), host=host)
+    return create_agent_runtime(
+        threads if threads is not None else MemoryThreadStore(), host=host, results=results
+    )
 
 
 def chat_model(model: BaseChatModel | str) -> BaseChatModel:

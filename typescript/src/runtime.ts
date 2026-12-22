@@ -18,8 +18,10 @@ import type { Configurable, RunConfig } from "./context.js";
 import {
   abortable,
   abortReason,
+  after,
   type Canceller,
   CancelledError,
+  type InboxHint,
   isCancelled,
   linkedController,
   scope,
@@ -295,9 +297,20 @@ export function currentOwner(): string | null {
   return scope().inbox?.owner ?? null;
 }
 
-export function inboxTaken(): void {
+/**
+ * The messages waiting for the run, in order. They leave the inbox once the step that reads them
+ * is saved; with a store that can't do that, and outside a run, now (SPEC §6.2).
+ */
+export async function readInbox(inbox: ThreadStore, threadId: string, runId: string | null): Promise<InboxEntry[]> {
   const hint = scope().inbox;
+  let entries: InboxEntry[];
+  if (hint && inbox.peekInbox && inbox.dropFromInbox) {
+    const waiting = await inbox.peekInbox(threadId, runId, currentOwner());
+    hint.read = waiting.map(([key]) => key);
+    entries = waiting.map(([, entry]) => entry);
+  } else entries = await inbox.take(threadId, runId, currentOwner());
   if (hint) hint.waiting = false;
+  return entries;
 }
 
 /** The running tool call is still making progress (events it emits count too). */
@@ -416,11 +429,11 @@ export function inBackground<T>(job: () => Promise<T>): Promise<T> {
   return task;
 }
 
-async function awaitBackground(jobs: Set<Promise<unknown>>): Promise<void> {
+async function awaitBackground(jobs: Set<Promise<unknown>>, signal?: AbortSignal): Promise<void> {
   while (jobs.size) {
     const pending = [...jobs];
     for (const job of pending) jobs.delete(job);
-    await Promise.allSettled(pending);
+    await abortable(Promise.allSettled(pending), signal);
   }
 }
 
@@ -506,6 +519,10 @@ export type Route = (state: Record<string, unknown>, config: RunConfig) => strin
 
 const WAIT_POLL_SECONDS = 3.0;
 const HOLD_CHECK_SECONDS = 30.0;
+/** A run whose end can't be recorded tries again after a wait that doubles up to this. */
+const END_RETRY_MAX_SECONDS = 5.0;
+/** In the saved progress: the inbox entries the saved step read, until they leave the inbox. */
+const INBOX_READ_KEY = "inbox_read";
 
 /** An owner id for this runtime: the host name and a fresh suffix. */
 export function processOwnerId(): string {
@@ -667,7 +684,7 @@ class Saver {
 /** The run's time limit: aborts the run when it passes, and can be moved. */
 class RunLimit {
   expired = false;
-  private timer: ReturnType<typeof setTimeout> | null = null;
+  private cancelTimer = () => {};
   private generation = 0;
 
   constructor(
@@ -687,13 +704,12 @@ class RunLimit {
       this.controller.abort(new RunLimitExpired());
     };
     if (seconds <= 0) queueMicrotask(expire);
-    else this.timer = setTimeout(expire, seconds * 1000);
+    else this.cancelTimer = after(seconds * 1000, expire);
   }
 
   clear(): void {
     this.generation += 1;
-    if (this.timer !== null) clearTimeout(this.timer);
-    this.timer = null;
+    this.cancelTimer();
   }
 }
 
@@ -909,11 +925,15 @@ export class AgentRuntime {
     if (run.owner === this.ownerId || this.running.has(run.id) || this.active.has(run.id)) throw new ThreadBusy(run);
     this.active.add(run.id);
     try {
-      await this.freshLease();
+      return await this.adoptReserved(threadId, run);
     } catch (error) {
       this.active.delete(run.id);
       throw error;
     }
+  }
+
+  private async adoptReserved(threadId: string, run: RunInfo): Promise<RunInfo> {
+    await this.freshLease();
     const adopted = new RunInfo({
       id: run.id,
       owner: this.ownerId,
@@ -931,7 +951,6 @@ export class AgentRuntime {
       current.state !== RUNNING ||
       !(await this.threads.claim(threadId, adopted, { replacing: run }))
     ) {
-      this.active.delete(run.id);
       throw new ThreadBusy(current);
     }
     log.warn(`run.adopt thread=${threadId} run=${run.id} from=${run.owner} takeovers=${adopted.takeovers}`);
@@ -977,6 +996,7 @@ export class AgentRuntime {
         gate: undefined,
         inJob: undefined,
         stopCheck: undefined,
+        spend: undefined,
       },
       async () => {
         try {
@@ -1189,8 +1209,17 @@ export class AgentRuntime {
       began: options.began ?? false,
     });
     this.active.add(run.id);
-    if (await this.threads.claim(threadId, run)) return run;
-    this.active.delete(run.id);
+    try {
+      if (!(await this.threads.claim(threadId, run))) await this.takeOver(threadId, run);
+    } catch (error) {
+      this.active.delete(run.id);
+      throw error;
+    }
+    return run;
+  }
+
+  /** Claim the thread for `run` from a run that is gone; ThreadBusy when it is alive. */
+  private async takeOver(threadId: string, run: RunInfo): Promise<void> {
     const current = await this.threads.runOf(threadId);
     let replacing: RunInfo | null = null;
     if (current && current.state === RUNNING) {
@@ -1198,12 +1227,9 @@ export class AgentRuntime {
       replacing = current;
       log.warn(`run.takeover thread=${threadId} run=${run.id} from=${current.id} owner=${current.owner}`);
     }
-    this.active.add(run.id);
     if (!(await this.threads.claim(threadId, run, { replacing }))) {
-      this.active.delete(run.id);
       throw new ThreadBusy(await this.threads.runOf(threadId));
     }
-    return run;
   }
 
   private async begin(input: RunInput, config: RunConfig): Promise<[RunInfo | null, ThreadState]> {
@@ -1216,9 +1242,19 @@ export class AgentRuntime {
         throw new NothingToResume(`thread ${threadId} has no pending pause`);
       }
       if (input === null && thread.pending !== null) {
+        const held = await this.heldHere(threadId, runId);
+        if (held) {
+          await this.end(threadId, held, PAUSED, { step: thread.next });
+          this.active.delete(runId);
+        }
         throw new NothingToContinue(`thread ${threadId} is waiting for an answer`);
       }
-      if (input === null && (!thread.next || thread.next === END) && !truthy(thread.values.jobs)) {
+      if (
+        input === null &&
+        (!thread.next || thread.next === END) &&
+        !truthy(thread.values.jobs) &&
+        !(await this.heldHere(threadId, runId))
+      ) {
         return [null, thread];
       }
     } else if ("deliveries" in input) {
@@ -1231,10 +1267,8 @@ export class AgentRuntime {
     this.running.add(runId);
     let run: RunInfo;
     try {
-      const held = await this.threads.runOf(threadId);
-      const kept =
-        held && held.id === runId && held.owner === this.ownerId && held.state === RUNNING ? held.startedAt : null;
-      run = await this.claimRun(config, runId, { began: true, startedAt: kept });
+      const held = await this.recordedHere(threadId, runId);
+      run = await this.claimRun(config, runId, { began: true, startedAt: held?.startedAt });
     } catch (error) {
       this.running.delete(runId);
       throw error;
@@ -1250,6 +1284,17 @@ export class AgentRuntime {
     }
     log.info(`run.start thread=${threadId} run=${run.id} kind=${kindOf(input)} next=${thread.next}`);
     return [run, thread];
+  }
+
+  /** The thread's record, when it says `runId` is running in this runtime. */
+  private async recordedHere(threadId: string, runId: string): Promise<RunInfo | null> {
+    const run = await this.threads.runOf(threadId);
+    return run && run.id === runId && run.owner === this.ownerId && run.state === RUNNING ? run : null;
+  }
+
+  /** The record of `runId`, claimed or adopted by this runtime and not being driven. */
+  private async heldHere(threadId: string, runId: string): Promise<RunInfo | null> {
+    return this.running.has(runId) ? null : this.recordedHere(threadId, runId);
   }
 
   private async end(
@@ -1287,7 +1332,7 @@ export class AgentRuntime {
     const where: Where = { step: null, run, checked: -Infinity, writesSeen: 0 };
     let outcome = "error";
     const background = new Set<Promise<unknown>>();
-    const inbox = { waiting: true, owner: run.owner };
+    const inbox: InboxHint = { waiting: true, owner: run.owner, read: [] };
     const runLocal = new Map<unknown, unknown>([["resumed", input instanceof Resume]]);
     this.forgetOldJobs();
     let openJobs = this.jobsByThread.get(threadId);
@@ -1320,10 +1365,11 @@ export class AgentRuntime {
     return withScope(
       { background, inbox, runLocal, jobs, stopCheck, ...shared, ...(spend ? { spend } : {}) },
       async () => {
+        let retryIn = 0;
         try {
           let result = await this.runSteps(input, config, thread, where);
           while (!result.pending) {
-            await awaitBackground(background);
+            await awaitBackground(background, controller.signal);
             if (truthy(result.values.jobs)) {
               await this.waitForNews(threadId, config, run, result.values, jobs, limit);
               inbox.waiting = true;
@@ -1336,10 +1382,17 @@ export class AgentRuntime {
             }
             await this.stillHeld(threadId, run);
             inbox.waiting = true;
+            const answered = result.version;
             result = await this.runSteps(DRAIN, config, result, where);
+            if (result.version > answered) retryIn = 0;
+            else {
+              retryIn = Math.min(END_RETRY_MAX_SECONDS, retryIn * 2 || 0.05);
+              await waitUnlessStopped(retryIn, controller.signal);
+            }
           }
           if (result.pending) {
-            await awaitBackground(background);
+            limit.clear();
+            await awaitBackground(background, controller.signal);
             await this.end(threadId, run, PAUSED, { step: result.next });
           }
           outcome = result.pending ? "paused" : "finished";
@@ -1412,6 +1465,11 @@ export class AgentRuntime {
     const holder = where.run;
     const saver = new Saver(this.threads, threadId, thread.version, holder.id, holder.owner);
     const signal = scope().signal;
+    const inbox = scope().inbox;
+    const jobs = scope().jobs;
+    const alreadyRead = thread.progress[INBOX_READ_KEY] as string[] | undefined;
+    delete thread.progress[INBOX_READ_KEY];
+    await this.dropFromInbox(threadId, holder, alreadyRead);
     let step: string;
     let answers: Record<string, unknown[]>;
     let progress: Record<string, unknown>;
@@ -1444,11 +1502,17 @@ export class AgentRuntime {
     }
     let taken = 0;
     try {
+      if (unsaved) {
+        saver.save(values, step, progress, null, answers);
+        await saver.flush();
+        unsaved = false;
+      }
       while (step !== END) {
         if (taken >= this.maxSteps) throw new StepLimitReached(`run stopped after ${taken} steps`);
         if (step === this.inboxStep) await saver.flush();
         await this.checkHold(threadId, where, saver);
         where.step = step;
+        if (inbox) inbox.read = [];
         const current: StepRun = {
           name: step,
           answers,
@@ -1481,20 +1545,26 @@ export class AgentRuntime {
         } finally {
           recordStep(step, (performance.now() - started) / 1000);
         }
-        const changed = unsaved || changes(values, update ?? {}) || truthy(current.progress) || truthy(answers);
+        const read = inbox?.read ?? [];
+        const handed = Boolean(jobs?.handed.length);
+        const changed =
+          changes(values, update ?? {}) || truthy(current.progress) || truthy(answers) || read.length > 0 || handed;
         answers = {};
         progress = {};
         applyUpdate(values, update ?? {});
         taken += 1;
         step = this.routes[step]!(values, config);
-        if (changed) {
-          saver.save(values, step, {});
-          unsaved = false;
+        if (changed) saver.save(values, step, read.length ? { [INBOX_READ_KEY]: read } : {});
+        if (read.length || handed) {
+          await saver.flush();
+          jobs?.settle();
+          await this.dropFromInbox(threadId, holder, read);
         }
       }
       await saver.flush();
       return threadState({ values, pending: null, version: saver.version, next: END });
     } catch (error) {
+      jobs?.takeBack();
       try {
         if (unsaved) saver.save(values, step, progress, null, answers);
         await saver.flush();
@@ -1504,6 +1574,14 @@ export class AgentRuntime {
       saver.closed = true;
       throw error;
     }
+  }
+
+  /** Take saved messages out of the inbox. */
+  private async dropFromInbox(threadId: string, run: RunInfo, keys: string[] | undefined): Promise<void> {
+    if (!keys?.length || !this.threads.dropFromInbox) return;
+    const waiting = await this.threads.dropFromInbox(threadId, keys, run.id, run.owner);
+    const inbox = scope().inbox;
+    if (waiting && inbox) inbox.waiting = true;
   }
 
   private forgetOldJobs(): void {
@@ -1555,6 +1633,7 @@ export class AgentRuntime {
     if (!(await this.threads.renewRun(threadId, run.with({ startedAt: at })))) {
       throw new RunLost(`thread ${threadId} is now held by another run`);
     }
+    run.startedAt = at;
     if (this.maxRunSeconds) limit.reschedule(this.maxRunSeconds);
     return at;
   }

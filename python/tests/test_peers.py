@@ -16,8 +16,10 @@ from agentruntime.modules import ModularTools, module_of  # noqa: E402
 from agentruntime.peers import (  # noqa: E402
     CANCELED,
     COMPLETED,
+    FAILED,
     INPUT_REQUIRED,
     REJECTED,
+    SUBMITTED,
     UNREACHABLE,
     BoardPrompts,
     Grant,
@@ -613,6 +615,245 @@ async def test_board_entries_reach_members_through_the_room_creator(tmp_path):
             await n.stop()
 
 
+def _room_of_three():
+    from agentruntime.peers import board as boards
+    from agentruntime.peers.identity import Identity
+
+    ann, ben, cat = (Identity.generate(name) for name in ("Ann", "Ben", "Cat"))
+    members = [{"id": m.id, "name": m.name, "key": b64(m.public_key)} for m in (ben, cat)]
+    doc = boards.new_room(ann, "R", members)
+    return (ann, ben, cat), [boards.Board(doc) for _ in range(3)]
+
+
+def _pull(asker, asker_id, source, source_id, limit=None):
+    complete = source.complete(source_id)
+    entries = source.since(asker.complete(asker_id), limit, complete)
+    return asker.merge_pulled(entries, complete)
+
+
+def test_an_entry_that_arrives_ahead_of_older_ones_hides_none_of_them():
+    (ann, ben, cat), (anns, bens, cats) = _room_of_three()
+    for i in range(5):
+        anns.write(ann, f"k{i}", "x")
+    latest, _ = anns.write(ann, "k5", "x")
+    bens.merge([latest])
+    cats.merge([latest])
+
+    assert not _pull(cats, cat.id, bens, ben.id)
+    assert list(cats.entries[ann.id]) == ["k5"]
+    assert _pull(bens, ben.id, anns, ann.id, limit=3)
+    assert _pull(bens, ben.id, anns, ann.id, limit=3)
+    assert _pull(cats, cat.id, bens, ben.id)
+    assert bens.entries == cats.entries == anns.entries
+    assert not _pull(cats, cat.id, bens, ben.id)
+
+
+def test_a_cut_pull_brings_what_is_complete_before_what_is_ahead():
+    (ann, ben, cat), (anns, bens, cats) = _room_of_three()
+    ahead = [anns.write(ann, f"k{i}", "x")[0] for i in range(4)][1:]
+    bens.merge(ahead)
+    own, _ = bens.write(ben, "mine", "y")
+    assert bens.since({}, 1, bens.complete(ben.id)) == [own]
+
+
+def test_a_pull_from_a_device_that_says_nothing_of_completeness():
+    (ann, ben, cat), (anns, bens, _) = _room_of_three()
+    for i in range(3):
+        anns.write(ann, f"k{i}", "x")
+    assert bens.merge_pulled(anns.since({}))
+    assert bens.complete(ben.id) == {ann.id: 3}
+    assert type(bens).from_json(bens.to_json()) == bens
+
+
+async def test_one_address_can_not_hold_every_handshake(tmp_path):
+    a = node(tmp_path, "Alice")
+    await a.start()
+    opened = []
+    try:
+        port = int(a.addresses[0].rpartition(":")[2])
+        for _ in range(wire.MAX_HANDSHAKES_PER_ADDRESS + 1):
+            reader, writer = await asyncio.open_connection(
+                "127.0.0.1", port, ssl=wire.client_context()
+            )
+            opened.append(writer)
+            first = await reader.read(1)
+            assert (first == b"") == (len(opened) > wire.MAX_HANDSHAKES_PER_ADDRESS)
+        for writer in opened:
+            writer.close()
+        await until(lambda: a._handshakes == 0 and not a._handshakes_from)
+    finally:
+        for writer in opened:
+            writer.close()
+        await a.stop()
+
+
+async def test_a_renamed_node_keeps_its_keys_and_a_peer_calls_it_that_once_told(tmp_path):
+    a, b, c = node(tmp_path, "Alice"), node(tmp_path, "Bob"), node(tmp_path, "Carol")
+    for n in (a, b, c):
+        await n.start()
+    try:
+        await pair(a, b)
+        await pair(b, c)
+        await a.stop()
+        same = PeerNode(tmp_path / "Alice", name="Alicia", listen="127.0.0.1:0")
+        assert (same.name, same.id) == ("Alice", a.id)
+        renamed = PeerNode(tmp_path / "Alice", name="Alicia", listen="127.0.0.1:0", rename=True)
+        assert (renamed.name, renamed.id) == ("Alicia", a.id)
+        assert [p["name"] for p in renamed.peers.values()] == ["Bob"]
+
+        with pytest.raises(PeerError, match="another paired peer is called carol"):
+            b.rename_peer("Alice", "carol")
+        with pytest.raises(PeerError, match="a peer needs a name"):
+            b.rename_peer("Alice", "  ")
+        b.rename_peer("Alice", "Alicia")
+        assert b.resolve("Alicia") == a.id
+        with pytest.raises(PeerError):
+            b.resolve("Alice")
+    finally:
+        await b.stop()
+        await c.stop()
+
+
+async def test_a_screen_host_refuses_a_rolled_back_store(tmp_path):
+    from agentruntime.peers.screens import ScreenHost
+    from agentruntime.peers.store import PeerStoreError
+
+    kept: list = [None]
+    key = os.urandom(32)
+
+    async def on_link(link):
+        pass
+
+    def host():
+        return ScreenHost(
+            tmp_path / "host",
+            name="Floor",
+            relay="tcp://127.0.0.1:9",
+            on_link=on_link,
+            store_key=key,
+            generation=(lambda: kept[0], lambda g: kept.__setitem__(0, g)),
+        )
+
+    first = host()
+    assert kept[0] >= 1 and host().id == first.id
+    kept[0] += 1
+    with pytest.raises(PeerStoreError, match="rolled back"):
+        host()
+
+
+def test_only_addresses_in_numbers_are_announced():
+    import socket
+
+    from agentruntime.peers.discovery import announced_addresses
+
+    given = ["floor.example:7000", "[fd00::1]:7000", "127.0.0.1:7000", "192.168.1.5:7000"]
+    assert announced_addresses(given) == [socket.inet_aton("192.168.1.5")]
+    assert announced_addresses(given[:3]) == [socket.inet_aton("127.0.0.1")]
+
+
+async def test_a_member_added_to_a_room_gets_what_was_posted_before(tmp_path):
+    a, b = node(tmp_path, "Alice"), node(tmp_path, "Bob")
+    await a.start()
+    await b.start()
+    try:
+        await pair(a, b)
+        room = a.create_room("R", [])
+        for i in range(3):
+            await a.post(room, f"early{i}", "x")
+        last, _ = a.boards[room].write(a.identity, "late", "x")
+        a.set_members(room, ["Bob"])
+        await until(lambda: room in b.boards)
+        b.boards[room].merge([last])
+        await until(lambda: len(b.boards[room].entries.get(a.id, {})) == 4)
+    finally:
+        await a.stop()
+        await b.stop()
+
+
+async def test_a_request_the_peer_refuses_ends_and_its_thread_is_told(tmp_path):
+    told = []
+
+    async def on_reply(record, entry):
+        told.append(entry["delivery"]["content"])
+        return True
+
+    alice = node(tmp_path, "Alice", on_reply=on_reply)
+    bob = node(tmp_path, "Bob", limits=PeerLimits(max_request_chars=10))
+    await alice.start()
+    await bob.start()
+    try:
+        await pair(alice, bob)
+        request = await alice.ask("Bob", "x" * 11, thread_id="t1")
+        await until(lambda: alice.asked[request]["delivered"])
+        assert alice.asked[request]["state"] == FAILED
+        assert told == [f"[Request {request} to Bob failed on their device.]"]
+        with pytest.raises(PeerError, match="too long: at most 16000 characters"):
+            await alice.ask("Bob", "x" * 16_001, thread_id="t1")
+        assert len(alice.asked) == 1
+    finally:
+        await alice.stop()
+        await bob.stop()
+
+
+async def test_unpairing_ends_the_requests_waiting_on_that_peer(tmp_path):
+    told = []
+
+    async def on_reply(record, entry):
+        told.append(entry["delivery"]["content"])
+        return True
+
+    async def never(request):
+        await asyncio.sleep(3600)
+
+    alice = node(tmp_path, "Alice", on_reply=on_reply)
+    bob = answerer(tmp_path, [], approve=never)
+    await alice.start()
+    await bob.start()
+    try:
+        await pair(alice, bob)
+        bob.set_grant("Alice", Grant(modules=["docs"], approve="ask"))
+        request = await alice.ask("Bob", "Q", thread_id="t1")
+        await until(lambda: bob.answering and not alice.outbox)
+        alice.unpair("Bob")
+        await until(lambda: alice.asked[request]["delivered"])
+        assert alice.asked[request]["state"] == UNREACHABLE
+        assert told == [f"[Request {request} could not reach Bob's device.]"]
+        assert not alice.outbox
+    finally:
+        await alice.stop()
+        await bob.stop()
+
+
+async def test_a_request_the_peer_never_got_ends_once_its_mail_is_too_old(tmp_path):
+    limits = PeerLimits(poll_seconds=0.1)
+    alice, bob = node(tmp_path, "Alice", limits=limits), node(tmp_path, "Bob")
+    await alice.start()
+    await bob.start()
+    try:
+        await pair(alice, bob)
+        records = {
+            name: {
+                "id": name,
+                "peer": bob.id,
+                "text": "Q",
+                "thread_id": "t1",
+                "context": {},
+                "state": SUBMITTED,
+                "sent_at": int(time.time()) - days * 24 * 3600,
+                "answer": None,
+                "delivered": False,
+            }
+            for name, days in (("recent", 6), ("old", 8))
+        }
+        alice.asked.update(records)
+        await until(lambda: alice.asked["old"]["state"] == UNREACHABLE)
+        await until(lambda: "polled_at" in alice.asked["recent"] and not alice._polling)
+        assert alice.asked["recent"]["state"] == SUBMITTED
+    finally:
+        await alice.stop()
+        await bob.stop()
+
+
 async def test_forged_entries_are_dropped(tmp_path):
     a, b = node(tmp_path, "Alice"), node(tmp_path, "Bob")
     await a.start()
@@ -746,6 +987,16 @@ def _session(**kw):
 
 def _flip(text: str) -> str:
     return text[:-2] + ("A" if text[-2] != "A" else "B") + text[-1]
+
+
+def test_a_message_nested_too_deep_to_read_is_malformed():
+    from agentruntime.peers import ratchet as R
+
+    alice, bob = _session()
+    header, nonce, ct = alice.encrypt(b"[" * 200_000 + b"]" * 200_000)
+    envelope = {"h": b64(header), "n": b64(nonce), "ct": b64(ct)}
+    with pytest.raises(R.RatchetError, match="not from this session's peer"):
+        R.open_envelope(bob, "B", "A", envelope)
 
 
 def test_ratchet_messages_open_out_of_order_once_and_only_from_the_session_peer():
@@ -3595,6 +3846,90 @@ async def test_at_most_512_tokens_are_registered_and_a_request_past_them_is_refu
     finally:
         await alice.stop()
         await bob.stop()
+
+
+async def test_a_crash_while_an_accept_is_stored_leaves_the_pairing_or_the_request(tmp_path):
+    import shutil
+
+    from agentruntime.peers import ratchet as R
+
+    alice, bob = node(tmp_path, "Alice", relay=NO_RELAY), node(tmp_path, "Bob", relay=NO_RELAY)
+    envelope = await _sealed_request(alice, bob)
+    await alice.receive_mail(_request_token(alice), envelope)
+    await alice.allow(alice.contact_requests()[0])
+    accept = next(p for p in alice.contacts["posts"] if p["to"] == bob.id)
+    save, crashed = bob.store.save, []
+
+    def saving(name, value):
+        save(name, value)
+        crashed.append(tmp_path / f"crash{len(crashed)}")
+        shutil.copytree(tmp_path / "Bob", crashed[-1] / "Bob")
+
+    bob.store.save = saving
+    await bob.receive_mail(R.token_hash(accept["token"]), accept["envelope"], "item")
+    assert crashed
+    for folder in crashed:
+        again = node(folder, "Bob", relay=NO_RELAY)
+        await again.receive_mail(R.token_hash(accept["token"]), accept["envelope"], "item")
+        assert alice.id in again.peers and alice.id in again.ratchets
+        assert again.outgoing_requests() == []
+
+
+async def test_a_crash_while_a_request_is_allowed_leaves_the_pairing_or_the_request(tmp_path):
+    import shutil
+
+    alice, bob = node(tmp_path, "Alice", relay=NO_RELAY), node(tmp_path, "Bob", relay=NO_RELAY)
+    envelope = await _sealed_request(alice, bob)
+    await alice.receive_mail(_request_token(alice), envelope)
+    save, crashed = alice.store.save, []
+
+    def saving(name, value):
+        save(name, value)
+        crashed.append(tmp_path / f"crash{len(crashed)}")
+        shutil.copytree(tmp_path / "Alice", crashed[-1] / "Alice")
+
+    alice.store.save = saving
+    await alice.allow(alice.contact_requests()[0])
+    assert len(crashed) >= 3
+    for folder in crashed:
+        for again in (node(folder, "Alice", relay=NO_RELAY), node(folder, "Alice", relay=NO_RELAY)):
+            assert bob.id in again.peers and bob.id in again.ratchets
+            assert again.ratchets[bob.id] == alice.ratchets[bob.id]
+            assert again.contact_requests() == []
+            assert [p["to"] for p in again.contacts["posts"]] == [bob.id]
+            assert "pair" not in again.contacts["posts"][0]
+
+
+async def test_a_room_waiting_for_its_owner_holds_up_nothing_and_survives_a_restart(tmp_path):
+    asked, answer = [], asyncio.Event()
+
+    async def on_room(doc):
+        asked.append(doc["name"])
+        await answer.wait()
+        return doc["name"] != "No"
+
+    a, b = node(tmp_path, "Alice"), node(tmp_path, "Bob", on_room=on_room)
+    await a.start()
+    await b.start()
+    try:
+        await pair(a, b)
+        room, refused = a.create_room("Yes", ["Bob"]), a.create_room("No", ["Bob"])
+        await a.post(room, "k", "found")
+        await until(lambda: len(asked) == 2 and not a.outbox)
+        assert not b.boards
+        await b.stop()
+        b = node(tmp_path, "Bob", on_room=on_room)
+        await b.start()
+        await until(lambda: len(asked) == 4)
+        a.set_addresses("Bob", b.addresses)
+        b.set_addresses("Alice", a.addresses)
+        answer.set()
+        await until(lambda: room in b.boards and b.boards[room].have() == {a.id: 1})
+        await until(lambda: not b.invited)
+        assert refused not in b.boards
+    finally:
+        await a.stop()
+        await b.stop()
 
 
 async def test_ratchet_mail_before_the_accept_is_held_then_handled(tmp_path):

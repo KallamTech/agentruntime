@@ -4,6 +4,7 @@ from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
 from langchain_core.tools import tool
 from pydantic import BaseModel
 
+from agentruntime.host import EngineLimits
 from agentruntime.modules import module_of
 from agentruntime.task import SUBMIT_TOOL, Task, TaskSession, run_task
 from agentruntime.testing import ScriptedChatModel, StaticModels, make_host, tool_call
@@ -254,3 +255,19 @@ async def test_a_failed_runs_calls_are_still_reported():
         )
 
     assert [e["input_tokens"] for e in events if e.get("type") == "usage"] == [7]
+
+
+async def test_an_ask_answered_after_a_compaction_still_returns_its_answer():
+    class Summary:
+        async def summarize(self, summary, messages, *args, **kwargs):
+            return "What came before."
+
+    limits = EngineLimits(compact_threshold_tokens=1200, keep_tokens=300)
+    replies = [AIMessage(f"answer {n} " + "word " * 400) for n in range(6)]
+    model, host = _host(*replies, limits=limits, summarizer=Summary())
+    session = TaskSession(host, Task(instructions="Answer."))
+
+    texts = [(await session.ask(f"question {n} " + "word " * 400)).text for n in range(6)]
+
+    assert [t.split(" word")[0] for t in texts] == [f"answer {n}" for n in range(6)]
+    assert len(await session.messages()) < 12

@@ -14,7 +14,16 @@ import { createAgentRuntime } from "../src/graph.js";
 import type { EngineTool } from "../src/host.js";
 import { ModularTools, moduleOf, ToolModule } from "../src/modules.js";
 import { Board, entryValid, MAX_KEYS_PER_AUTHOR, newRoom, roomValid, signEntry, signRoom } from "../src/peers/board.js";
-import { Discovery, MAX_FOUND, type Nearby, PAIR_SERVICE, recognise, SERVICE, tag } from "../src/peers/discovery.js";
+import {
+  announcedAddresses,
+  Discovery,
+  MAX_FOUND,
+  type Nearby,
+  PAIR_SERVICE,
+  recognise,
+  SERVICE,
+  tag,
+} from "../src/peers/discovery.js";
 import {
   acceptFields,
   makeAddress,
@@ -56,6 +65,7 @@ import {
   type OutgoingRequest,
   boardModule,
   COMPLETED,
+  FAILED,
   INPUT_REQUIRED,
   type Pairing,
   type Peer,
@@ -71,6 +81,7 @@ import {
   readPresence,
   REJECTED,
   RpcError,
+  SUBMITTED,
   UNREACHABLE,
 } from "../src/peers/index.js";
 import { type AgentRuntime, InvalidDelivery } from "../src/runtime.js";
@@ -160,6 +171,11 @@ async function lastText(runtime: AgentRuntime, text: string): Promise<BaseMessag
   const history = await messages(runtime);
   return history.length && history[history.length - 1]!.content === text ? history : null;
 }
+
+const tellInto = (told: string[]) => async (_record: unknown, entry: Record<string, unknown>) => {
+  told.push(String((entry.delivery as Record<string, unknown>).content));
+  return true;
+};
 
 const delivered = (history: BaseMessage[]) =>
   history.filter((m) => ToolMessage.isInstance(m) && (m.additional_kwargs as Record<string, unknown>).delivery_id);
@@ -1819,6 +1835,127 @@ describe("hardening", () => {
     await expect(a.call("Bob", "toString", {})).rejects.toThrow(RpcError);
   });
 
+  const roomOfThree = () => {
+    const people = ["Ann", "Ben", "Cat"].map((name) => Identity.generate(name));
+    const members = people.slice(1).map((m) => ({ id: m.id, name: m.name, key: b64(m.publicKey) }));
+    const doc = newRoom(people[0]!, "R", members);
+    const [ann, ben, cat] = people.map((me) => ({ me, board: new Board(doc) }));
+    return { ann: ann!, ben: ben!, cat: cat! };
+  };
+  type Replica = ReturnType<typeof roomOfThree>["ann"];
+  const pull = (asker: Replica, source: Replica, limit = Infinity) => {
+    const complete = source.board.complete(source.me.id);
+    return asker.board.mergePulled(source.board.since(asker.board.complete(asker.me.id), limit, complete), complete);
+  };
+
+  it("hides no older entry behind one that arrives ahead of them", () => {
+    const { ann, ben, cat } = roomOfThree();
+    for (let i = 0; i < 5; i++) ann.board.write(ann.me, `k${i}`, "x");
+    const [latest] = ann.board.write(ann.me, "k5", "x");
+    ben.board.merge([latest]);
+    cat.board.merge([latest]);
+
+    expect(pull(cat, ben)).toBe(false);
+    expect(Object.keys(cat.board.entries[ann.me.id]!)).toEqual(["k5"]);
+    expect(pull(ben, ann, 3)).toBe(true);
+    expect(pull(ben, ann, 3)).toBe(true);
+    expect(pull(cat, ben)).toBe(true);
+    expect(ben.board.entries).toEqual(ann.board.entries);
+    expect(cat.board.entries).toEqual(ann.board.entries);
+    expect(pull(cat, ben)).toBe(false);
+  });
+
+  it("brings what is complete before what is ahead in a cut pull", () => {
+    const { ann, ben } = roomOfThree();
+    const written = [0, 1, 2, 3].map((i) => ann.board.write(ann.me, `k${i}`, "x")[0]);
+    ben.board.merge(written.slice(1));
+    const [own] = ben.board.write(ben.me, "mine", "y");
+    expect(ben.board.since({}, 1, ben.board.complete(ben.me.id))).toEqual([own]);
+  });
+
+  it("pulls from a device that says nothing of completeness", () => {
+    const { ann, ben } = roomOfThree();
+    for (let i = 0; i < 3; i++) ann.board.write(ann.me, `k${i}`, "x");
+    expect(ben.board.mergePulled(ann.board.since({}))).toBe(true);
+    expect({ ...ben.board.complete(ben.me.id) }).toEqual({ [ann.me.id]: 3 });
+    expect(Board.fromJson(ben.board.toJson())).toEqual(ben.board);
+  });
+
+  it("gives a member added to a room what was posted before", async () => {
+    const dir = folder();
+    const [a, b] = [node(dir, "Alice"), node(dir, "Bob")];
+    await start(a, b);
+    await pair(a, b);
+    const room = a.createRoom("R", []);
+    for (let i = 0; i < 3; i++) await a.post(room, `early${i}`, "x");
+    const [last] = a.boards[room]!.write(a.identity, "late", "x");
+    a.setMembers(room, ["Bob"]);
+    await until(() => room in b.boards);
+    b.boards[room]!.merge([last]);
+    await until(() => Object.keys(b.boards[room]!.entries[a.id] ?? {}).length === 4);
+  });
+
+  it("ends a request the peer refuses and tells its thread", async () => {
+    const told: string[] = [];
+    const dir = folder();
+    const alice = node(dir, "Alice", { onReply: tellInto(told) });
+    const bob = node(dir, "Bob", { limits: { maxRequestChars: 10 } });
+    await start(alice, bob);
+    await pair(alice, bob);
+    const request = await alice.ask("Bob", "x".repeat(11), { threadId: "t1" });
+    await until(() => alice.asked[request]!.delivered);
+    expect(alice.asked[request]!.state).toBe(FAILED);
+    expect(told).toEqual([`[Request ${request} to Bob failed on their device.]`]);
+    await expect(alice.ask("Bob", "x".repeat(16_001), { threadId: "t1" })).rejects.toThrow(
+      "too long: at most 16000 characters",
+    );
+    expect(Object.keys(alice.asked)).toHaveLength(1);
+  });
+
+  it("ends the requests waiting on a peer that is unpaired", async () => {
+    const told: string[] = [];
+    const dir = folder();
+    const alice = node(dir, "Alice", { onReply: tellInto(told) });
+    const { bob } = answerer(dir, [], { approve: () => new Promise(() => undefined) });
+    await start(alice, bob);
+    await pair(alice, bob);
+    bob.setGrant("Alice", { modules: ["docs"], approve: "ask" });
+    const request = await alice.ask("Bob", "Q", { threadId: "t1" });
+    await until(() => Object.keys(bob.answering).length > 0 && alice.outbox.length === 0);
+    alice.unpair("Bob");
+    await until(() => alice.asked[request]!.delivered);
+    expect(alice.asked[request]!.state).toBe(UNREACHABLE);
+    expect(told).toEqual([`[Request ${request} could not reach Bob's device.]`]);
+    expect(alice.outbox).toEqual([]);
+  });
+
+  it("ends a request the peer never got once its mail is too old", async () => {
+    const dir = folder();
+    const alice = node(dir, "Alice", { limits: { pollSeconds: 0.1 } });
+    const bob = node(dir, "Bob");
+    await start(alice, bob);
+    await pair(alice, bob);
+    for (const [id, days] of [
+      ["recent", 6],
+      ["old", 8],
+    ] as const) {
+      alice.asked[id] = {
+        id,
+        peer: bob.id,
+        text: "Q",
+        thread_id: "t1",
+        context: {},
+        state: SUBMITTED,
+        sent_at: Math.floor(Date.now() / 1000) - days * 24 * 3600,
+        answer: null,
+        delivered: false,
+      };
+    }
+    await until(() => alice.asked.old!.state === UNREACHABLE);
+    await until(() => "polled_at" in alice.asked.recent!);
+    expect(alice.asked.recent!.state).toBe(SUBMITTED);
+  });
+
   it("caps a board pull and carries on from where it stopped", () => {
     const me = Identity.generate("Me");
     const other = Identity.generate("Other");
@@ -2296,6 +2433,101 @@ describe("addresses and requests", () => {
     const hashes = bob.tokenHashes();
     expect(hashes).toHaveLength(512);
     expect(hashes).toEqual(bob.peers.carol!.mail_tokens.slice(0, 512).map(R.tokenHash));
+  });
+
+  it("leaves the pairing or the request after a crash while an accept is stored", async () => {
+    const dir = folder();
+    const alice = node(dir, "Alice", { relay: NO_RELAY });
+    const bob = node(dir, "Bob", { relay: NO_RELAY });
+    started.push(alice, bob);
+    const envelope = await sealedRequest(alice, bob);
+    await alice.receiveMail(requestToken(alice), envelope);
+    await alice.allow(alice.contactRequests()[0]!);
+    const accept = alice.contacts.posts.find((p) => p.to === bob.id)!;
+    const store = (bob as unknown as { store: PeerStore }).store;
+    const save = store.save.bind(store);
+    const crashed: string[] = [];
+    store.save = (name, value) => {
+      save(name, value);
+      crashed.push(folder());
+      cpSync(join(dir, "Bob"), join(crashed.at(-1)!, "Bob"), { recursive: true });
+    };
+    await bob.receiveMail(R.tokenHash(accept.token), accept.envelope, "item");
+    expect(crashed.length).toBeGreaterThan(0);
+    for (const at of crashed) {
+      const again = node(at, "Bob", { relay: NO_RELAY });
+      started.push(again);
+      await again.receiveMail(R.tokenHash(accept.token), accept.envelope, "item");
+      expect(alice.id in again.peers && alice.id in again.ratchets).toBe(true);
+      expect(again.outgoingRequests()).toEqual([]);
+    }
+  });
+
+  it("leaves the pairing or the request after a crash while a request is allowed", async () => {
+    const dir = folder();
+    const alice = node(dir, "Alice", { relay: NO_RELAY });
+    const bob = node(dir, "Bob", { relay: NO_RELAY });
+    started.push(alice, bob);
+    const envelope = await sealedRequest(alice, bob);
+    await alice.receiveMail(requestToken(alice), envelope);
+    const store = (alice as unknown as { store: PeerStore }).store;
+    const save = store.save.bind(store);
+    const crashed: string[] = [];
+    store.save = (name, value) => {
+      save(name, value);
+      crashed.push(folder());
+      cpSync(join(dir, "Alice"), join(crashed.at(-1)!, "Alice"), { recursive: true });
+    };
+    await alice.allow(alice.contactRequests()[0]!);
+    expect(crashed.length).toBeGreaterThanOrEqual(3);
+    for (const at of [...crashed, ...crashed]) {
+      const again = node(at, "Alice", { relay: NO_RELAY });
+      started.push(again);
+      expect(bob.id in again.peers).toBe(true);
+      expect(again.ratchets[bob.id]).toEqual(alice.ratchets[bob.id]);
+      expect(again.contactRequests()).toEqual([]);
+      expect(again.contacts.posts.map((p) => [p.to, p.pair])).toEqual([[bob.id, undefined]]);
+    }
+  });
+
+  it("holds up nothing for a room its owner has not decided on, and asks again after a restart", async () => {
+    const dir = folder();
+    const asked: string[] = [];
+    let decide = () => {};
+    const answer = new Promise<void>((resolve) => (decide = resolve));
+    const onRoom = async (doc: { name: string }) => {
+      asked.push(doc.name);
+      await answer;
+      return doc.name !== "No";
+    };
+    const a = node(dir, "Alice");
+    let b = node(dir, "Bob", { onRoom });
+    started.push(a, b);
+    await a.start();
+    await b.start();
+    await pair(a, b);
+    const room = a.createRoom("Yes", ["Bob"]);
+    const refused = a.createRoom("No", ["Bob"]);
+    await a.post(room, "k", "found");
+    await until(() => asked.length === 2 && a.outbox.length === 0);
+    expect(Object.keys(b.boards)).toEqual([]);
+    await b.stop();
+    b = node(dir, "Bob", { onRoom });
+    started.push(b);
+    await b.start();
+    await until(() => asked.length === 4);
+    a.setAddresses("Bob", b.addresses);
+    b.setAddresses("Alice", a.addresses);
+    decide();
+    await until(() => b.boards[room]?.have()[a.id] === 1);
+    await until(() => Object.keys(b.invited).length === 0);
+    expect(refused in b.boards).toBe(false);
+  });
+
+  it("announces only addresses in numbers", () => {
+    const given = ["floor.example:7000", "[fd00::1]:7000", "127.0.0.1:7000", "192.168.1.5:7000"];
+    expect(announcedAddresses(given)).toEqual(["192.168.1.5"]);
+    expect(announcedAddresses(given.slice(0, 3))).toEqual(["127.0.0.1"]);
   });
 
   it("holds ratchet mail that comes before the accept, and handles it once paired", async () => {

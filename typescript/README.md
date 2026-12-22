@@ -7,7 +7,7 @@
 
 **An AI agent framework for agents that survive production.** Servers restart, users interrupt,
 tools take minutes and chats run for weeks: an agent picks up exactly where it was, and no
-tool runs twice.
+finished tool call runs twice.
 
 A ReAct agent loop with its own durable runtime, on LangChain's chat models and tools: OpenAI,
 Anthropic, Gemini, Ollama and every other provider LangChain supports work unchanged. Also
@@ -76,7 +76,8 @@ await agent.start();
 - **Production-ready loop.** Budgets, repeat detection and a last wrap-up call, so a long turn
   ends in an answer instead of an error. Messages sent while the agent works reach it.
 - **Cheap long chats.** Large tool results are stored outside the conversation and recalled on
-  demand, and the prompt cache keeps hitting: long chats cost 23–44% less.
+  demand, and the prompt cache keeps hitting: in simulations, long chats that span days cost
+  23–36% less with the defaults.
 - **Fast.** 17 ms per 10-round turn on Postgres, against LangGraph's 46 ms.
 
 ## Optional packages

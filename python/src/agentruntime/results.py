@@ -27,7 +27,7 @@ from langchain_core.tools import tool
 
 from agentruntime.citations import CitationFormat
 from agentruntime.media import media_parts
-from agentruntime.schema import setup_schema
+from agentruntime.schema import pg_json, pg_text, setup_schema
 
 log = logging.getLogger(__name__)
 
@@ -142,12 +142,12 @@ class PostgresResultStore:
                 """,
                 (
                     thread_id,
-                    result.ref,
-                    result.tool,
-                    json.dumps(result.args, default=str),
-                    result.content,
-                    result.digest,
-                    None if result.parts is None else json.dumps(result.parts),
+                    pg_text(result.ref),
+                    pg_text(result.tool),
+                    pg_json(json.dumps(result.args, default=str)),
+                    pg_text(result.content),
+                    pg_text(result.digest),
+                    None if result.parts is None else pg_json(json.dumps(result.parts)),
                     thread_id,
                 ),
             )
@@ -156,7 +156,7 @@ class PostgresResultStore:
         async with self._pool.connection() as conn:
             await conn.execute(
                 "UPDATE agent_tool_results SET digest = %s WHERE thread_id = %s AND ref = %s",
-                (digest, thread_id, ref),
+                (pg_text(digest), thread_id, pg_text(ref)),
             )
 
     async def get(self, thread_id: str, ref: str) -> StoredResult | None:
@@ -165,7 +165,7 @@ class PostgresResultStore:
                 await conn.execute(
                     "SELECT ref, tool, args, content, digest, created_at, parts FROM agent_tool_results"
                     " WHERE thread_id = %s AND ref = %s",
-                    (thread_id, ref),
+                    (thread_id, pg_text(ref)),
                 )
             ).fetchone()
         return StoredResult(*row) if row else None
@@ -178,7 +178,7 @@ class PostgresResultStore:
                 await conn.execute(
                     "SELECT ref, digest FROM agent_tool_results"
                     " WHERE thread_id = %s AND ref = ANY(%s)",
-                    (thread_id, list(refs)),
+                    (thread_id, [pg_text(ref) for ref in refs]),
                 )
             ).fetchall()
         return dict(rows)

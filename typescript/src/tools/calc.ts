@@ -119,6 +119,7 @@ function bankersRound(x: number): number {
 
 function roundTo(x: number, digits: number): number {
   if (!Number.isFinite(x) || digits > 22) return x;
+  if (digits < -308) return x < 0 ? -0 : 0;
   if (digits < 0) {
     const scale = 10 ** -digits;
     return bankersRound(x / scale) * scale;
@@ -136,6 +137,16 @@ function roundTo(x: number, digits: number): number {
   const text = scaled.toString().padStart(digits + 1, "0");
   const value = Number(digits ? `${text.slice(0, -digits)}.${text.slice(-digits)}` : text);
   return x < 0 ? -value : value;
+}
+
+function roundIntTo(x: bigint, digits: bigint): bigint {
+  if (digits >= 0n) return x;
+  if (-digits > BigInt(x.toString().length)) return 0n;
+  const scale = 10n ** -digits;
+  const below = floorDiv(x, scale);
+  const twice = 2n * (x - below * scale);
+  const up = twice > scale || (twice === scale && below % 2n !== 0n);
+  return (up ? below + 1n : below) * scale;
 }
 
 function args1(name: string, args: Value[]): Num {
@@ -181,7 +192,7 @@ const FUNCTIONS: Record<string, (args: Value[], name: string) => Num> = {
     const digits = args.length === 2 ? number(args[1]!) : null;
     if (digits === null) return isInt(x) ? x : toInt(bankersRound(x));
     if (!isInt(digits)) throw new MathError("'float' object cannot be interpreted as an integer");
-    if (isInt(x)) return x;
+    if (isInt(x)) return int(roundIntTo(x.int, digits.int));
     return roundTo(x, Number(digits.int));
   },
   min: (args, name) => items(name, args).reduce((a, b) => (compare(b, a) < 0 ? b : a)),
@@ -339,17 +350,17 @@ class Parser {
     throw new CalcError("syntax error: invalid syntax");
   }
 
-  private expression(): Value {
-    let left = this.term();
+  private expression(asArgument = false): Value {
+    let left = this.term(asArgument);
     for (;;) {
-      if (this.accept("+")) left = binop("+", number(left), number(this.term()));
-      else if (this.accept("-")) left = binop("-", number(left), number(this.term()));
+      if (this.accept("+")) left = binop("+", number(left), number(this.term(false)));
+      else if (this.accept("-")) left = binop("-", number(left), number(this.term(false)));
       else return left;
     }
   }
 
-  private term(): Value {
-    let left = this.factor();
+  private term(asArgument: boolean): Value {
+    let left = this.factor(asArgument);
     for (;;) {
       const token = this.peek();
       if (token.kind === "op" && ["*", "/", "//", "%"].includes(token.text)) {
@@ -363,23 +374,27 @@ class Parser {
     }
   }
 
-  private factor(): Value {
+  private factor(asArgument = false): Value {
     if (this.accept("+")) return number(this.factor());
     if (this.accept("-")) {
       const value = number(this.factor());
       return isInt(value) ? int(-value.int) : -value;
     }
     if (this.accept("~")) throw new CalcError("unary operator not allowed: Invert");
-    return this.power();
+    return this.power(asArgument);
   }
 
-  private power(): Value {
-    const base = this.atom();
+  private power(asArgument: boolean): Value {
+    const kind = this.peek().text === "[" ? "List" : "Tuple";
+    const base = this.atom(asArgument);
+    if (Array.isArray(base) && ![",", ")"].includes(this.peek().text)) {
+      throw new CalcError(`expression node not allowed: ${kind}`);
+    }
     if (this.accept("**")) return binop("**", number(base), number(this.factor()));
     return base;
   }
 
-  private atom(asArgument = false): Value {
+  private atom(asArgument: boolean): Value {
     const token = this.next();
     if (token.kind === "num") return parseNumber(token.text);
     if (token.kind === "str") throw new CalcError("unsupported constant type: str");
@@ -395,7 +410,7 @@ class Parser {
         throw new CalcError("arithmetic needs numbers (lists are only allowed as function arguments)");
       }
       if (token.text === "None") throw new CalcError("unsupported constant type: NoneType");
-      if (token.text in CONSTANTS) return CONSTANTS[token.text]!;
+      if (Object.hasOwn(CONSTANTS, token.text)) return CONSTANTS[token.text]!;
       throw new CalcError(`name not allowed: '${token.text}'`);
     }
     if (token.kind === "op" && token.text === "(") {
@@ -434,36 +449,20 @@ class Parser {
     throw new CalcError("syntax error: invalid syntax");
   }
 
-  private argument(): Value {
-    const token = this.peek();
-    if (token.kind === "op" && (token.text === "[" || token.text === "(")) {
-      const start = this.at;
-      try {
-        const value = this.atom(true);
-        if (this.peek().kind === "op" && [",", ")"].includes(this.peek().text)) return value;
-      } catch (error) {
-        if (!(error instanceof CalcError)) throw error;
-      }
-      this.at = start;
-    }
-    return this.expression();
-  }
-
   private call(name: string): Value {
-    const fn = FUNCTIONS[name];
-    if (!fn) throw new CalcError(`function not allowed: '${name}'`);
+    if (!Object.hasOwn(FUNCTIONS, name)) throw new CalcError(`function not allowed: '${name}'`);
     const args: Value[] = [];
     while (!this.accept(")")) {
       if (this.peek().kind === "name" && this.tokens[this.at + 1]?.text === "=") {
         throw new CalcError("keyword arguments are not allowed");
       }
-      args.push(this.argument());
+      args.push(this.expression(true));
       if (!this.accept(",")) {
         this.expect(")");
         break;
       }
     }
-    return fn(args, name);
+    return FUNCTIONS[name]!(args, name);
   }
 }
 

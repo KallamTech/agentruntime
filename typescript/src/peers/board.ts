@@ -154,12 +154,17 @@ export const MAX_PULL_ENTRIES = 1000;
 /** One room's replica on this device. */
 export class Board {
   public entries: Record<string, Record<string, Entry>>;
+  /** Per author, the `seq` up to which pulls brought every entry; one sent on its own
+   * (`kare/BoardEntries`) can be ahead of others still missing. */
+  public pulled: Record<string, number>;
 
   constructor(
     public doc: RoomDoc,
     entries: Record<string, Record<string, Entry>> = {},
     public seq = 0,
+    pulled: Record<string, number> = {},
   ) {
+    this.pulled = bare(pulled);
     this.entries = bare(Object.fromEntries(Object.entries(entries).map(([a, keyed]) => [a, bare(keyed)])));
   }
 
@@ -168,11 +173,12 @@ export class Board {
       data.doc as RoomDoc,
       (data.entries as Record<string, Record<string, Entry>> | undefined) ?? {},
       Number(data.seq ?? 0),
+      (data.pulled as Record<string, number> | undefined) ?? {},
     );
   }
 
   toJson(): Record<string, unknown> {
-    return { doc: this.doc, entries: this.entries, seq: this.seq };
+    return { doc: this.doc, entries: this.entries, seq: this.seq, pulled: this.pulled };
   }
 
   get id(): string {
@@ -192,26 +198,59 @@ export class Board {
     return out;
   }
 
-  /** Entries newer than `have`, oldest first per author, at most `limit`: a cut reply still
-   * holds every entry up to some seq for each author, so the next pull carries on from `have`. */
-  since(have: Record<string, unknown>, limit = Infinity): Entry[] {
+  /** Per author, the `seq` up to which nothing is missing here: what `me` wrote, and what pulls
+   * brought of the others. */
+  complete(me: string): Record<string, number> {
+    const own = this.have()[me];
+    const out = bare(this.pulled);
+    if (own) out[me] = own;
+    return out;
+  }
+
+  /** Entries newer than `have`, oldest first per author, those past `complete` after all others,
+   * at most `limit`: a cut reply still holds every entry up to some seq for each author, so the
+   * next pull carries on from `have`. */
+  since(have: Record<string, unknown>, limit = Infinity, complete?: Record<string, number>): Entry[] {
     const after = (author: string) => (Object.hasOwn(have, author) ? Number(have[author]) || 0 : 0);
+    const past = (e: Entry) => Number(complete !== undefined && e.seq > (complete[e.author] ?? 0));
     return Object.entries(this.entries)
       .flatMap(([author, keyed]) =>
         Object.values(keyed)
           .filter((e) => e.seq > after(author))
           .sort((x, y) => x.seq - y.seq),
       )
+      .sort((x, y) => past(x) - past(y))
       .slice(0, limit);
   }
 
   /** Keep the valid ones that are newer; returns how many changed the board. */
   merge(entries: unknown[]): number {
+    return this.keep(this.valid(entries));
+  }
+
+  /** `merge` a pull's reply; `complete` is the replying device's, undefined from one that doesn't
+   * say. True when the board or what the next pull asks for changed. */
+  mergePulled(entries: unknown[], complete?: unknown): boolean {
+    const valid = this.valid(entries);
+    let advanced = false;
+    for (const { author, seq } of valid) {
+      const upto = isObject(complete) ? (Object.hasOwn(complete, author) ? complete[author] : 0) : seq;
+      if (Number.isSafeInteger(upto) && seq <= (upto as number) && seq > (this.pulled[author] ?? 0)) {
+        this.pulled[author] = seq;
+        advanced = true;
+      }
+    }
+    return this.keep(valid) > 0 || advanced;
+  }
+
+  private valid(entries: unknown[]): Entry[] {
     const keys = this.members();
+    return entries.filter((e): e is Entry => entryValid(e, keys) && (e as Entry).room === this.id);
+  }
+
+  private keep(entries: Entry[]): number {
     let changed = 0;
-    for (const raw of entries) {
-      if (!entryValid(raw, keys) || (raw as Entry).room !== this.id) continue;
-      const entry = raw as Entry;
+    for (const entry of entries) {
       const keyed = (this.entries[entry.author] ??= bare());
       const current = Object.hasOwn(keyed, entry.key) ? keyed[entry.key] : undefined;
       if (current === undefined && Object.keys(keyed).length >= MAX_KEYS_PER_AUTHOR) continue;
@@ -233,6 +272,7 @@ export class Board {
     this.doc = doc as RoomDoc;
     const keys = this.members();
     this.entries = bare(Object.fromEntries(Object.entries(this.entries).filter(([a]) => keys.has(a))));
+    this.pulled = bare(Object.fromEntries(Object.entries(this.pulled).filter(([a]) => keys.has(a))));
     return true;
   }
 

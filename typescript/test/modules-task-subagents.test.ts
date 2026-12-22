@@ -546,3 +546,35 @@ describe("sub-agents", () => {
     ).toEqual(["I asked the researcher.", "Rent is 5k."]);
   });
 });
+
+describe("a task on the host's models", () => {
+  it("returns the answer of an ask that compacted the conversation", async () => {
+    const model = new ScriptedChatModel({
+      responses: Array.from({ length: 6 }, (_, n) => new AIMessage(`answer ${n} ${"word ".repeat(400)}`)),
+    });
+    const host = makeHost(model, [], {
+      limits: new EngineLimits({ compactThresholdTokens: 1200, keepTokens: 300 }),
+      summarizer: { heading: "Before", summarize: () => Promise.resolve("What came before.") },
+    });
+    const session = new TaskSession(host, new Task({ instructions: "Answer." }));
+
+    const texts: string[] = [];
+    for (let n = 0; n < 6; n++) texts.push((await session.ask(`question ${n} ${"word ".repeat(400)}`)).text);
+
+    expect(texts.map((t) => t.split(" word")[0])).toEqual([0, 1, 2, 3, 4, 5].map((n) => `answer ${n}`));
+    expect((await session.messages()).length).toBeLessThan(12);
+  });
+
+  it("stays within the model's context window as the host does", () => {
+    const model = new ScriptedChatModel({ responses: [] });
+    const models = Object.assign(new StaticModels(model, "local"), {
+      contextWindow: () => 32_000,
+      prewarm: () => Promise.resolve(),
+    });
+    const host = makeHost(model, [], { models });
+    const session = new TaskSession(host, new Task({ instructions: "Answer." }));
+
+    expect(session.host.limitsFor({}).compactThresholdTokens).toBe(host.limitsFor({}).compactThresholdTokens);
+    expect(session.host.models.prewarm).toBeDefined();
+  });
+});

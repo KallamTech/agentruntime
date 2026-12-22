@@ -95,25 +95,37 @@ def _is_first_agent_iteration(messages: list) -> bool:
     return getattr(msgs[-1], "type", None) == "human"
 
 
-def _heal_missing_tool_call_ids(response):
-    """Give an id to every tool call (parsed or not) the provider sent without one.
+def _calls_of(message) -> list[dict]:
+    return [
+        tc
+        for key in ("tool_calls", "invalid_tool_calls")
+        for tc in getattr(message, key, None) or []
+    ]
+
+
+def _heal_tool_call_ids(response, history=()):
+    """Give a new id to every tool call (parsed or not) the provider sent without one, or with
+    one that another call of the reply or of ``history`` has.
 
     An id-less call could never be answered by a matching ``ToolMessage``, and
-    providers reject a history with an unanswered call.
+    providers reject a history with an unanswered call. Finished calls, answers and stored
+    results are kept by call id.
     """
     if not isinstance(response, AIMessage):
         return response
+    used = {tc.get("id") for m in history for tc in _calls_of(m)}
     update = {}
     for key in ("tool_calls", "invalid_tool_calls"):
-        calls = getattr(response, key, None) or []
-        if any(not tc.get("id") for tc in calls):
-            update[key] = [
-                tc if tc.get("id") else {**tc, "id": f"synth_{_uuid.uuid4().hex[:24]}"}
-                for tc in calls
-            ]
+        calls = []
+        for tc in getattr(response, key, None) or []:
+            if not tc.get("id") or tc["id"] in used:
+                tc = {**tc, "id": f"synth_{_uuid.uuid4().hex[:24]}"}
+                update[key] = calls
+            used.add(tc["id"])
+            calls.append(tc)
     if not update:
         return response
-    log.warning("agent_node: gave ids to tool calls the provider sent without one")
+    log.warning("agent_node: gave new ids to tool calls without one, or with one already used")
     return response.model_copy(update=update)
 
 
@@ -667,11 +679,11 @@ async def _agent_step(
         with host.call_tags(configurable, **tags):
             response = await _invoke_model(messages, retry_note=True)
 
-    # Heal id-less tool_calls before the AIMessage is checkpointed. Once such
+    # Heal id-less and reused tool_calls before the AIMessage is checkpointed. Once such
     # an AIMessage lands in the checkpoint, every downstream layer that gates
     # on ``if tc_id:`` silently skips it and the corruption becomes permanent
     # for that thread.
-    response = _heal_missing_tool_call_ids(response)
+    response = _heal_tool_call_ids(response, state["messages"])
 
     # 5) The model's thinking, then per-iteration narration, saved on the message
     # off the model's path; the run waits for the writes before it ends.

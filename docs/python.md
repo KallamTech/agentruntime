@@ -1,6 +1,6 @@
 # The Python package
 
-The reference for `@kallamtech/agentruntime` in Python: what the engine does, the host's components, the built-ins, testing and the Postgres tables. Start with the [README](../README.md).
+The reference for `kallam-agentruntime`, the Python package: what the engine does, the host's components, the built-ins, testing and the Postgres tables. Start with the [README](../README.md).
 
 The Python implementation of Kallam AgentRuntime. The engine's behaviour is specified in
 [`SPEC.md`](../SPEC.md) and checked by the shared [conformance cases](../conformance); the
@@ -283,8 +283,9 @@ implementation; review the diff) and `tests/test_conformance.py` runs them in CI
 ## Interface, dependencies and tables
 
 The names exported from `agentruntime` (`agentruntime.__all__`), `agentruntime.testing` and
-`agentruntime.adapters` are the supported interface; other modules are internal and may change in
-0.x releases.
+`agentruntime.adapters` are the supported interface, with what these docs import from
+`agentruntime.context`, `.modules`, `.tools`, `.attachments`, `.code`, `.files` and `.peers`; other
+modules are internal. Any of it may change in 0.x releases.
 
 Required: `langchain_core` 0.3 or 1.x (messages and tools are LangChain's), `pydantic` and
 `tiktoken`.

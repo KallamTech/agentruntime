@@ -33,6 +33,8 @@ MAX_FRAME = 4 * 1024 * 1024
 # Frames before the other side is authenticated.
 MAX_HANDSHAKE_FRAME = 16 * 1024
 MAX_HANDSHAKES = 64
+# Of those, from one address at once.
+MAX_HANDSHAKES_PER_ADDRESS = 4
 TIMEOUT = 15.0
 CLOSE_SECONDS = 2.0
 

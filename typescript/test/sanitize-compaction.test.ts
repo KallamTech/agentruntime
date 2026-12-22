@@ -128,6 +128,11 @@ describe("messageTokens", () => {
     expect(messageTokens(human("hello world"))).toBeGreaterThan(4);
   });
 
+  it("counts special-token text as plain text", () => {
+    expect(messageTokens(human("what does <|endoftext|> mean?"))).toBeGreaterThan(8);
+    expect(messageTokens(human("word ".repeat(4000) + "<|endoftext|>"))).toBeGreaterThan(4000);
+  });
+
   it("tool calls add to the count", () => {
     const noCalls = messageTokens(ai("thinking"));
     const withCalls = messageTokens(ai("thinking", [{ id: "1", name: "case_search", args: { query: "x" } }]));

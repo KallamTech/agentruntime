@@ -990,6 +990,7 @@ export class PostgresDraftStore implements DraftStore {
     const key = rowId(id);
     if (key === null) return false;
     return await inTransaction(this.pool, async (client) => {
+      await query(client, `SELECT 1 FROM ${DRAFTS_TABLE} WHERE id = %(id)s FOR UPDATE`, { id: key });
       await query(client, `DELETE FROM ${VERSIONS_TABLE} WHERE draft = %(id)s`, { id: key });
       await query(client, `DELETE FROM ${PROPOSALS_TABLE} WHERE draft = %(id)s`, { id: key });
       const gone = await query(client, `DELETE FROM ${DRAFTS_TABLE} WHERE id = %(id)s RETURNING id`, { id: key });

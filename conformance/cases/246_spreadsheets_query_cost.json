@@ -1,0 +1,85 @@
+{
+  "name": "246_spreadsheets_query_cost",
+  "description": "query refuses, before running it, a statement whose nested full scans go through more than 100,000,000 combinations of rows; the tool gives the refusal for the model to fix its query, and a small join of every row with every other still runs.",
+  "helper": "spreadsheets",
+  "args": {
+    "ops": [
+      {
+        "op": "load",
+        "id": "ledger",
+        "title": "ledger.csv",
+        "file": "ledger.csv"
+      },
+      {
+        "op": "query",
+        "sql": "SELECT COUNT(*) AS n FROM t_ledger_1 a0, t_ledger_1 a1, t_ledger_1 a2, t_ledger_1 a3, t_ledger_1 a4, t_ledger_1 a5, t_ledger_1 a6, t_ledger_1 a7, t_ledger_1 a8, t_ledger_1 a9, t_ledger_1 a10, t_ledger_1 a11, t_ledger_1 a12, t_ledger_1 a13, t_ledger_1 a14, t_ledger_1 a15, t_ledger_1 a16, t_ledger_1 a17, t_ledger_1 a18, t_ledger_1 a19"
+      },
+      {
+        "op": "call",
+        "tool": "query_spreadsheets",
+        "args": {
+          "sql": "SELECT COUNT(*) AS n FROM t_ledger_1 a0, t_ledger_1 a1, t_ledger_1 a2, t_ledger_1 a3, t_ledger_1 a4, t_ledger_1 a5, t_ledger_1 a6, t_ledger_1 a7, t_ledger_1 a8, t_ledger_1 a9, t_ledger_1 a10, t_ledger_1 a11, t_ledger_1 a12, t_ledger_1 a13, t_ledger_1 a14, t_ledger_1 a15, t_ledger_1 a16, t_ledger_1 a17, t_ledger_1 a18, t_ledger_1 a19"
+        }
+      },
+      {
+        "op": "query",
+        "sql": "SELECT COUNT(*) AS n FROM t_ledger_1 a, t_ledger_1 b"
+      }
+    ]
+  },
+  "expect": {
+    "other_model_calls": {},
+    "output": [
+      [
+        {
+          "alias": "t_ledger_1",
+          "source": "ledger",
+          "title": "ledger.csv",
+          "sheet": "data",
+          "preamble": [],
+          "columns": [
+            {
+              "name": "Account",
+              "type": "text",
+              "role": null,
+              "formula": null,
+              "samples": ["Rent", "Fees", "Tax"]
+            },
+            {
+              "name": "Amount",
+              "type": "number",
+              "role": null,
+              "formula": null,
+              "samples": ["1200.5", "12", "-3.5"]
+            },
+            {
+              "name": "Booked",
+              "type": "mixed",
+              "role": null,
+              "formula": null,
+              "samples": ["2026-01-31", "2026-02-01 14:30", "soon"]
+            },
+            {
+              "name": "Memo",
+              "type": "text",
+              "role": null,
+              "formula": null,
+              "samples": ["monthly", "say \"hi\"", "n/a"]
+            }
+          ],
+          "rows": 4,
+          "truncated": false
+        }
+      ],
+      {
+        "error": "The query goes through too many combinations of rows. Join tables on matching columns (ON a.x = b.x), or narrow each one first."
+      },
+      "The query failed: The query goes through too many combinations of rows. Join tables on matching columns (ON a.x = b.x), or narrow each one first.",
+      {
+        "columns": ["n"],
+        "rows": [[16]],
+        "truncated": false
+      }
+    ]
+  }
+}

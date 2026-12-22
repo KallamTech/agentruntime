@@ -4,14 +4,70 @@ All notable changes to both packages. They are released together with the same v
 
 ## [Unreleased]
 
+**Fixed: runs and threads**
+
+- Text that spells a tokenizer's special token (`<|endoftext|>`) no longer fails the run and every
+  later turn of its thread.
+- A new turn's message and the answer to a pause are saved before the first step, so a process that
+  dies loses neither (one more save per turn). Continuing an adopted run with nothing left to run
+  ends it instead of leaving the thread busy.
+- A message sent during a run leaves the inbox only once it is saved, and isn't delivered twice after
+  a crash. A finished job's result survives a failure of the step that took it.
+- The Postgres stores accept text with U+0000 (dropped) or a lone surrogate (stored as U+FFFD).
+- `TaskSession.ask` returns its answer after the conversation was compacted. TypeScript tasks follow
+  the model's context window.
+- A store error while claiming or adopting a run no longer makes its id unusable in that process, and
+  a run whose end can't be recorded waits between tries.
+- A run handed off while waiting for background jobs keeps its renewed time limit. TypeScript: time
+  limits over 24 days work, and a run's limit holds while it waits for background work.
+- `PostgresDraftStore.remove` leaves no version behind when an edit runs at the same time.
+- Tool calls that reuse an id each run and keep their own result. Condensed results stay condensed
+  after a pause.
+- Turn hooks start without the finished run's budget, and `SideWork` no longer grows with every
+  thread it serves.
+
+**Fixed: tools**
+
+- MCP and web reading: replies are asked for uncompressed; one that comes gzip- or zlib-compressed all
+  the same is read, its size limits counting the inflated bytes. Long event
+  streams are read in linear time, and a slow session close no longer loses a tool's result.
+  TypeScript: stopping a run ends its MCP request.
+- Guard and citations: long runs of text no longer stall the web address, email and tag checks, and over-long
+  numbers no longer crash or name a source.
+- Spreadsheets: queries have limits on row combinations and result size, and 10 seconds,
+  off the event loop (TypeScript: `SheetTables.queryAsync`, in a thread of its own).
+- Calculator: rounding to tens, fractional powers of negative numbers, and names such as
+  `constructor`.
+
+**Fixed: peers**
+
+- Refused requests, requests to an unpaired device and requests never received now end, and their
+  thread is told.
+- Boards no longer miss older entries when a newer one arrives first (`complete` in a pull's reply;
+  older devices ignore it).
+- A crash while an accept is stored, or while a request is allowed, no longer loses the pairing.
+- Deciding on a room (`on_room`, `onRoom`) no longer holds up the peer's other messages, and a room not
+  yet decided on is asked about again after a restart.
+- Discovery announces only IPv4 addresses; a host name in `advertise` no longer breaks it.
+- Python: at most 4 handshakes at once per address, and a deeply nested message is refused.
+
+**Added**
+
+- `create_agent` / `createAgent` take `prompts` and `results`.
+- Thread stores may implement `peek_inbox` and `drop_from_inbox` (`peekInbox`, `dropFromInbox`): a run
+  then removes messages only once they are saved. **A store that extends one of ours and overrides
+  `take` must override these two as well**: runs no longer call `take` when they are there.
+- Python: type checkers see the package's exports, `StepLimitReached` is exported, and peers have
+  `PeerNode(rename=)`, `rename_peer` and `ScreenHost(generation=)`.
+
 ## [0.21.0] - 2026-12-19
 
 - **A new name: Kallam AgentRuntime.** The packages are now `kallam-agentruntime` on PyPI and
   `@kallamtech/agentruntime` on npm, imported as `agentruntime` in Python and
   `@kallamtech/agentruntime` (and its subpaths, `@kallamtech/agentruntime/code`, `/peers`, …) in
-  TypeScript; the repository is `KallamTech/agentruntime`. `kare-ai` stays at 0.20.0 and is
-  deprecated. The CLIs are `agentruntime-code` and `agentruntime-relay`
-  (`python -m agentruntime.code`, `python -m agentruntime.peers`), the environment variables
+  TypeScript; the repository is `KallamTech/agentruntime`. `kare-ai` stays on npm at
+  0.20.0, deprecated, and is no longer on PyPI. The commands are `npx agentruntime-code` (npm) and
+  `python -m agentruntime.code` and `python -m agentruntime.peers` (Python), the environment variables
   `AGENTRUNTIME_*` (`AGENTRUNTIME_TEST_DSN`, `AGENTRUNTIME_CODE_DIR`, …), and the sandbox's
   interpreters are kept in `~/.cache/agentruntime/code` (fetch them again). What is stored or
   sent keeps its name, so existing data and paired devices carry on: the Postgres and SQLite
