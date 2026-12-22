@@ -4,6 +4,8 @@ All notable changes to both packages. They are released together with the same v
 
 ## [Unreleased]
 
+## [0.22.0] - 2026-12-22
+
 **Fixed: runs and threads**
 
 - Text that spells a tokenizer's special token (`<|endoftext|>`) no longer fails the run and every

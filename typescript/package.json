@@ -1,6 +1,6 @@
 {
   "name": "@kallamtech/agentruntime",
-  "version": "0.21.0",
+  "version": "0.22.0",
   "description": "Durable AI agent framework for Python and TypeScript: agents that survive restarts, pause for humans, and never run a finished tool call twice. Built on LangChain models and tools.",
   "keywords": [
     "agentruntime",
