@@ -14,8 +14,8 @@ from __future__ import annotations
 import asyncio
 import hashlib
 import hmac
+import ipaddress
 import os
-import socket
 import time
 
 from agentruntime.peers import wire
@@ -43,6 +43,19 @@ def recognise(peers: dict, value: str) -> str | None:
     return None
 
 
+def announced_addresses(addresses: list[str]) -> list[bytes]:
+    """The IPv4 addresses among a node's ``host:port`` ones; a host name isn't announced."""
+    found = []
+    for address in addresses:
+        try:
+            ip = ipaddress.IPv4Address(address.rpartition(":")[0])
+        except ValueError:
+            continue
+        if not ip.is_loopback:
+            found.append(ip.packed)
+    return found or [ipaddress.IPv4Address("127.0.0.1").packed]
+
+
 class Discovery:
     def __init__(self, node):
         self.node = node
@@ -59,13 +72,8 @@ class Discovery:
         from zeroconf.asyncio import AsyncServiceBrowser, AsyncZeroconf
 
         self._zc = AsyncZeroconf()
-        addresses = [
-            socket.inet_aton(a.rpartition(":")[0])
-            for a in self.node.addresses
-            if not a.startswith("127.")
-        ] or [socket.inet_aton("127.0.0.1")]
         self._port = port
-        self._addresses = addresses
+        self._addresses = announced_addresses(self.node.addresses)
         await self._announce()
         self._browser = AsyncServiceBrowser(self._zc.zeroconf, SERVICE, handlers=[self._changed])
         self._pair_browser = AsyncServiceBrowser(

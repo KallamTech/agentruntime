@@ -4,7 +4,15 @@ import { describe, expect, it } from "vitest";
 import { z } from "zod";
 
 import { DEFAULT_SYSTEM_PROMPT } from "../src/agent.js";
-import { createAgent, type EngineTool, makeHost, StaticTools } from "../src/index.js";
+import {
+  createAgent,
+  EngineLimits,
+  type EngineTool,
+  makeHost,
+  MemoryResultStore,
+  StaticPrompts,
+  StaticTools,
+} from "../src/index.js";
 import { ScriptedChatModel, toolCall } from "../src/testing.js";
 
 const config = { configurable: { thread_id: "t1" } };
@@ -34,6 +42,26 @@ describe("createAgent", () => {
     expect(messages.at(-1)!.content).toBe("It shipped.");
     expect(contents(messages)).toContain("order 1042: shipped");
     expect(model.bindings[0]!.tools).toEqual(["lookup_order"]);
+  });
+
+  it("takes its own prompts and a result store", async () => {
+    const exportRows = tool(async () => "row ".repeat(500), {
+      name: "export",
+      description: "Export.",
+      schema: z.object({}),
+    }) as unknown as EngineTool;
+    const model = scripted(toolCall("export", "c1"), new AIMessage("done"));
+    const results = new MemoryResultStore();
+    const agent = createAgent(model, [exportRows], {
+      prompts: new StaticPrompts({ system: "You audit." }),
+      results,
+      limits: new EngineLimits({ storeResultsFromChars: 1000 }),
+    });
+
+    await agent.invoke({ messages: [new HumanMessage("go")] }, config);
+
+    expect(model.calls[0]![0]!.content).toBe("You audit.");
+    expect((await results.get("t1", "c1"))?.content).toBe("row ".repeat(500));
   });
 
   it("uses the system prompt given, or a helpful assistant's", async () => {

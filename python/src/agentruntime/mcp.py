@@ -16,6 +16,7 @@ import json
 import logging
 import re
 import time
+import zlib
 from collections import OrderedDict
 from dataclasses import dataclass
 from typing import Any, AsyncIterator, Awaitable, Callable, Mapping, Optional, Protocol
@@ -31,6 +32,7 @@ log = logging.getLogger(__name__)
 PROTOCOL_VERSION = "2025-06-18"
 MCP_MODULE = "mcp"
 DISCOVERY_SECONDS = 20.0
+CLOSE_SECONDS = 2.0
 CONNECT_SECONDS = 10.0
 DISCOVERY_TTL_SECONDS = 60.0
 DISCOVERY_KEPT = 512
@@ -89,11 +91,14 @@ BLOCKED_TO_LOOPBACK = "a redirect may not move to a loopback host"
 BLOCKED_PROXY = "an environment proxy would carry it"
 TOO_LARGE = "the reply is larger than the limit"
 EVENT_TOO_LARGE = "an event of the reply is larger than the limit"
+ENCODED = "the reply is compressed in a way that can't be read"
+DECOMPRESSED_CHUNK = 65_536
 
 _JSON_TYPES = frozenset({"string", "integer", "number", "boolean", "array", "object"})
 _NUMERIC_LABEL = re.compile(r"[0-9]+|0[xX][0-9a-fA-F]*")
 _OCTET = re.compile(r"0|[1-9][0-9]{0,2}")
 _HOST_CHARS = re.compile(r"[a-z0-9.-]+")
+_LINE_END = re.compile(rb"\r\n|\n|\r")
 _PLAIN = re.compile(r"[!-\[\]-~]+")
 
 
@@ -335,8 +340,17 @@ class _HttpxReply:
         self.status = response.status_code
         self.headers = {k.lower(): v for k, v in response.headers.items()}
 
-    def chunks(self) -> AsyncIterator[bytes]:
-        return self._response.aiter_bytes()
+    async def chunks(self) -> AsyncIterator[bytes]:
+        encoding = self.headers.get("content-encoding", "").strip().lower()
+        raw = self._response.aiter_raw()
+        if encoding in ("", "identity"):
+            async for chunk in raw:
+                yield chunk
+        elif encoding in ("gzip", "x-gzip", "deflate"):
+            async for chunk in decompressed(raw):
+                yield chunk
+        else:
+            raise McpError(ENCODED)
 
     async def aclose(self) -> None:
         try:
@@ -411,12 +425,36 @@ async def http_send(
         transport=transport, follow_redirects=False, trust_env=False, timeout=timeout
     )
     try:
-        request = client.build_request(method, hop.url, headers=headers, content=body)
+        request = client.build_request(
+            method, hop.url, headers={**headers, "accept-encoding": "identity"}, content=body
+        )
         response = await client.send(request, stream=True)
     except BaseException:
         await client.aclose()
         raise
     return _HttpxReply(response, client)
+
+
+async def decompressed(chunks: AsyncIterator[bytes]) -> AsyncIterator[bytes]:
+    """What gzip or zlib ``chunks`` hold, at most ``DECOMPRESSED_CHUNK`` bytes at a time."""
+    inflate = None
+    try:
+        async for chunk in chunks:
+            more = bool(chunk)
+            while more:
+                if inflate is None or inflate.eof:
+                    if inflate is not None and chunk[:1] != b"\x1f":
+                        return
+                    inflate = zlib.decompressobj(zlib.MAX_WBITS | 32)
+                out = inflate.decompress(chunk, DECOMPRESSED_CHUNK)
+                if out:
+                    yield out
+                chunk = inflate.unused_data if inflate.eof else inflate.unconsumed_tail
+                more = bool(chunk) or (not inflate.eof and len(out) == DECOMPRESSED_CHUNK)
+    except zlib.error:
+        raise McpError(ENCODED) from None
+    if inflate is not None and not inflate.eof:
+        raise McpError(ENCODED)
 
 
 async def read_body(chunks: AsyncIterator[bytes], limit: int) -> str:
@@ -428,35 +466,26 @@ async def read_body(chunks: AsyncIterator[bytes], limit: int) -> str:
     return data.decode("utf-8", errors="replace")
 
 
-def _line_end(buffer: bytes, final: bool) -> tuple[int, int] | None:
-    newline, ret = buffer.find(b"\n"), buffer.find(b"\r")
-    if ret != -1 and (newline == -1 or ret < newline):
-        if ret + 1 == len(buffer) and not final:
-            return None
-        return ret, ret + 2 if buffer[ret + 1 : ret + 2] == b"\n" else ret + 1
-    if newline != -1:
-        return newline, newline + 1
-    return None
-
-
 async def _lines(chunks: AsyncIterator[bytes], policy: McpPolicy) -> AsyncIterator[bytes]:
-    buffer = b""
+    buffer = bytearray()
     total = 0
     async for chunk in chunks:
         total += len(chunk)
         if total > policy.max_body_bytes:
             raise McpError(TOO_LARGE)
+        scanned = max(len(buffer) - 1, 0)
         buffer += chunk
-        while (cut := _line_end(buffer, False)) is not None:
-            yield buffer[: cut[0]]
-            buffer = buffer[cut[1] :]
+        start = 0
+        for end in _LINE_END.finditer(buffer, scanned):
+            if end.group() == b"\r" and end.end() == len(buffer):
+                break
+            yield bytes(buffer[start : end.start()])
+            start = end.end()
+        buffer = buffer[start:]
         if len(buffer) > policy.max_event_bytes:
             raise McpError(EVENT_TOO_LARGE)
-    while (cut := _line_end(buffer, True)) is not None:
-        yield buffer[: cut[0]]
-        buffer = buffer[cut[1] :]
     if buffer:
-        yield buffer
+        yield bytes(buffer.removesuffix(b"\r"))
 
 
 async def sse_messages(chunks: AsyncIterator[bytes], policy: McpPolicy) -> AsyncIterator[Any]:
@@ -541,6 +570,12 @@ class McpSession:
         return self._session[1] if self._session else None
 
     async def __aenter__(self) -> McpSession:
+        return await self.open()
+
+    async def __aexit__(self, *exc) -> None:
+        await self.close()
+
+    async def open(self) -> McpSession:
         found = await self.request(
             "initialize",
             {
@@ -553,12 +588,13 @@ class McpSession:
         await self.notify("notifications/initialized")
         return self
 
-    async def __aexit__(self, *exc) -> None:
+    async def close(self) -> None:
         if not self._session:
             return
         try:
-            reply, _ = await self._exchange("DELETE", None)
-            await reply.aclose()
+            async with asyncio.timeout(CLOSE_SECONDS):
+                reply, _ = await self._exchange("DELETE", None)
+                await reply.aclose()
         except Exception:
             pass
 
@@ -648,6 +684,26 @@ class McpSession:
             if not cursor:
                 break
         return tools
+
+
+async def _with_session(
+    server: McpServer,
+    policy: McpPolicy,
+    network: McpNetwork,
+    seconds: float,
+    use: Callable[[McpSession], Awaitable[Any]],
+) -> Any:
+    """What ``use`` returns in a session, ready within ``seconds``; closing has its own time."""
+    session = McpSession(server, policy, network)
+    opened = False
+    try:
+        async with asyncio.timeout(seconds):
+            await session.open()
+            opened = True
+            return await use(session)
+    finally:
+        if opened:
+            await session.close()
 
 
 def normalize(result: dict) -> str:
@@ -790,11 +846,15 @@ def _tool(
         known = meta["schema"]["properties"]
         arguments = {k: v for k, v in kwargs.items() if k in known and v is not None}
         try:
-            async with asyncio.timeout(policy.call_seconds):
-                async with McpSession(server, policy, network) as session:
-                    result = await session.request(
-                        "tools/call", {"name": original, "arguments": arguments}
-                    )
+            result = await _with_session(
+                server,
+                policy,
+                network,
+                policy.call_seconds,
+                lambda session: session.request(
+                    "tools/call", {"name": original, "arguments": arguments}
+                ),
+            )
         except Exception as err:
             reason = str(err) or type(err).__name__
             log.warning("mcp: calling %s on %s failed: %s", original, origin(server.url), reason)
@@ -824,14 +884,11 @@ async def discover(
 ) -> list[StructuredTool]:
     """The server's tools; none, logged, when it fails, is refused or is too slow."""
     network = network or McpNetwork()
-
-    async def listed() -> list[dict]:
-        async with McpSession(server, policy, network) as session:
-            return await session.list_tools()
-
     where = origin(server.url)
     try:
-        specs = await asyncio.wait_for(listed(), DISCOVERY_SECONDS)
+        specs = await _with_session(
+            server, policy, network, DISCOVERY_SECONDS, McpSession.list_tools
+        )
     except Exception as err:
         log.warning("mcp: no tools from %s: %s", where, str(err) or type(err).__name__)
         return []

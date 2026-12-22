@@ -1,8 +1,10 @@
 import http from "node:http";
 import type { AddressInfo } from "node:net";
+import { deflateSync, gzipSync } from "node:zlib";
 
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
+import { withScope } from "../src/engine-context.js";
 import type { ToolRequest } from "../src/host.js";
 import {
   agentProxies,
@@ -87,6 +89,10 @@ beforeEach(async () => {
 afterEach(async () => {
   await new Promise<void>((resolve) => server.close(() => resolve()));
 });
+
+async function* streamed(parts: Buffer[]) {
+  for (const part of parts) yield await Promise.resolve(part);
+}
 
 const request = { configurable: {}, store: null, sources: null, effort: "thinking" } as unknown as ToolRequest;
 
@@ -191,6 +197,124 @@ describe("mcpModule", () => {
     }).build(request)) as unknown as { invoke: (a: unknown) => Promise<string> }[];
     expect(await tools[0]!.invoke({ term: "x" })).toBe("[mcp error calling lookup: TimeoutError]");
     expect(abortSeen).toBe(true);
+  });
+
+  const answering = (
+    onCall: (method: string, signal?: AbortSignal) => Promise<unknown>,
+    closed: () => Promise<void> = () => Promise.resolve(),
+  ): McpNetwork => ({
+    send: async (_hop, method, _headers, body, _policy, signal) => {
+      if (method === "DELETE") await closed();
+      const message = JSON.parse(body ?? "{}") as { id?: number; method: string };
+      const result = await onCall(message.method, signal);
+      return {
+        status: 200,
+        headers: { "content-type": "application/json", "mcp-session-id": "s-1" },
+        async *chunks() {
+          yield await Promise.resolve(Buffer.from(JSON.stringify({ jsonrpc: "2.0", id: message.id, result })));
+        },
+        close: () => undefined,
+      };
+    },
+    resolve: () => Promise.resolve(["93.184.216.34"]),
+    proxyFor: () => null,
+  });
+  const invokable = async (network: McpNetwork) =>
+    (
+      (await mcpModule(() => Promise.resolve([{ name: "slow", url: "https://slow.example/mcp" }]), {
+        callSeconds: 10,
+        network,
+      }).build(request)) as unknown as { invoke: (a: unknown) => Promise<string> }[]
+    )[0]!;
+
+  it("keeps the result of a session that is slow to close", async () => {
+    let closing = 0;
+    const lookup = await invokable(
+      answering(
+        (method) =>
+          Promise.resolve(
+            method === "tools/list" ? { tools: TOOLS.slice(0, 1) } : { content: [{ type: "text", text: "sent" }] },
+          ),
+        () => {
+          closing++;
+          return new Promise(() => undefined);
+        },
+      ),
+    );
+    expect(await lookup.invoke({ term: "x" })).toBe("sent");
+    expect(closing).toBe(2);
+  }, 60_000);
+
+  it("ends a call's request when the run stops", async () => {
+    let called = () => {};
+    const calling = new Promise<void>((resolve) => (called = resolve));
+    let requestSignal: AbortSignal | undefined;
+    const lookup = await invokable(
+      answering((method, signal) => {
+        if (method !== "tools/call") {
+          return Promise.resolve(method === "tools/list" ? { tools: TOOLS.slice(0, 1) } : {});
+        }
+        requestSignal = signal;
+        called();
+        return new Promise(() => undefined);
+      }),
+    );
+    const run = new AbortController();
+    const answer = withScope({ signal: run.signal }, () => lookup.invoke({ term: "x" }));
+    await calling;
+    run.abort(new Error("stopped"));
+    expect(await answer).toBe("[mcp error calling lookup: stopped]");
+    expect(requestSignal!.aborted).toBe(true);
+  }, 60_000);
+
+  it("reads a compressed reply within the limits", async () => {
+    const asked: (string | undefined)[] = [];
+    const encoded = http.createServer((req, res) => {
+      asked.push(req.headers["accept-encoding"] as string | undefined);
+      const [encoding, what] = req.url!.slice(1).split("/");
+      if (encoding) res.setHeader("content-encoding", encoding);
+      res.end(encoding ? bodies[what!] : "plain");
+    });
+    const text = "x".repeat(200_000);
+    const bodies: Record<string, Buffer> = {
+      text: gzipSync(text),
+      zlib: deflateSync(text),
+      two: Buffer.concat([gzipSync("one "), gzipSync("two")]),
+      cut: gzipSync(text).subarray(0, -12),
+      none: Buffer.alloc(0),
+      bomb: gzipSync(Buffer.alloc(50_000_000, "0")),
+    };
+    await new Promise<void>((resolve) => encoded.listen(0, "127.0.0.1", resolve));
+    const policy = { ...DEFAULT_MCP_POLICY, publicOnly: false };
+    const read = async (path: string) => {
+      const hop = await checkHop(`http://127.0.0.1:${(encoded.address() as AddressInfo).port}/${path}`, policy);
+      const got = await httpSend(hop, "GET", {}, null, policy);
+      try {
+        return await readBody(got.chunks(), policy.maxBodyBytes);
+      } finally {
+        got.close();
+      }
+    };
+    expect(await read("")).toBe("plain");
+    expect(await read("gzip/text")).toBe(text);
+    expect(await read("deflate/zlib")).toBe(text);
+    expect(await read("x-gzip/two")).toBe("one two");
+    expect(await read("gzip/none")).toBe("");
+    for (const path of ["br/text", "gzip/cut"]) await expect(read(path)).rejects.toThrow("the reply is compressed");
+    await expect(read("gzip/bomb")).rejects.toThrow("larger than the limit");
+    expect(new Set(asked)).toEqual(new Set(["identity"]));
+    await new Promise<void>((resolve) => encoded.close(() => resolve()));
+  });
+
+  it("ends event lines the same however the reply is cut", async () => {
+    const body = Buffer.from("data: 1\r\n\r\ndata: 2\r\rdata: 3\n\ndata: 4\ndata: \r\n\ndata: 5\r");
+    for (let size = 1; size <= body.length; size++) {
+      const parts: Buffer[] = [];
+      for (let at = 0; at < body.length; at += size) parts.push(body.subarray(at, at + size));
+      const found: unknown[] = [];
+      for await (const message of sseMessages(streamed(parts), DEFAULT_MCP_POLICY)) found.push(message);
+      expect(found).toEqual([1, 2, 3, 4, 5]);
+    }
   });
 
   it("classifies addresses, slugs and results", () => {

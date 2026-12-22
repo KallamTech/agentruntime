@@ -45,7 +45,7 @@ const values = await agent.invoke(
   { messages: [new HumanMessage("Look up 'lease'.")] },
   config,
 );
-console.log(values.messages.at(-1).content);
+console.log(values.messages.at(-1)?.content);
 ```
 
 `createAgent` takes a chat model, a list of tools and options: `systemPrompt`, and `threads`, in

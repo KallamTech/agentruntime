@@ -183,7 +183,7 @@ With input files, what a program prints may be what a file holds, so the guard t
 otherwise.
 
 The interpreters are pinned by SHA-256 and fetched once, when you build your image or app:
-`python -m agentruntime.code fetch` (or `agentruntime-code fetch`).
+`python -m agentruntime.code fetch` (or, from npm, `npx agentruntime-code fetch`).
 
 ## Documents: search, graph, vision and spreadsheets
 

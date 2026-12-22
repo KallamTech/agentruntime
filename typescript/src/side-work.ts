@@ -24,7 +24,8 @@ export interface SideJob {
 }
 
 interface Queued extends SideJob {
-  turnAt: number;
+  /** A later turn of its thread has started. */
+  superseded: boolean;
 }
 
 /** Runs side jobs one at a time while no run is going; a run starting stops the one running and puts it back. */
@@ -32,7 +33,6 @@ export class SideWork {
   private readonly queue: Queued[] = [];
   private current: { job: Queued; controller: AbortController } | null = null;
   private runs = 0;
-  private readonly turns = new Map<string, number>();
   private idle: (() => void)[] = [];
 
   /**
@@ -57,7 +57,11 @@ export class SideWork {
    */
   enter(threadId: string, options: { turn?: boolean } = {}): void {
     this.runs += 1;
-    if (options.turn !== false) this.turns.set(threadId, (this.turns.get(threadId) ?? 0) + 1);
+    if (options.turn !== false) {
+      for (const job of [...this.queue, ...(this.current ? [this.current.job] : [])]) {
+        if (job.threadId === threadId) job.superseded = true;
+      }
+    }
     if (this.current) this.current.controller.abort(new Preempted());
   }
 
@@ -67,7 +71,7 @@ export class SideWork {
   }
 
   add(job: SideJob): void {
-    this.queue.push({ ...job, turnAt: this.turns.get(job.threadId) ?? 0 });
+    this.queue.push({ ...job, superseded: false });
     this.pump();
   }
 
@@ -84,7 +88,7 @@ export class SideWork {
   }
 
   private superseded(job: Queued): boolean {
-    return Boolean(job.dropWhenSuperseded) && (this.turns.get(job.threadId) ?? 0) !== job.turnAt;
+    return Boolean(job.dropWhenSuperseded) && job.superseded;
   }
 
   private pump(): void {

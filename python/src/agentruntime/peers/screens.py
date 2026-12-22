@@ -25,7 +25,7 @@ from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat
 from agentruntime.peers import wire
 from agentruntime.peers.identity import Identity, b64, key_bytes, one_line, peer_id, unb64, verify
 from agentruntime.peers.relay import _relay_hello, relay_register
-from agentruntime.peers.store import PeerStore
+from agentruntime.peers.store import Generation, PeerStore
 
 log = logging.getLogger(__name__)
 
@@ -189,8 +189,9 @@ class ScreenHost:
         on_change: Callable[[], None] | None = None,
         on_relay: Callable[[str], None] | None = None,
         store_key: bytes | None = None,
+        generation: Generation | None = None,
     ) -> None:
-        self.store = PeerStore(folder, store_key)
+        self.store = PeerStore(folder, store_key, generation)
         self.identity, _ = self.store.identity(name)
         self.name = name
         self.relay = relay

@@ -42,6 +42,11 @@ class TestMessageTokens:
         n = message_tokens(_human("hello world"))
         assert n > 4
 
+    def test_special_token_text_is_counted_as_plain_text(self):
+        assert message_tokens(_human("what does <|endoftext|> mean?")) > 8
+        long_text = "word " * 4000 + "<|endoftext|>"
+        assert message_tokens(_human(long_text)) > 4000
+
     def test_tool_calls_add_to_count(self):
         no_calls = message_tokens(_ai("thinking"))
         with_calls = message_tokens(

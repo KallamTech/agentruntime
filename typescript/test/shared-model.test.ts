@@ -9,7 +9,7 @@ import { createAgentRuntime } from "../src/graph.js";
 import { EngineLimits, type FinishedTurn, type TurnHook } from "../src/host.js";
 import { EMPTY_REPLY_NOTE } from "../src/nodes/agent.js";
 import { MemoryResultStore } from "../src/results.js";
-import { ModelGate, Preempted } from "../src/side-work.js";
+import { ModelGate, Preempted, SideWork } from "../src/side-work.js";
 import { makeHost, ScriptedChatModel, StaticModels } from "../src/testing.js";
 import { MemoryThreadStore } from "../src/threads.js";
 import { Titles } from "../src/titles.js";
@@ -357,5 +357,44 @@ describe("prewarm", () => {
     await runtime.prewarm(config("r2"));
     const result = sent[0]!.messages.find((m): m is ToolMessage => m instanceof ToolMessage)!;
     expect(String(result.content)).toMatch(/^\[Stored result ref='c1'/);
+  });
+});
+
+describe("the side-work queue", () => {
+  const queue = () => new SideWork((job) => job());
+
+  it("drops a job only when a later turn of its thread started", async () => {
+    const done: string[] = [];
+    const job = (name: string, threadId: string) => ({
+      name,
+      threadId,
+      dropWhenSuperseded: true,
+      run: () => {
+        done.push(name);
+        return Promise.resolve();
+      },
+    });
+    const side = queue();
+    side.enter("a");
+    side.add(job("a1", "a"));
+    side.add(job("b1", "b"));
+    side.enter("a");
+    side.add(job("a2", "a"));
+    side.leave();
+    side.leave();
+    await side.drained();
+    expect(done).toEqual(["b1", "a2"]);
+  });
+
+  it("keeps nothing of the threads it has served", () => {
+    const side = queue();
+    for (let n = 0; n < 50; n++) {
+      side.enter(`thread-${n}`);
+      side.leave();
+    }
+    const kept = Object.values(side).filter((v) => v instanceof Map || Array.isArray(v)) as (
+      Map<string, unknown> | unknown[]
+    )[];
+    expect(kept.map((v) => (Array.isArray(v) ? v.length : v.size)).every((size) => size === 0)).toBe(true);
   });
 });

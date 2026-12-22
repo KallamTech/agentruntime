@@ -940,7 +940,7 @@ async def call_tools(
             entry["status"] = "failed" if tool_errored else "complete"
             if turn_calls is not None and not tool_errored:
                 turn_calls.add(tool_name, tool_args, tool_call_id)
-            done[tool_call_id] = {"content": result_str, "errored": tool_errored}
+            done[tool_call_id] = {"content": outputs[-1].content, "errored": tool_errored}
             if not tool_errored and (
                 host.guard.is_content_tool(tool_name) or tool_name in external
             ):

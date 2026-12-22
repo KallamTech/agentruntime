@@ -105,6 +105,8 @@ class _Process(MemoryThreadStore):
             "end",
             "enqueue",
             "take",
+            "peek_inbox",
+            "drop_from_inbox",
             "renew_lease",
             "end_lease",
             "lease_alive",

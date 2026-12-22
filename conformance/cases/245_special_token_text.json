@@ -1,0 +1,221 @@
+{
+  "name": "245_special_token_text",
+  "description": "Text that spells a tokenizer's special token is counted as plain text: the turn, its tool result and the next turn go on.",
+  "host": {
+    "tools": [
+      {
+        "name": "search",
+        "description": "Search the documents.",
+        "params": {
+          "query": "string"
+        },
+        "result": "Found {query} before <|fim_prefix|>."
+      }
+    ]
+  },
+  "model": [
+    {
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "search",
+          "id": "c1",
+          "args": {
+            "query": "<|endofprompt|>"
+          }
+        }
+      ]
+    },
+    {
+      "content": "It marks where a text ends: <|endoftext|>."
+    },
+    {
+      "content": "Hello."
+    }
+  ],
+  "steps": [
+    {
+      "user": "What does <|endoftext|> mean?"
+    },
+    {
+      "user": "hello"
+    }
+  ],
+  "expect": {
+    "model_calls": [
+      {
+        "tools": [
+          "search"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "What does <|endoftext|> mean?"
+          }
+        ]
+      },
+      {
+        "tools": [
+          "search"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "What does <|endoftext|> mean?"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "c1",
+                "name": "search",
+                "args": {
+                  "query": "<|endofprompt|>"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Found <|endofprompt|> before <|fim_prefix|>.",
+            "name": "search",
+            "tool_call_id": "c1"
+          }
+        ]
+      },
+      {
+        "tools": [
+          "search"
+        ],
+        "tool_choice": null,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a test agent."
+          },
+          {
+            "role": "user",
+            "content": "What does <|endoftext|> mean?"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "c1",
+                "name": "search",
+                "args": {
+                  "query": "<|endofprompt|>"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Found <|endofprompt|> before <|fim_prefix|>.",
+            "name": "search",
+            "tool_call_id": "c1"
+          },
+          {
+            "role": "assistant",
+            "content": "It marks where a text ends: <|endoftext|>."
+          },
+          {
+            "role": "user",
+            "content": "hello"
+          }
+        ]
+      }
+    ],
+    "messages": [
+      {
+        "role": "user",
+        "content": "What does <|endoftext|> mean?"
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "c1",
+            "name": "search",
+            "args": {
+              "query": "<|endofprompt|>"
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "content": "Found <|endofprompt|> before <|fim_prefix|>.",
+        "name": "search",
+        "tool_call_id": "c1"
+      },
+      {
+        "role": "assistant",
+        "content": "It marks where a text ends: <|endoftext|>."
+      },
+      {
+        "role": "user",
+        "content": "hello"
+      },
+      {
+        "role": "assistant",
+        "content": "Hello."
+      }
+    ],
+    "steps": [
+      {
+        "events": [
+          {
+            "type": "model_start",
+            "phase": "question"
+          },
+          {
+            "type": "tool_status",
+            "text": "⏳ search"
+          },
+          {
+            "type": "step_start",
+            "stepType": "tool",
+            "stepKey": "search",
+            "index": 0,
+            "label": "search"
+          },
+          {
+            "type": "step_end",
+            "stepType": "tool",
+            "status": "completed"
+          },
+          {
+            "type": "model_start",
+            "phase": "results"
+          }
+        ],
+        "pause": null,
+        "run": "done"
+      },
+      {
+        "events": [
+          {
+            "type": "model_start",
+            "phase": "question"
+          }
+        ],
+        "pause": null,
+        "run": "done"
+      }
+    ]
+  }
+}

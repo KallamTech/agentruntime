@@ -34,7 +34,7 @@ class SideJob:
     drop_when_superseded: bool = False
     # Where what it streams goes (its ``usage`` events to ``EngineHost.on_usage``).
     writer: Callable[[str, Any], None] | None = None
-    turn_at: int = field(default=0, compare=False)
+    superseded: bool = field(default=False, compare=False)
 
 
 class SideWork:
@@ -50,7 +50,6 @@ class SideWork:
         self._current: tuple[SideJob, asyncio.Task] | None = None
         self._preempted = False
         self._runs = 0
-        self._turns: dict[str, int] = {}
         self._idle: asyncio.Event | None = None
 
     @property
@@ -63,7 +62,9 @@ class SideWork:
         a new turn."""
         self._runs += 1
         if turn:
-            self._turns[thread_id] = self._turns.get(thread_id, 0) + 1
+            for job in [*self._queue, *([self._current[0]] if self._current else [])]:
+                if job.thread_id == thread_id:
+                    job.superseded = True
         if self._current is not None and not self._current[1].done():
             self._preempted = True
             self._current[1].cancel()
@@ -73,7 +74,7 @@ class SideWork:
         self._pump()
 
     def add(self, job: SideJob) -> None:
-        job.turn_at = self._turns.get(job.thread_id, 0)
+        job.superseded = False
         self._queue.append(job)
         self._pump()
 
@@ -92,7 +93,7 @@ class SideWork:
             self._current[1].cancel()
 
     def _superseded(self, job: SideJob) -> bool:
-        return job.drop_when_superseded and self._turns.get(job.thread_id, 0) != job.turn_at
+        return job.drop_when_superseded and job.superseded
 
     def _pump(self) -> None:
         if self._current is not None or self._runs:

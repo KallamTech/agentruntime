@@ -263,10 +263,20 @@ def current_owner() -> str | None:
     return hint.get("owner") if hint is not None else None
 
 
-def inbox_taken() -> None:
+async def read_inbox(inbox: ThreadStore, thread_id: str, run_id: str | None) -> list[dict]:
+    """The messages waiting for the run, in order. They leave the inbox once the step that
+    reads them is saved; with a store that can't do that, and outside a run, now (SPEC §6.2)."""
     hint = _inbox.get()
+    peek = getattr(inbox, "peek_inbox", None)
+    if hint is None or peek is None or not hasattr(inbox, "drop_from_inbox"):
+        entries = await inbox.take(thread_id, run_id, current_owner())
+    else:
+        waiting = await peek(thread_id, run_id, current_owner())
+        hint["read"] = [key for key, _ in waiting]
+        entries = [entry for _, entry in waiting]
     if hint is not None:
         hint["waiting"] = False
+    return entries
 
 
 # When the running tool call last showed progress (time.monotonic()).
@@ -490,6 +500,12 @@ _WAIT_POLL_SECONDS = 3.0
 # it reads the thread's record itself only when no save told it for this long.
 _HOLD_CHECK_SECONDS = 30.0
 
+# A run whose end can't be recorded tries again after a wait that doubles up to this.
+_END_RETRY_MAX_SECONDS = 5.0
+
+# In the saved progress: the inbox entries the saved step read, until they leave the inbox.
+INBOX_READ_KEY = "inbox_read"
+
 
 def process_owner_id() -> str:
     """An owner id for this runtime: the host name and a fresh suffix."""
@@ -670,10 +686,13 @@ class AgentRuntime:
         # Reserved before any await: adopting it twice here adopts it once.
         self._active.add(run.id)
         try:
-            await self._fresh_lease()
+            return await self._adopt(thread_id, run)
         except BaseException:
             self._active.discard(run.id)
             raise
+
+    async def _adopt(self, thread_id: str, run: RunInfo) -> RunInfo:
+        await self._fresh_lease()
         adopted = RunInfo(
             id=run.id,
             owner=self.owner_id,
@@ -689,7 +708,6 @@ class AgentRuntime:
             or (current.id, current.owner, current.state) != (run.id, run.owner, RUNNING)
             or not await self.threads.claim(thread_id, adopted, replacing=run)
         ):
-            self._active.discard(run.id)
             raise ThreadBusy(current)
         log.warning(
             "run.adopt thread=%s run=%s from=%s takeovers=%d",
@@ -736,6 +754,7 @@ class AgentRuntime:
             _writer.set(writer)
             _background.set(None)
             _run_local.set(None)
+            _spend.set(None)
             _inbox.set(None)
             _step.set(None)
             _jobs.set(None)
@@ -956,10 +975,17 @@ class AgentRuntime:
             began=began,
         )
         self._active.add(run.id)
-        # Usually nobody runs the thread: claim straight away, read only if refused.
-        if await self.threads.claim(thread_id, run):
-            return run
-        self._active.discard(run.id)
+        try:
+            # Usually nobody runs the thread: claim straight away, read only if refused.
+            if not await self.threads.claim(thread_id, run):
+                await self._take_over(thread_id, run)
+        except BaseException:
+            self._active.discard(run.id)
+            raise
+        return run
+
+    async def _take_over(self, thread_id: str, run: RunInfo) -> None:
+        """Claim the thread for ``run`` from a run that is gone; ThreadBusy when it is alive."""
         current = await self.threads.run_of(thread_id)
         replacing = None
         if current and current.state == RUNNING:
@@ -975,18 +1001,16 @@ class AgentRuntime:
                 current.step,
                 time.time() - current.started_at,
             )
-        self._active.add(run.id)
         if not await self.threads.claim(thread_id, run, replacing=replacing):
-            self._active.discard(run.id)
             raise ThreadBusy(await self.threads.run_of(thread_id))
-        return run
 
     async def _begin(self, input, config: dict) -> tuple[RunInfo | None, ThreadState]:
         """Claim the thread for this run, taking it over from a run that is gone.
 
         A resume needs a pause and a continuation something unfinished: these are
         checked before claiming, so a stray one leaves the thread's record as it
-        was. Continuing a thread with nothing unfinished claims nothing (``None``).
+        was. Continuing a thread with nothing unfinished claims nothing (``None``),
+        unless this runtime already holds it for this run: then the run ends.
         """
         thread_id = _thread_id(config)
         configurable = (config or {}).get("configurable") or {}
@@ -996,11 +1020,16 @@ class AgentRuntime:
             if isinstance(input, Resume) and thread.pending is None:
                 raise NothingToResume(f"thread {thread_id} has no pending pause")
             if input is None and thread.pending is not None:
+                held = await self._held_here(thread_id, run_id)
+                if held is not None:
+                    await self._end(thread_id, held, PAUSED, step=thread.next)
+                    self._active.discard(run_id)
                 raise NothingToContinue(f"thread {thread_id} is waiting for an answer")
             if (
                 input is None
                 and (not thread.next or thread.next == END)
                 and not thread.values.get("jobs")
+                and await self._held_here(thread_id, run_id) is None
             ):
                 return None, thread
         elif isinstance(input, dict) and "deliveries" in input:
@@ -1013,13 +1042,10 @@ class AgentRuntime:
             raise ThreadBusy(await self.threads.run_of(thread_id))
         self._running.add(run_id)
         try:
-            held = await self.threads.run_of(thread_id)
-            kept = (
-                held.started_at
-                if held and (held.id, held.owner, held.state) == (run_id, self.owner_id, RUNNING)
-                else None
+            held = await self._recorded_here(thread_id, run_id)
+            run = await self._claim(
+                config, run_id, began=True, started_at=held.started_at if held else None
             )
-            run = await self._claim(config, run_id, began=True, started_at=kept)
         except BaseException:
             self._running.discard(run_id)
             raise
@@ -1039,6 +1065,18 @@ class AgentRuntime:
             run.owner,
         )
         return run, thread
+
+    async def _recorded_here(self, thread_id: str, run_id: str) -> RunInfo | None:
+        """The thread's record, when it says ``run_id`` is running in this runtime."""
+        run = await self.threads.run_of(thread_id)
+        mine = run and (run.id, run.owner, run.state) == (run_id, self.owner_id, RUNNING)
+        return run if mine else None
+
+    async def _held_here(self, thread_id: str, run_id: str) -> RunInfo | None:
+        """The record of ``run_id``, claimed or adopted by this runtime and not being driven."""
+        if run_id in self._running:
+            return None
+        return await self._recorded_here(thread_id, run_id)
 
     async def _end(
         self,
@@ -1079,7 +1117,7 @@ class AgentRuntime:
         jobs: set[asyncio.Task] = set()
         token = _background.set(jobs)
         # Unknown at the start: the first drain reads the inbox.
-        inbox_token = _inbox.set({"waiting": True, "owner": run.owner})
+        inbox_token = _inbox.set({"waiting": True, "owner": run.owner, "read": []})
         local = {"resumed": isinstance(input, Resume)}
         local_token = _run_local.set(local)
         spend = (
@@ -1115,6 +1153,7 @@ class AgentRuntime:
             if self._max_run_seconds
             else None
         )
+        retry_in = 0.0
         try:
             async with limit:
                 result = await self._run(input, config, thread, where)
@@ -1135,7 +1174,13 @@ class AgentRuntime:
                     await self._still_held(thread_id, run)
                     # Messages arrived as the run finished: carry on with them.
                     _inbox.get()["waiting"] = True
+                    answered = result.version
                     result = await self._run(_DRAIN, config, result, where)
+                    if result.version > answered:
+                        retry_in = 0.0
+                    else:
+                        retry_in = min(_END_RETRY_MAX_SECONDS, retry_in * 2 or 0.05)
+                        await wait_unless_stopped(retry_in)
             if result.pending:
                 with segment("background"):
                     await _await_background(jobs)
@@ -1230,6 +1275,9 @@ class AgentRuntime:
         unsaved = False
         holder = where["run"]
         saver = _Saver(self.threads, thread_id, thread.version, holder.id, holder.owner)
+        inbox = _inbox.get()
+        jobs = _jobs.get()
+        await self._drop_from_inbox(thread_id, holder, thread.progress.pop(INBOX_READ_KEY, None))
 
         if isinstance(input, Resume):
             pending = thread.pending
@@ -1237,8 +1285,6 @@ class AgentRuntime:
                 raise NothingToResume(f"thread {thread_id} has no pending pause")
             pending.answers.setdefault(pending.scope, []).append(input.value)
             step, answers, progress = pending.step, pending.answers, pending.progress
-            # Saved with the step's result, or (if the step fails) before the
-            # failure is reported: continuing keeps the answer either way.
             unsaved = True
         elif input is None:
             if thread.pending is not None:
@@ -1253,11 +1299,14 @@ class AgentRuntime:
             self._on_new_turn(values, unfinished, thread.progress, input)
             apply_update(values, input)
             step, answers, progress = self._start, {}, {}
-            # Saved with the first step's result, or before a failure is reported.
             unsaved = True
 
         taken = 0
         try:
+            if unsaved:
+                saver.save(values, step, progress, answers=answers)
+                await saver.flush()
+                unsaved = False
             while step != END:
                 if taken >= self._max_steps:
                     raise StepLimitReached(f"run stopped after {taken} steps")
@@ -1267,6 +1316,7 @@ class AgentRuntime:
                     await saver.flush()
                 await self._check_hold(thread_id, where, saver)
                 where["step"] = step
+                inbox["read"] = []
                 run = _StepRun(step, answers, progress)
                 run.save_progress = lambda run=run: saver.save_progress(run.name, run.progress)
                 token = _step.set(run)
@@ -1286,20 +1336,29 @@ class AgentRuntime:
                     elapsed = time.perf_counter() - started
                     record_step(step, elapsed)
                     log.debug("step thread=%s step=%s ms=%d", thread_id, step, int(elapsed * 1000))
-                changed = unsaved or _changes(values, update or {}) or bool(run.progress or answers)
+                read, handed = inbox["read"], bool(jobs.handed)
+                changed = (
+                    _changes(values, update or {})
+                    or bool(run.progress or answers or read)
+                    or handed
+                )
                 answers, progress = {}, {}
                 apply_update(values, update or {})
                 taken += 1
                 step = self._routes[step](values, config)
                 # A step that changed nothing is safe to run again: no save for it.
                 if changed:
-                    saver.save(values, step, {})
-                    unsaved = False
+                    saver.save(values, step, {INBOX_READ_KEY: read} if read else {})
+                if read or handed:
+                    await saver.flush()
+                    jobs.settle()
+                    await self._drop_from_inbox(thread_id, holder, read)
             await saver.flush()
             return ThreadState(values, None, saver.version, END)
         except BaseException:
-            # Whatever the steps finished, and the input if no step saved it yet, is
+            # Whatever the steps finished, and the input if it wasn't saved yet, is
             # saved before the run reports its failure.
+            jobs.take_back()
             try:
                 if unsaved:
                     saver.save(values, step, progress, answers=answers)
@@ -1307,6 +1366,14 @@ class AgentRuntime:
             except BaseException:
                 log.exception("run thread=%s: saving after a failure failed", thread_id)
             raise
+
+    async def _drop_from_inbox(self, thread_id: str, run: RunInfo, keys: list[str] | None) -> None:
+        """Take saved messages out of the inbox."""
+        drop = getattr(self.threads, "drop_from_inbox", None)
+        if not keys or drop is None:
+            return
+        if await drop(thread_id, keys, run.id, run.owner):
+            _inbox.get()["waiting"] = True
 
     def _forget_old_jobs(self) -> None:
         now = time.monotonic()
@@ -1361,6 +1428,7 @@ class AgentRuntime:
         now = time.time()
         if not await self.threads.renew_run(thread_id, replace(run, started_at=now)):
             raise RunLost(f"thread {thread_id} is now held by another run")
+        run.started_at = now
         if self._max_run_seconds:
             limit.reschedule(asyncio.get_running_loop().time() + self._max_run_seconds)
         return now

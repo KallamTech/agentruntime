@@ -9,7 +9,8 @@
 
 **An AI agent framework for agents that survive production.** Servers restart, users interrupt,
 tools take minutes and chats run for weeks: an agent picks up exactly where it was, and no
-tool runs twice.
+finished tool call runs twice. (A call cut off midway runs again: give side effects an idempotency
+key.)
 
 Kallam AgentRuntime is a ReAct agent loop with its own durable runtime. It runs
 on LangChain's chat models and tools, so OpenAI, Anthropic, Gemini, Ollama and every other
@@ -103,12 +104,13 @@ await agent.start()
 ## Try the examples
 
 ```sh
-git clone https://github.com/KallamTech/agentruntime && cd @kallamtech/agentruntime/examples/python
+git clone https://github.com/KallamTech/agentruntime && cd agentruntime/examples/python
 uv run quickstart.py          # or: pip install kallam-agentruntime && python quickstart.py
 ```
 
 No API key needed: without one, a scripted model plays the agent's part. Set `OPENAI_API_KEY`
-for OpenAI, or point `OPENAI_BASE_URL` at Ollama or any OpenAI-compatible server.
+for OpenAI; for Ollama or any OpenAI-compatible server, set `OPENAI_BASE_URL`, `OPENAI_API_KEY` (any
+value, if the server needs none) and `AGENTRUNTIME_MODEL`.
 
 - **[Quick start](examples/python/quickstart.py)**: an agent with two tools.
 - **[Pause and resume](examples/python/pause_and_resume.py)**: a tool asks the user before a
@@ -127,7 +129,8 @@ Each is in [Python](examples/python) and [TypeScript](examples/typescript).
 - **Production-ready loop.** Budgets, repeat detection and a last wrap-up call, so a long turn
   ends in an answer instead of an error. Messages sent while the agent works reach it.
 - **Cheap long chats.** Large tool results are stored outside the conversation and recalled on
-  demand, and the prompt cache keeps hitting: long chats cost 23–44% less.
+  demand, and the prompt cache keeps hitting: in simulations, long chats that span days cost
+  23–36% less with the defaults.
 - **Python and TypeScript, one behaviour.** One [spec](SPEC.md) and 233 conformance cases; a
   thread started in one language continues in the other.
 - **Fast.** 22 ms per 10-round turn on Postgres (17 ms in TypeScript), against LangGraph's 46 ms.

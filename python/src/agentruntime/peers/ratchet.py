@@ -376,7 +376,7 @@ def open_envelope(ratchet: Ratchet, me: str, peer: str, envelope, heal: bool = F
     plaintext = ratchet.decrypt(enc_header, nonce, ciphertext, heal)
     try:
         inner = json.loads(plaintext)
-    except ValueError:
+    except (ValueError, RecursionError):
         inner = None
     if not (
         isinstance(inner, dict)

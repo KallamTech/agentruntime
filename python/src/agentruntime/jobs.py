@@ -63,6 +63,8 @@ class Jobs:
     def __init__(self) -> None:
         self.running: dict[str, _Running] = {}
         self.finished: list[Finished] = []
+        # Taken by the running step, whose result isn't saved yet.
+        self.handed: list[Finished] = []
         # Set when a job ends or a message arrives here for the thread's run.
         self.changed = asyncio.Event()
         self.ended_at: float | None = None
@@ -161,8 +163,18 @@ class Jobs:
         ids = {job.get("id") for job in listed}
         mine = [f for f in self.finished if f.id in ids]
         self.finished = []
+        self.handed = mine
         self.changed.clear()
         return mine
+
+    def settle(self) -> None:
+        """The step that took jobs is saved."""
+        self.handed = []
+
+    def take_back(self) -> None:
+        """The step that took jobs wasn't saved: they wait to be taken again."""
+        self.finished = [*self.handed, *self.finished]
+        self.handed = []
 
     def drop(self, job_id: str) -> bool:
         """Stop the job without reporting it; whether it was open here."""

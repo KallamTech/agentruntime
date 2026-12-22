@@ -7,7 +7,7 @@ import { z } from "zod";
 import type { CitationFormat } from "./citations.js";
 import { mediaParts } from "./media.js";
 import { copyMessage, isAI, isHuman, isTool } from "./messages.js";
-import { query, type PgPool } from "./pg.js";
+import { pgJson, type PgPool, pgText, query } from "./pg.js";
 import { pyCollapse, pyLen, pyRepr, pyRstrip, pySlice, pyStr, pyStrip, pyThousands } from "./py.js";
 import { setupSchema } from "./schema.js";
 
@@ -127,21 +127,21 @@ export class PostgresResultStore implements ResultStore {
                 `,
       {
         t: threadId,
-        ref: result.ref,
-        tool: result.tool,
-        args: JSON.stringify(result.args, (_, v: unknown) => (typeof v === "bigint" ? v.toString() : v)),
-        content: result.content,
-        digest: result.digest,
-        parts: result.parts === null ? null : JSON.stringify(result.parts),
+        ref: pgText(result.ref),
+        tool: pgText(result.tool),
+        args: pgJson(JSON.stringify(result.args, (_, v: unknown) => (typeof v === "bigint" ? v.toString() : v))),
+        content: pgText(result.content),
+        digest: pgText(result.digest),
+        parts: result.parts === null ? null : pgJson(JSON.stringify(result.parts)),
       },
     );
   }
 
   async setDigest(threadId: string, ref: string, digest: string): Promise<void> {
     await query(this.pool, "UPDATE agent_tool_results SET digest = %(d)s WHERE thread_id = %(t)s AND ref = %(ref)s", {
-      d: digest,
+      d: pgText(digest),
       t: threadId,
-      ref,
+      ref: pgText(ref),
     });
   }
 
@@ -149,7 +149,7 @@ export class PostgresResultStore implements ResultStore {
     const rows = await query(
       this.pool,
       "SELECT ref, tool, args, content, digest, created_at, parts FROM agent_tool_results WHERE thread_id = %(t)s AND ref = %(ref)s",
-      { t: threadId, ref },
+      { t: threadId, ref: pgText(ref) },
     );
     const row = rows[0];
     if (!row) return null;
@@ -169,7 +169,7 @@ export class PostgresResultStore implements ResultStore {
     const rows = await query(
       this.pool,
       "SELECT ref, digest FROM agent_tool_results WHERE thread_id = %(t)s AND ref = ANY(%(refs)s::text[])",
-      { t: threadId, refs },
+      { t: threadId, refs: refs.map((ref) => pgText(ref)) },
     );
     return new Map(rows.map((row) => [String(row.ref), (row.digest as string | null) ?? null]));
   }

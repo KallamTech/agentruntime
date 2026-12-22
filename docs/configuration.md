@@ -9,9 +9,10 @@ A module is a named set of tools plus the behaviour the engine needs to know abo
 built-ins are modules too, so you include exactly the ones you want.
 
 ```python
-from agentruntime import EngineLimits, ToolModule, ToolPolicy
+from agentruntime import ToolModule, ToolPolicy, make_host
 from agentruntime.modules import ModularTools
 from agentruntime.tools import ASK_USER, CALC, CITATIONS
+from langchain_openai import ChatOpenAI
 
 research = ToolModule(
     "research",
@@ -28,13 +29,15 @@ email = ToolModule(
     when=lambda request: request.configurable.get("features", {}).get("email", False),
 )
 
-host = make_host(model, ModularTools([ASK_USER, CALC, CITATIONS, research, email]))
+host = make_host(ChatOpenAI(model="gpt-4.1-mini"), ModularTools([ASK_USER, CALC, CITATIONS, research, email]))
 ```
 
 `when` switches a module on per request: a feature flag, the user's plan, fast or thinking mode.
 A run can also narrow the tools by module or tool name, whatever the host offers:
 
 ```python
+from agentruntime.context import RunContext
+
 RunContext(thread_id="t1", tool_selection={"only": ["research"]})   # research tools only
 RunContext(thread_id="t1", tool_selection={"without": ["email"]})   # everything but email
 ```

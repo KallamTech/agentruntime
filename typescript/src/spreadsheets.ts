@@ -1,7 +1,10 @@
 // Spreadsheets as SQL tables (SPEC §34): each sheet of a host's xlsx and CSV files in an in-memory
 // SQLite table with typed columns, read-only queries over the tables a run may read, and tools.
 
+import type * as Sqlite from "node:sqlite";
 import type { DatabaseSync, SQLInputValue, StatementSync } from "node:sqlite";
+import type * as Threads from "node:worker_threads";
+import { Worker } from "node:worker_threads";
 
 import { tool } from "@langchain/core/tools";
 import { z } from "zod";
@@ -22,6 +25,11 @@ export const QUERY_TOOL = "query_spreadsheets";
 export const READ_TOOL = "read_spreadsheet";
 export const QUERY_LIMIT = 200;
 export const MAX_QUERY_LIMIT = 2000;
+export const MAX_COMBINATIONS = 100_000_000;
+export const QUERY_SECONDS = 10;
+export const MAX_RUNNING_QUERIES = 4;
+export const MAX_VALUE_BYTES = 10_000_000;
+export const MAX_RESULT_CHARS = 50_000_000;
 export const CELL_CHARS = 1000;
 export const SAMPLE_CHARS = 40;
 export const SAMPLES = 3;
@@ -305,12 +313,126 @@ function plain(value: unknown): unknown {
     : value.toString();
 }
 
+const JOIN_HINT = "Join tables on matching columns (ON a.x = b.x), or narrow each one first.";
+const TOO_MANY = `The query goes through too many combinations of rows. ${JOIN_HINT}`;
+const TOO_SLOW = `The query took longer than ${QUERY_SECONDS} seconds. ${JOIN_HINT}`;
+const STILL_RUNNING = "Earlier queries that took too long are still running. Try again later.";
+const TOO_LARGE = "The result is too large. Select fewer or shorter values.";
+
+interface Op {
+  addr: number;
+  opcode: string;
+  p1: number;
+  p2: number;
+  p3: number;
+}
+
+/** How many combinations of rows the busiest nested full scans of a compiled query go through;
+ * `rows` by each table's root page. What runs once in a loop counts once. */
+function combinations(program: readonly Op[], rows: ReadonlyMap<number, number>): number {
+  const sizes = new Map<number, number>();
+  const scans: { start: number; end: number; size: number }[] = [];
+  const once: { start: number; end: number }[] = [];
+  for (const { addr, opcode, p1, p2 } of program) {
+    if (opcode === "OpenRead") sizes.set(p1, rows.get(p2) ?? 0);
+    else if (opcode === "Once") once.push({ start: addr, end: p2 });
+    else if ((opcode === "Rewind" || opcode === "Last") && sizes.has(p1)) {
+      const next = program.find(
+        (op) => op.addr > addr && (op.opcode === "Next" || op.opcode === "Prev") && op.p1 === p1 && op.p2 > addr,
+      );
+      if (next) scans.push({ start: addr, end: next.addr, size: sizes.get(p1)! });
+    }
+  }
+  const total = ({ start, size }: { start: number; size: number }) =>
+    scans
+      .filter((outer) => outer.start < start && start < outer.end)
+      .filter((outer) => !once.some((o) => outer.start < o.start && o.start < start && start < o.end))
+      .reduce((product, outer) => product * outer.size, size);
+  return Math.max(0, ...scans.map(total));
+}
+
+interface Read {
+  columns: string[];
+  rows: unknown[][];
+  tooLarge: boolean;
+}
+
+/** The first `limit` + 1 rows of `text`. Self-contained: the query worker runs its source. */
+function readRows(db: DatabaseSync, text: string, limit: number, valueBytes: number, resultChars: number): Read {
+  const { limits } = db as { limits?: { length: number } };
+  const length = limits?.length;
+  try {
+    if (limits) limits.length = valueBytes;
+    const statement = db.prepare(text);
+    statement.setReadBigInts(true);
+    // Node before 22.16 has neither; rows then come as objects, and repeated column names merge.
+    const older = statement as Partial<StatementSync>;
+    const arrays = typeof older.setReturnArrays === "function" && typeof older.columns === "function";
+    if (arrays) statement.setReturnArrays(true);
+    const rows: unknown[][] = [];
+    let columns = arrays ? statement.columns().map((c) => c.name) : null;
+    let size = 0;
+    for (const row of statement.iterate()) {
+      if (rows.length > limit) break;
+      const values: unknown[] = arrays ? (row as unknown as unknown[]) : Object.values(row);
+      for (const value of values) {
+        if (typeof value === "string" || value instanceof Uint8Array) size += value.length;
+      }
+      if (size > resultChars) return { columns: [], rows: [], tooLarge: true };
+      columns ??= Object.keys(row);
+      rows.push(values);
+    }
+    return { columns: columns ?? [], rows, tooLarge: false };
+  } finally {
+    if (limits) limits.length = length!;
+  }
+}
+
+function resultOf(read: Read, limit: number): QueryResult {
+  if (read.tooLarge) throw new SpreadsheetQueryError(TOO_LARGE);
+  const rows = read.rows.slice(0, limit).map((row) => row.map(plain));
+  return { columns: read.columns, rows, truncated: read.rows.length > limit };
+}
+
+interface QueryJob {
+  tables: { create: string; insert: string; rows: SQLInputValue[][] }[];
+  text: string;
+  limit: number;
+  valueBytes: number;
+  resultChars: number;
+}
+
+/** The query worker's whole program, run from its source. */
+function queryMain(threads: typeof Threads, read: typeof readRows): void {
+  const { tables, text, limit, valueBytes, resultChars } = threads.workerData as QueryJob;
+  try {
+    const sqlite = process.getBuiltinModule("node:sqlite") as typeof Sqlite;
+    const db = new sqlite.DatabaseSync(":memory:");
+    db.exec("BEGIN");
+    for (const table of tables) {
+      db.exec(table.create);
+      const insert = db.prepare(table.insert);
+      for (const row of table.rows) insert.run(...row);
+    }
+    db.exec("COMMIT");
+    db.exec("PRAGMA query_only = ON");
+    threads.parentPort!.postMessage({ read: read(db, text, limit, valueBytes, resultChars) });
+  } catch (error) {
+    threads.parentPort!.postMessage({ failed: error instanceof Error ? error.message : String(error) });
+  }
+}
+
+const QUERY_WORKER =
+  "const __name = (target) => target;\n" +
+  `(${queryMain.toString()})(require("node:worker_threads"), ${readRows.toString()});`;
+
 /** A host's spreadsheets as tables of an in-memory SQLite database, one per sheet. */
 export class SheetTables {
   private readonly db: DatabaseSync;
   private readonly limits: Partial<Limits>;
   private readonly loaded = new Map<string, TableInfo[]>();
   private readonly kept = new Map<string, SheetSource>();
+  private running = 0;
 
   constructor(options: { limits?: Partial<Limits> } = {}) {
     this.limits = options.limits ?? {};
@@ -382,8 +504,65 @@ export class SheetTables {
     return [...this.loaded].filter(([id]) => !allowed || allowed.has(id)).flatMap(([, infos]) => infos);
   }
 
-  /** Runs one read-only query over the allowed sources' tables. Refusals and SQL errors are `SpreadsheetQueryError`s. */
+  /** Runs one read-only query over the allowed sources' tables. Refusals and SQL errors are
+   * `SpreadsheetQueryError`s. It holds up the event loop until it ends: see `queryAsync`. */
   query(sql: string, options: QueryOptions = {}): QueryResult {
+    const { text, limit, allowed } = this.checked(sql, options);
+    try {
+      return resultOf(readRows(this.db, text, limit, MAX_VALUE_BYTES, MAX_RESULT_CHARS), limit);
+    } catch (error) {
+      if (error instanceof SpreadsheetQueryError) throw error;
+      throw new SpreadsheetQueryError(sqlMessage(error, allowed));
+    }
+  }
+
+  /** `query` in a thread of its own, over a copy of the tables it reads, given up after
+   * `QUERY_SECONDS`. Node can't interrupt SQLite: a query given up ends in its thread, and with
+   * `MAX_RUNNING_QUERIES` running, another is refused. */
+  async queryAsync(sql: string, options: QueryOptions = {}): Promise<QueryResult> {
+    const { text, limit, allowed, reads } = this.checked(sql, options);
+    if (this.running >= MAX_RUNNING_QUERIES) throw new SpreadsheetQueryError(STILL_RUNNING);
+    const job: QueryJob = {
+      tables: reads.map((alias) => this.copyOf(alias)),
+      text,
+      limit,
+      valueBytes: MAX_VALUE_BYTES,
+      resultChars: MAX_RESULT_CHARS,
+    };
+    const worker = new Worker(QUERY_WORKER, {
+      eval: true,
+      workerData: job,
+      env: {},
+      execArgv: ["--no-warnings"],
+      argv: [],
+      name: "agentruntime-query",
+    });
+    this.running += 1;
+    worker.once("exit", () => (this.running -= 1));
+    let timer: NodeJS.Timeout | undefined;
+    try {
+      const said = await new Promise<{ read?: Read; failed?: string }>((resolve, reject) => {
+        timer = setTimeout(() => reject(new SpreadsheetQueryError(TOO_SLOW)), QUERY_SECONDS * 1000);
+        worker.once("message", resolve);
+        worker.once("error", reject);
+        worker.once("exit", () => reject(new Error("the query's thread ended early")));
+      });
+      if (said.read) return resultOf(said.read, limit);
+      throw new SpreadsheetQueryError(sqlMessage(said.failed, allowed));
+    } finally {
+      clearTimeout(timer);
+      worker.on("error", () => undefined);
+      worker.unref();
+      void worker.terminate();
+    }
+  }
+
+  close(): void {
+    this.db.close();
+  }
+
+  /** The statement to run, once it may be: what it reads and what it may cost are checked. */
+  private checked(sql: string, options: QueryOptions) {
     const limit = Math.min(Math.max(Math.trunc(options.limit ?? QUERY_LIMIT), 1), MAX_QUERY_LIMIT);
     const text = checkStatement(sql);
     const allowed = this.tables({ sources: options.sources });
@@ -392,36 +571,26 @@ export class SheetTables {
       if (plan.some((row) => row.detail === "RECURSIVE STEP")) {
         throw new SpreadsheetQueryError("Recursive queries can't be run.");
       }
-      this.checkReads(text, allowed);
-      const statement = this.db.prepare(text);
-      statement.setReadBigInts(true);
-      // Node before 22.16 has neither; rows then come as objects, and repeated column names merge.
-      const older = statement as Partial<StatementSync>;
-      const arrays = typeof older.setReturnArrays === "function" && typeof older.columns === "function";
-      if (arrays) statement.setReturnArrays(true);
-      const rows: unknown[][] = [];
-      let columns = arrays ? statement.columns().map((c) => c.name) : null;
-      for (const row of statement.iterate()) {
-        if (rows.length > limit) break;
-        if (arrays) rows.push((row as unknown as unknown[]).map(plain));
-        else {
-          columns ??= Object.keys(row);
-          rows.push(Object.values(row).map(plain));
-        }
-      }
-      const truncated = rows.length > limit;
-      return { columns: columns ?? [], rows: rows.slice(0, limit), truncated };
+      return { text, limit, allowed, reads: this.checkReads(text, allowed) };
     } catch (error) {
       if (error instanceof SpreadsheetQueryError) throw error;
       throw new SpreadsheetQueryError(sqlMessage(error, allowed));
     }
   }
 
-  close(): void {
-    this.db.close();
+  private copyOf(alias: string): QueryJob["tables"][number] {
+    const found = this.db.prepare("SELECT sql FROM sqlite_schema WHERE type = 'table' AND name = ?").get(alias);
+    const rows = this.db
+      .prepare(`SELECT * FROM ${quoteName(alias)}`)
+      .all()
+      .map((row) => Object.values(row));
+    const places = (rows[0] ?? []).map(() => "?").join(", ");
+    const insert = rows.length ? `INSERT INTO ${quoteName(alias)} VALUES (${places})` : "SELECT 1";
+    return { create: String(found!.sql), insert, rows };
   }
 
-  private checkReads(text: string, allowed: readonly TableInfo[]): void {
+  /** The tables `text` reads, each an allowed one. */
+  private checkReads(text: string, allowed: readonly TableInfo[]): string[] {
     const names = new Map(
       (
         this.db.prepare("SELECT name, rootpage FROM sqlite_schema WHERE type = 'table'").all() as Record<
@@ -432,7 +601,8 @@ export class SheetTables {
     );
     names.set(1, "sqlite_schema");
     const ok = new Set(allowed.map((t) => t.alias));
-    const ops = this.db.prepare(`EXPLAIN ${text}`).all() as { opcode: string; p2: number; p3: number }[];
+    const ops = this.db.prepare(`EXPLAIN ${text}`).all() as unknown as Op[];
+    const reads = new Set<string>();
     for (const op of ops) {
       if (op.opcode === "OpenWrite") throw new SpreadsheetQueryError(READ_ONLY);
       if (op.opcode === "VOpen") throw new SpreadsheetQueryError("Table-valued functions can't be used here.");
@@ -441,8 +611,13 @@ export class SheetTables {
         if (Number(op.p3) !== 0 || name === undefined || !ok.has(name)) {
           throw new SpreadsheetQueryError(`The table ${name ?? "read"} isn't available. ${tablesNote(allowed)}`);
         }
+        reads.add(name);
       }
     }
+    const sizes = new Map(allowed.map((t) => [t.alias, t.rows]));
+    const rows = new Map([...names].map(([root, name]) => [root, sizes.get(name) ?? 0]));
+    if (combinations(ops, rows) > MAX_COMBINATIONS) throw new SpreadsheetQueryError(TOO_MANY);
+    return [...reads];
   }
 
   private drop(id: string): void {
@@ -715,7 +890,7 @@ export function spreadsheetModule(tables: SheetTables, options: SpreadsheetModul
         const { allowed } = await prepare(configurable);
         const rows = Math.min(Math.max(Math.trunc(limit ?? QUERY_LIMIT), 1), MAX_QUERY_LIMIT);
         try {
-          return formatResult(tables.query(sql, { sources: allowed, limit: rows }), rows);
+          return formatResult(await tables.queryAsync(sql, { sources: allowed, limit: rows }), rows);
         } catch (error) {
           if (error instanceof SpreadsheetQueryError) return `The query failed: ${error.message}`;
           throw error;

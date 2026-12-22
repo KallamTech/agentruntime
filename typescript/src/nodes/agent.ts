@@ -89,16 +89,28 @@ function isFirstAgentIteration(messages: BaseMessage[]): boolean {
   return !messages.length || isHuman(messages[messages.length - 1]);
 }
 
-function healMissingToolCallIds(response: AIMessage): AIMessage {
-  const calls = response.tool_calls ?? [];
-  const invalid = response.invalid_tool_calls ?? [];
-  const synth = () => `synth_${randomUUID().replace(/-/g, "").slice(0, 24)}`;
-  if (calls.every((c) => c.id) && invalid.every((c) => c.id)) return response;
-  log.warn("agent_node: gave ids to tool calls the provider sent without one");
-  return copyMessage(response, {
-    tool_calls: calls.map((c) => (c.id ? c : { ...c, id: synth() })),
-    invalid_tool_calls: invalid.map((c) => (c.id ? c : { ...c, id: synth() })),
-  }) as AIMessage;
+/**
+ * Gives a new id to every tool call (parsed or not) the provider sent without one, or with one
+ * that another call of the reply or of `history` has: finished calls, answers and stored results
+ * are kept by call id.
+ */
+function healToolCallIds(response: AIMessage, history: BaseMessage[]): AIMessage {
+  const used = new Set(
+    history.filter(isAI).flatMap((m) => [...(m.tool_calls ?? []), ...(m.invalid_tool_calls ?? [])].map((c) => c.id)),
+  );
+  let healed = false;
+  const withOwnId = <T extends { id?: string }>(call: T): T => {
+    const own = !call.id || used.has(call.id);
+    const kept = own ? { ...call, id: `synth_${randomUUID().replace(/-/g, "").slice(0, 24)}` } : call;
+    healed ||= own;
+    used.add(kept.id);
+    return kept;
+  };
+  const calls = (response.tool_calls ?? []).map(withOwnId);
+  const invalid = (response.invalid_tool_calls ?? []).map(withOwnId);
+  if (!healed) return response;
+  log.warn("agent_node: gave new ids to tool calls without one, or with one already used");
+  return copyMessage(response, { tool_calls: calls, invalid_tool_calls: invalid }) as AIMessage;
 }
 
 /** Relays the model's tokens to the stream and remembers whether any came. */
@@ -506,7 +518,7 @@ async function agentStep(state: State, config: RunConfig, options: AgentOptions)
     response = await host.callTags(configurable, tags, () => invokeModel(messages, true));
   }
 
-  response = healMissingToolCallIds(response);
+  response = healToolCallIds(response, (state.messages as BaseMessage[] | undefined) ?? []);
 
   const narration = showNarration(host, response, plan, configurable);
   const thinking = thought.join("");

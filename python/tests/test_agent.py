@@ -1,13 +1,18 @@
+import ast
 import sys
 import types
+from pathlib import Path
 
 import pytest
 from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
 from langchain_core.tools import tool
 
+import agentruntime
 from agentruntime import create_agent
-from agentruntime.agent import DEFAULT_SYSTEM_PROMPT, StaticTools, make_host
-from agentruntime.host import ToolRequest
+from agentruntime.agent import DEFAULT_SYSTEM_PROMPT, StaticPrompts, StaticTools, make_host
+from agentruntime.host import EngineLimits, ToolRequest
+from agentruntime.results import MemoryResultStore
+from agentruntime.runtime import StepLimitReached
 from agentruntime.testing import ScriptedChatModel, tool_call
 
 CONFIG = {"configurable": {"thread_id": "t1"}}
@@ -110,3 +115,40 @@ async def test_static_tools_keep_no_record_of_requests():
         await tools.tools(ToolRequest(configurable={}, store=None, sources=None, effort="fast"))
 
     assert not hasattr(tools, "requests")
+
+
+async def test_an_agent_takes_its_own_prompts_and_a_result_store():
+    @tool
+    def export() -> str:
+        """Export."""
+        return "row " * 500
+
+    model = scripted(tool_call("export", "c1"), AIMessage("done"))
+    results = MemoryResultStore()
+    agent = create_agent(
+        model,
+        [export],
+        prompts=StaticPrompts(system="You audit."),
+        results=results,
+        limits=EngineLimits(store_results_from_chars=1000),
+    )
+
+    await agent.ainvoke({"messages": [HumanMessage("go")]}, CONFIG)
+
+    assert model.calls[0][0].content == "You audit."
+    assert (await results.get("t1", "c1")).content == "row " * 500
+
+
+def test_type_checkers_see_every_name_of_the_package():
+    stub = Path(agentruntime.__file__).with_suffix(".pyi").read_text()
+    seen = {
+        alias.asname: node.module
+        for node in ast.parse(stub).body
+        if isinstance(node, ast.ImportFrom)
+        for alias in node.names
+        if alias.name == alias.asname
+    }
+    assert seen == {
+        name: f"agentruntime.{module}" for name, module in agentruntime._EXPORTS.items()
+    }
+    assert agentruntime.StepLimitReached is StepLimitReached

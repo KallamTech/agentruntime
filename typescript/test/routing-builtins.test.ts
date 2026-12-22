@@ -268,6 +268,34 @@ describe("guard, labels and attachments", () => {
     expect(String(guard.wrap("search", printed, options))).toContain("Sources: [7] a contract");
   });
 
+  it("reads no source from a number too long for an id", async () => {
+    const { ExposureGuard } = await import("../src/guard.js");
+    const asked: number[][] = [];
+    const guard = new ExposureGuard({
+      contentFree: [],
+      outbound: [],
+      bulk: {},
+      memoryTools: [],
+      describe: (ids) => {
+        asked.push([...ids]);
+        return [];
+      },
+    });
+    const text = `[Document ${"1".repeat(5000)}] [Document 3]`;
+    expect(String(guard.wrap("search", text, { external: false, configurable: {}, cache: {} }))).toContain(text);
+    expect(asked).toEqual([[3]]);
+  });
+
+  it("reads long runs in linear time", async () => {
+    const { ExposureGuard, neutralise } = await import("../src/guard.js");
+    const guard = new ExposureGuard({ contentFree: [], outbound: [], bulk: {}, memoryTools: [] });
+    const started = process.cpuUsage();
+    const spaced = `<<${" ".repeat(100_000)}x`;
+    expect(neutralise(spaced)).toBe(spaced);
+    expect(guard.outboundReason({ q: "a".repeat(100_000) }, "")).toBeNull();
+    expect(process.cpuUsage(started).user / 1e6).toBeLessThan(10);
+  }, 60_000);
+
   it("survives describe errors and delimits digests like their source", async () => {
     const { ExposureGuard, wrapDigest } = await import("../src/guard.js");
     const guard = new ExposureGuard({

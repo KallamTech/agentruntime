@@ -73,8 +73,8 @@ kubectl -n NAMESPACE rollout status deployment/kare-relay
 curl -sS https://relay.example.com/peer-relay   # 426 Upgrade Required: the path reaches the relay
 ```
 
-The address devices use is `wss://relay.example.com/peer-relay`. In Floors: **RELAY** in the
-header, the address and the token, **Try and keep**. Every device must use the same address.
+The address devices use is `wss://relay.example.com/peer-relay`. Every device
+registers there with the token, and all must use the same address.
 
 ## 4. Rotate
 

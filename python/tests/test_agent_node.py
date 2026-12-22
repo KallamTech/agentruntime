@@ -12,7 +12,7 @@ from agentruntime.host import EngineLimits
 from agentruntime.nodes import agent as agent_mod
 from agentruntime.nodes.agent import (
     _call_index,
-    _heal_missing_tool_call_ids,
+    _heal_tool_call_ids,
     _new_tool_results,
     _wrap_up_reason,
     agent_node,
@@ -328,9 +328,9 @@ class TestWrapUpReason:
 class TestHelpers:
     def test_healing_leaves_complete_calls_alone(self):
         response = AIMessage(content="", tool_calls=[{"name": "x", "args": {}, "id": "a"}])
-        assert _heal_missing_tool_call_ids(response) is response
+        assert _heal_tool_call_ids(response) is response
         plain = AIMessage(content="hi")
-        assert _heal_missing_tool_call_ids(plain) is plain
+        assert _heal_tool_call_ids(plain) is plain
 
     def test_call_index_and_new_tool_results(self):
         history = [

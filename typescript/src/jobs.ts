@@ -2,6 +2,7 @@
 // inside its run: a run that ends without it stops it, and the next run reports how it ended.
 
 import {
+  after,
   CancelledError,
   type Canceller,
   linkedController,
@@ -75,6 +76,8 @@ export interface JobOptions {
 export class Jobs {
   running = new Map<string, Running>();
   finished: Finished[] = [];
+  /** Taken by the running step, whose result isn't saved yet. */
+  handed: Finished[] = [];
   /** Set when a job ends or a message arrives here for the thread's run. */
   readonly changed = new Signal();
   endedAt: number | null = null;
@@ -108,14 +111,14 @@ export class Jobs {
     let content: unknown;
     let errored = false;
     let timedOut = false;
-    let timer: ReturnType<typeof setTimeout> | undefined;
+    let cancelTimeout = () => {};
     const timeout = new Promise<never>((_, reject) => {
-      timer = setTimeout(() => {
+      cancelTimeout = after(options.seconds * 1000, () => {
         timedOut = true;
         const error = new JobTimeout();
         controller.abort(error);
         reject(error);
-      }, options.seconds * 1000);
+      });
     });
     try {
       content = await Promise.race([watchProgress(run, options.stallSeconds), timeout]);
@@ -131,7 +134,7 @@ export class Jobs {
         content = `Error executing ${name}: ${errorText(error)}`;
       }
     } finally {
-      clearTimeout(timer);
+      cancelTimeout();
     }
     this.finish(
       finished(
@@ -178,8 +181,20 @@ export class Jobs {
     const ids = new Set(listed.map((job) => job.id));
     const mine = this.finished.filter((f) => ids.has(f.id));
     this.finished = [];
+    this.handed = mine;
     this.changed.clear();
     return mine;
+  }
+
+  /** The step that took jobs is saved. */
+  settle(): void {
+    this.handed = [];
+  }
+
+  /** The step that took jobs wasn't saved: they wait to be taken again. */
+  takeBack(): void {
+    this.finished = [...this.handed, ...this.finished];
+    this.handed = [];
   }
 
   /** Stop the job without reporting it; whether it was open here. */

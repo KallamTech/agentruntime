@@ -1,7 +1,9 @@
 """The MCP module against a small streamable-HTTP server on loopback."""
 
+import gzip
 import json
 import threading
+import zlib
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import pytest
@@ -11,6 +13,7 @@ pytest.importorskip("httpx")
 from agentruntime.host import ToolRequest  # noqa: E402
 from agentruntime.mcp import (  # noqa: E402
     BLOCKED_PROXY,
+    ENCODED,
     EVENT_TOO_LARGE,
     TOO_LARGE,
     McpError,
@@ -20,6 +23,7 @@ from agentruntime.mcp import (  # noqa: E402
     McpUrlBlocked,
     check_hop,
     env_proxy,
+    http_send,
     is_public,
     mcp_module,
     normalize,
@@ -252,6 +256,116 @@ async def test_a_call_has_one_deadline():
     tools = await mcp_module(servers, call_seconds=0.2, network=network).build(_request())
     assert await tools[0].ainvoke({"term": "x"}) == "[mcp error calling lookup: TimeoutError]"
     assert started
+
+
+async def test_event_lines_end_the_same_however_the_reply_is_cut():
+    policy = McpPolicy()
+    body = b"data: 1\r\n\r\ndata: 2\r\rdata: 3\n\ndata: 4\ndata: \r\n\ndata: 5\r"
+    whole = [m async for m in sse_messages(_chunks(body), policy)]
+    assert whole == [1, 2, 3, 4, 5]
+    for size in range(1, len(body)):
+        parts = [body[i : i + size] for i in range(0, len(body), size)]
+        assert [m async for m in sse_messages(_chunks(*parts), policy)] == whole
+
+
+async def test_a_reply_of_many_short_lines_is_read_in_linear_time():
+    import time
+
+    started = time.process_time()
+    blank = b"\n" * 2_000_000
+    assert [m async for m in sse_messages(_chunks(blank + b"data: 1\n\n"), McpPolicy())] == [1]
+    assert time.process_time() - started < 20
+
+
+async def test_a_compressed_reply_is_read_within_the_limits():
+    asked = []
+
+    class Compressed(Handler):
+        def do_GET(self):
+            asked.append(self.headers["accept-encoding"])
+            encoding, _, what = self.path[1:].partition("/")
+            headers = {"content-encoding": encoding} if encoding else {}
+            self._send(200, bodies[what] if encoding else b"plain", headers)
+
+    text = b"x" * 200_000
+    bodies = {
+        "text": gzip.compress(text),
+        "zlib": zlib.compress(text),
+        "two": gzip.compress(b"one ") + gzip.compress(b"two"),
+        "cut": gzip.compress(text)[:-12],
+        "none": b"",
+        "bomb": gzip.compress(b"0" * 50_000_000),
+    }
+
+    httpd = ThreadingHTTPServer(("127.0.0.1", 0), Compressed)
+    threading.Thread(target=httpd.serve_forever, daemon=True).start()
+    policy = McpPolicy(public_only=False)
+
+    async def read(path):
+        hop = await check_hop(f"http://127.0.0.1:{httpd.server_address[1]}/{path}", policy)
+        reply = await http_send(hop, "GET", {}, None, policy)
+        try:
+            return await read_body(reply.chunks(), policy.max_body_bytes)
+        finally:
+            await reply.aclose()
+
+    try:
+        assert await read("") == "plain"
+        assert await read("gzip/text") == await read("deflate/zlib") == text.decode()
+        assert await read("x-gzip/two") == "one two"
+        assert await read("gzip/none") == ""
+        for path in ("br/text", "gzip/cut"):
+            with pytest.raises(McpError, match=ENCODED):
+                await read(path)
+        with pytest.raises(McpError, match="larger than the limit"):
+            await read("gzip/bomb")
+    finally:
+        httpd.shutdown()
+    assert set(asked) == {"identity"}
+
+
+async def test_a_session_that_is_slow_to_close_keeps_the_result(monkeypatch):
+    import asyncio
+
+    from agentruntime import mcp
+
+    monkeypatch.setattr(mcp, "CLOSE_SECONDS", 0.05)
+    closing = []
+
+    class Reply:
+        status = 200
+
+        def __init__(self, result, call_id):
+            self.headers = {"content-type": "application/json", "mcp-session-id": "s-1"}
+            self._body = json.dumps({"jsonrpc": "2.0", "id": call_id, "result": result}).encode()
+
+        async def chunks(self):
+            yield self._body
+
+        async def aclose(self):
+            pass
+
+    async def send(hop, method, headers, body, policy):
+        if method == "DELETE":
+            closing.append(headers["mcp-session-id"])
+            await asyncio.sleep(3600)
+        message = json.loads(body)
+        result = {
+            "tools/list": {"tools": TOOLS[:1]},
+            "tools/call": {"content": [{"type": "text", "text": "sent"}]},
+        }.get(message["method"], {})
+        return Reply(result, message.get("id"))
+
+    async def resolve(host, port):
+        return ["93.184.216.34"]
+
+    async def servers(request):
+        return [McpServer("slow", "https://slow.example/mcp")]
+
+    network = McpNetwork(send=send, resolve=resolve, proxy_for=lambda url: None)
+    tools = await mcp_module(servers, call_seconds=10, network=network).build(_request())
+    assert await tools[0].ainvoke({"term": "x"}) == "sent"
+    assert closing == ["s-1", "s-1"]
 
 
 def test_addresses_slugs_and_results():

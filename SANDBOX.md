@@ -75,8 +75,8 @@ The program runs inside an interpreter (CPython or QuickJS) that is itself compi
 ## Operating it
 
 ```
-python -m agentruntime.code fetch      # or: agentruntime-code fetch
-python -m agentruntime.code check      # or: agentruntime-code check
+python -m agentruntime.code fetch      # npm: npx agentruntime-code fetch
+python -m agentruntime.code check      # npm: npx agentruntime-code check
 ```
 
 `fetch` downloads the two interpreters (about 17 MB) into `AGENTRUNTIME_CODE_DIR`, or `~/.cache/agentruntime/code`. Do it when building an image or an app bundle, not at run time: the sandbox never downloads anything itself, so an offline host works once the files are there. `check` runs one program per language.

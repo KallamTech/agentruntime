@@ -16,7 +16,7 @@ import { evict, putAwayArgs, type ResultStore, textOf } from "../results.js";
 import { RetrievedContext } from "../retrieved-context.js";
 import { resolveEffort } from "../routing.js";
 import { scope } from "../engine-context.js";
-import { currentOwner, forgetToolsets, inboxTaken, inboxWaiting } from "../runtime.js";
+import { forgetToolsets, inboxWaiting, readInbox } from "../runtime.js";
 import { emitEvent, usageTagged } from "../streaming.js";
 import type { ThreadStore } from "../threads.js";
 import { labelsGone } from "../tool-result-stubs.js";
@@ -260,8 +260,7 @@ export async function consumePending(
   const threadId = configurable.thread_id;
   let items: Record<string, unknown>[] = [];
   if (options.inbox && threadId && inboxWaiting()) {
-    items = await options.inbox.take(String(threadId), runId ? String(runId) : null, currentOwner());
-    inboxTaken();
+    items = await readInbox(options.inbox, String(threadId), runId ? String(runId) : null);
   }
 
   const delivered: Record<string, unknown>[] = [];

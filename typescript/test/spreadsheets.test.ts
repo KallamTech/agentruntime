@@ -43,6 +43,62 @@ async function tools(module: ReturnType<typeof spreadsheetModule>, configurable 
   })) as EngineTool[];
 }
 
+describe("what a query may cost", () => {
+  beforeEach(async () => {
+    await tables.load(csv("n", ["x", ...Array.from({ length: 500 }, (_, i) => String(i))].join("\n")));
+  });
+
+  it("refuses a join of every row with every other", () => {
+    for (const sql of [
+      "SELECT COUNT(*) FROM t_n_1 a, t_n_1 b, t_n_1 c",
+      "SELECT x FROM t_n_1 a WHERE (SELECT COUNT(*) FROM t_n_1 b, t_n_1 c WHERE c.x < a.x) > 1",
+    ]) {
+      expect(() => tables.query(sql)).toThrow("too many combinations of rows");
+    }
+  });
+
+  it("runs joins on a column and lists read once", () => {
+    const counts: [string, number][] = [
+      ["SELECT COUNT(*) FROM t_n_1 a JOIN t_n_1 b ON a.x = b.x JOIN t_n_1 c ON b.x = c.x", 500],
+      ["SELECT COUNT(*) FROM t_n_1 a, t_n_1 b WHERE a.x < b.x", 124_750],
+      ["SELECT COUNT(*) FROM t_n_1 a, t_n_1 b WHERE a.x IN (SELECT x FROM t_n_1 WHERE x < 2)", 1000],
+    ];
+    for (const [sql, count] of counts) expect(tables.query(sql).rows).toEqual([[count]]);
+  });
+
+  it("runs a query apart, with the same rows and errors", async () => {
+    for (const sql of [
+      "SELECT x, 'é', NULL, 9007199254740993, x'00ff' FROM t_n_1 LIMIT 3",
+      "SELECT COUNT(*) FROM t_n_1",
+    ]) {
+      expect(await tables.queryAsync(sql)).toEqual(tables.query(sql));
+    }
+    await expect(tables.queryAsync("SELECT nope FROM t_n_1")).rejects.toThrow("no such column: nope");
+    await expect(tables.queryAsync("SELECT zeroblob(9000000) FROM t_n_1")).rejects.toThrow("The result is too large");
+  });
+
+  it("gives up a slow query without holding up the process", async () => {
+    let turns = 0;
+    const turning = setInterval(() => turns++, 100);
+    const slow = "SELECT SUM(LENGTH(HEX(RANDOMBLOB(300000)))) FROM t_n_1 a, t_n_1 b WHERE a.x < 60";
+    await expect(tables.queryAsync(slow)).rejects.toThrow("The query took longer than 10 seconds");
+    clearInterval(turning);
+    expect(turns).toBeGreaterThan(20);
+    expect((await tables.queryAsync("SELECT COUNT(*) FROM t_n_1")).rows).toEqual([[500]]);
+  }, 60_000);
+
+  it("limits the size of a result", () => {
+    expect(() => tables.query("SELECT zeroblob(9000000) FROM t_n_1")).toThrow("The result is too large");
+  });
+
+  it.runIf("limits" in new (process.getBuiltinModule("node:sqlite").DatabaseSync)(":memory:"))(
+    "limits the size of a value",
+    () => {
+      expect(() => tables.query("SELECT length(hex(zeroblob(400000000)))")).toThrow("too big");
+    },
+  );
+});
+
 describe("checkStatement", () => {
   it("keeps one SELECT or WITH statement up to its semicolon", () => {
     expect(checkStatement("  select 1 ;; -- done\n")).toBe("select 1");

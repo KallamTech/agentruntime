@@ -19,9 +19,15 @@ _MAX_BATCH = 50
 log = logging.getLogger(__name__)
 
 
+def _round(value: Any, digits: Any = None) -> Any:
+    if isinstance(value, int) and isinstance(digits, int) and value.bit_length() < -digits * 3:
+        return 0
+    return round(value, digits)
+
+
 _ALLOWED_FUNCS: Dict[str, Any] = {
     "abs": abs,
-    "round": round,
+    "round": _round,
     "min": min,
     "max": max,
     "sum": sum,
@@ -143,7 +149,10 @@ def _apply_binop(op: ast.operator, left: Any, right: Any) -> Any:
             and right * math.log10(abs(left)) > _MAX_RESULT_DIGITS
         ):
             raise _CalcError(f"result too large (over {_MAX_RESULT_DIGITS} digits)")
-        return left**right
+        power = left**right
+        if isinstance(power, complex):
+            raise ValueError("math domain error")
+        return power
     raise _CalcError(f"unsupported binop: {type(op).__name__}")
 
 

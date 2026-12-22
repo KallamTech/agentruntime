@@ -41,6 +41,8 @@ QUERY_KINDS = (
     "claim",
     "end",
     "take",
+    "peek_inbox",
+    "drop_from_inbox",
     "enqueue",
     "set_digest",
     "digests",

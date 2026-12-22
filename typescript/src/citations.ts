@@ -25,28 +25,28 @@ export class CitationFormat {
     this.label = label;
     this.idKey = `${label.toLowerCase().replace(/ /g, "_")}_id`;
     const w = escapeRegExp(label);
-    this.withPages = new RegExp(String.raw`\[${w}\s+(\d+),?\s*Pages?\s+([\d,\s]+?)\]`, "g");
-    this.bare = new RegExp(String.raw`\[${w}\s+(\d+)\s*\](?!\s*,?\s*Pages?)`, "g");
+    this.withPages = new RegExp(String.raw`\[${w}\s+(\d{1,15}),?\s*Pages?\s+([\d,\s]+?)\]`, "g");
+    this.bare = new RegExp(String.raw`\[${w}\s+(\d{1,15})\s*\](?!\s*,?\s*Pages?)`, "g");
     this.header = new RegExp(String.raw`^\[${w} \d[^\]\n]*\]`, "gm");
     this.headerWithContent = new RegExp(String.raw`^(\[${w} \d[^\]\n]*\])(?!\n\(already )`, "gm");
     this.inline = new RegExp(
-      String.raw`\[${w}\s+(\d+),?\s*Pages?\s+([\d,\s]+?)\]` +
+      String.raw`\[${w}\s+(\d{1,15}),?\s*Pages?\s+([\d,\s]+?)\]` +
         "|" +
-        String.raw`\(${w}\s+(\d+),?\s*Pages?\s+([\d,\s]+?)\)` +
+        String.raw`\(${w}\s+(\d{1,15}),?\s*Pages?\s+([\d,\s]+?)\)` +
         "|" +
-        String.raw`\[${w}\s+(\d+)\s*\]` +
+        String.raw`\[${w}\s+(\d{1,15})\s*\]` +
         "|" +
-        String.raw`\(${w}\s+(\d+)\s*\)` +
+        String.raw`\(${w}\s+(\d{1,15})\s*\)` +
         "|" +
-        String.raw`\[${w}\s+(\d+)\s*-\s*"[^"]*"\s*\]` +
+        String.raw`\[${w}\s+(\d{1,15})\s*-\s*"[^"]*"\s*\]` +
         "|" +
-        String.raw`\(${w}\s+(\d+)\s*-\s*"[^"]*"\s*\)` +
+        String.raw`\(${w}\s+(\d{1,15})\s*-\s*"[^"]*"\s*\)` +
         "|" +
         String.raw`\[URL:\s*(https?:\/\/[^\s\)\]"']+)\s*\]` +
         "|" +
         String.raw`(?<!\]\()(https?:\/\/[^\s\)\]"']+)` +
         "|" +
-        String.raw`\[(\d+)\]`,
+        String.raw`\[(\d{1,15})\]`,
       "g",
     );
   }
@@ -81,8 +81,15 @@ export interface SourceRow {
 function asInt(value: unknown): number | null {
   if (typeof value === "boolean") return null;
   if (typeof value === "number" && Number.isInteger(value)) return value;
-  if (typeof value === "string" && /^\d+$/.test(value.trim())) return parseInt(value.trim(), 10);
+  if (typeof value === "string" && /^\d{1,15}$/.test(value.trim())) return parseInt(value.trim(), 10);
   return null;
+}
+
+function numbers(listed: string): number[] {
+  return listed
+    .split(",")
+    .map(asInt)
+    .filter((n) => n !== null);
 }
 
 /** Tracks document and web sources across tool invocations. */
@@ -128,11 +135,7 @@ export class SourceCollector {
   extractDocumentSources(toolOutput: string): void {
     for (const match of toolOutput.matchAll(this.fmt.withPages)) {
       const documentId = parseInt(match[1]!, 10);
-      const pages = match[2]!
-        .split(",")
-        .map((p) => p.trim())
-        .filter((p) => /^\d+$/.test(p))
-        .map((p) => parseInt(p, 10));
+      const pages = numbers(match[2]!);
       if (pages.length) this.addDocumentSource(documentId, pages);
     }
     for (const match of toolOutput.matchAll(this.fmt.bare)) {
@@ -259,14 +262,7 @@ export function finalizeInlineCitations(
     const g = (i: number) => match[i];
     if (g(1) !== undefined || g(3) !== undefined) {
       documentId = parseInt((g(1) ?? g(3))!, 10);
-      const raw = g(2) ?? g(4) ?? "";
-      bracketPages = new Set(
-        raw
-          .split(",")
-          .map((p) => p.trim())
-          .filter((p) => /^\d+$/.test(p))
-          .map((p) => parseInt(p, 10)),
-      );
+      bracketPages = new Set(numbers(g(2) ?? g(4) ?? ""));
       rowIdx = findDocRow(sources, documentId, bracketPages);
       allowAutoRegister = true;
     } else if (g(5) !== undefined || g(6) !== undefined) {

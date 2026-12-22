@@ -130,6 +130,69 @@ async def test_caps_and_reload_after_cut_query(tables):
     assert (tables.tables()[0].rows, tables.tables()[0].truncated) == (1000, True)
 
 
+CROSS = "SELECT COUNT(*) FROM t_n_1 a, t_n_1 b, t_n_1 c"
+
+
+async def _numbers(tables, rows=500):
+    await tables.load(_csv("n", "\n".join(["x", *map(str, range(rows))])))
+
+
+async def test_a_join_of_every_row_with_every_other_is_refused(tables):
+    await _numbers(tables)
+    for sql in (
+        CROSS,
+        "SELECT x FROM t_n_1 a WHERE (SELECT COUNT(*) FROM t_n_1 b, t_n_1 c WHERE c.x < a.x) > 1",
+    ):
+        with pytest.raises(SpreadsheetQueryError, match="too many combinations of rows"):
+            tables.query(sql)
+
+
+async def test_joins_on_a_column_and_lists_read_once_are_run(tables):
+    await _numbers(tables)
+    for sql, count in (
+        ("SELECT COUNT(*) FROM t_n_1 a JOIN t_n_1 b ON a.x = b.x JOIN t_n_1 c ON b.x = c.x", 500),
+        ("SELECT COUNT(*) FROM t_n_1 a, t_n_1 b WHERE a.x < b.x", 124_750),
+        (
+            "SELECT COUNT(*) FROM t_n_1 a, t_n_1 b WHERE a.x IN (SELECT x FROM t_n_1 WHERE x < 2)",
+            1000,
+        ),
+    ):
+        assert tables.query(sql).rows == [[count]]
+
+
+async def test_a_query_stops_after_its_time(tables, monkeypatch):
+    from agentruntime import spreadsheets
+
+    await _numbers(tables)
+    monkeypatch.setattr(spreadsheets, "QUERY_SECONDS", 0)
+    with pytest.raises(SpreadsheetQueryError, match="took longer than 0 seconds"):
+        tables.query("SELECT COUNT(*) FROM t_n_1 a, t_n_1 b WHERE a.x < b.x")
+    monkeypatch.undo()
+    assert tables.query("SELECT COUNT(*) FROM t_n_1").rows == [[500]]
+
+
+async def test_the_event_loop_runs_while_a_query_does(tables):
+    await _numbers(tables)
+    query = _tools(spreadsheet_module(tables))[1]
+    running = asyncio.create_task(
+        query.ainvoke({"sql": "SELECT COUNT(*) FROM t_n_1 a, t_n_1 b WHERE a.x < b.x"})
+    )
+    turns = 0
+    while not running.done():
+        turns += 1
+        await asyncio.sleep(0)
+    assert "124750" in await running
+    assert turns > 10
+
+
+async def test_values_and_results_have_a_size_limit(tables):
+    await _numbers(tables)
+    with pytest.raises(SpreadsheetQueryError, match="too big"):
+        tables.query("SELECT length(hex(zeroblob(400000000)))")
+    with pytest.raises(SpreadsheetQueryError, match="The result is too large"):
+        tables.query("SELECT zeroblob(9000000) FROM t_n_1")
+
+
 async def test_read_only_between_loads(tables):
     await tables.load(_csv("sales", SALES))
     with pytest.raises(SpreadsheetQueryError):

@@ -5,6 +5,7 @@
 // (PEERS.md §5.1). Needs the optional `multicast-dns` package.
 
 import crypto from "node:crypto";
+import { isIPv4 } from "node:net";
 
 import { log } from "../log.js";
 import { type Identity, oneLine, unb64 } from "./identity.js";
@@ -15,6 +16,14 @@ export const PAIR_SERVICE = "_kare-pair._tcp.local";
 export const MAX_FOUND = 64;
 /** A listing drops out this long after its last announcement unless refreshed. */
 export const FOUND_SECONDS = 600;
+
+/** The IPv4 addresses among a node's `host:port` ones; a host name isn't announced. */
+export function announcedAddresses(addresses: readonly string[]): string[] {
+  const found = addresses
+    .map((a) => a.slice(0, a.lastIndexOf(":")))
+    .filter((ip) => isIPv4(ip) && !ip.startsWith("127."));
+  return found.length ? found : ["127.0.0.1"];
+}
 
 export function tag(secret: Uint8Array, hour?: number): string {
   const h = hour ?? Math.floor(Date.now() / 3_600_000);
@@ -164,8 +173,7 @@ export class Discovery {
   }
 
   private ips(): string[] {
-    const found = this.node.addresses.map((a) => a.slice(0, a.lastIndexOf(":"))).filter((ip) => !ip.startsWith("127."));
-    return found.length ? found : ["127.0.0.1"];
+    return announcedAddresses(this.node.addresses);
   }
 
   private hosted(): Answer[] {

@@ -9,9 +9,12 @@ import { lookup as dnsLookup, type LookupAddress } from "node:dns";
 import http from "node:http";
 import https from "node:https";
 import { BlockList, isIP } from "node:net";
+import { pipeline } from "node:stream";
+import { createUnzip } from "node:zlib";
 
 import { tool } from "@langchain/core/tools";
 
+import { scope } from "./engine-context.js";
 import { neutralise } from "./guard.js";
 import type { EngineTool, ToolRequest } from "./host.js";
 import { log } from "./log.js";
@@ -21,6 +24,7 @@ import { errorText, pyJsonDumps, pyLen, pySlice, pyStr, pyStrip } from "./py.js"
 export const PROTOCOL_VERSION = "2025-06-18";
 export const MCP_MODULE = "mcp";
 const DISCOVERY_SECONDS = 20;
+const CLOSE_SECONDS = 2;
 const DISCOVERY_TTL_SECONDS = 60;
 const DISCOVERY_KEPT = 512;
 const MAX_REDIRECTS = 5;
@@ -93,6 +97,7 @@ export const BLOCKED_TO_LOOPBACK = "a redirect may not move to a loopback host";
 export const BLOCKED_PROXY = "an environment proxy would carry it";
 const TOO_LARGE = "the reply is larger than the limit";
 const EVENT_TOO_LARGE = "an event of the reply is larger than the limit";
+const ENCODED = "the reply is compressed in a way that can't be read";
 
 export interface McpServer {
   name: string;
@@ -480,6 +485,7 @@ export async function httpSend(
     throw new McpUrlBlocked(BLOCKED_URL);
   }
   const secure = parsed.protocol === "https:";
+  const asked = { ...headers, "accept-encoding": "identity" };
   const agent = agentFor(hop, secure);
   const client = secure ? https : http;
   let response: http.IncomingMessage;
@@ -490,7 +496,7 @@ export async function httpSend(
         {
           method,
           agent,
-          headers: body === null ? headers : { ...headers, "content-length": String(Buffer.byteLength(body)) },
+          headers: body === null ? asked : { ...asked, "content-length": String(Buffer.byteLength(body)) },
           ...(signal ? { signal } : {}),
           ...(hop.addresses.length ? { lookup: pinned(hop.addresses) as never } : {}),
           ...(hop.verify ? {} : { rejectUnauthorized: false }),
@@ -512,12 +518,29 @@ export async function httpSend(
   return {
     status: response.statusCode ?? 0,
     headers: replyHeaders,
-    chunks: () => response,
+    chunks: () => {
+      const encoding = (replyHeaders["content-encoding"] ?? "").trim().toLowerCase();
+      if (encoding === "" || encoding === "identity") return response;
+      if (["gzip", "x-gzip", "deflate"].includes(encoding)) return decompressed(response);
+      throw new McpError(ENCODED);
+    },
     close: () => {
       response.destroy();
       agent.destroy();
     },
   };
+}
+
+/** What a gzip or zlib `response` holds, inflated as it is read. */
+async function* decompressed(response: http.IncomingMessage): AsyncGenerator<Uint8Array> {
+  const inflate = createUnzip();
+  pipeline(response, inflate, () => undefined);
+  try {
+    for await (const chunk of inflate) yield chunk as Uint8Array;
+  } catch (error) {
+    if (!String((error as NodeJS.ErrnoException).code).startsWith("Z_")) throw error;
+    if (inflate.bytesWritten > 0) throw new McpError(ENCODED);
+  }
 }
 
 /** How the module reaches servers; tests replace it. */
@@ -544,36 +567,30 @@ export async function readBody(chunks: AsyncIterable<Uint8Array>, limit: number)
   return Buffer.concat(parts).toString("utf8");
 }
 
-function lineEnd(buffer: Buffer, final: boolean): [number, number] | null {
-  const newline = buffer.indexOf(0x0a);
-  const ret = buffer.indexOf(0x0d);
-  if (ret !== -1 && (newline === -1 || ret < newline)) {
-    if (ret + 1 === buffer.length && !final) return null;
-    return [ret, buffer[ret + 1] === 0x0a ? ret + 2 : ret + 1];
-  }
-  if (newline !== -1) return [newline, newline + 1];
-  return null;
-}
+const LF = 0x0a;
+const CR = 0x0d;
 
 async function* lines(chunks: AsyncIterable<Uint8Array>, policy: McpPolicy): AsyncGenerator<Buffer> {
   let buffer = Buffer.alloc(0);
   let total = 0;
-  let cut: [number, number] | null;
   for await (const chunk of chunks) {
     total += chunk.length;
     if (total > policy.maxBodyBytes) throw new McpError(TOO_LARGE);
+    let at = Math.max(buffer.length - 1, 0);
+    let start = 0;
     buffer = Buffer.concat([buffer, chunk]);
-    while ((cut = lineEnd(buffer, false)) !== null) {
-      yield buffer.subarray(0, cut[0]);
-      buffer = buffer.subarray(cut[1]);
+    for (; at < buffer.length; at++) {
+      const byte = buffer[at];
+      if (byte !== LF && byte !== CR) continue;
+      if (byte === CR && at + 1 === buffer.length) break;
+      yield buffer.subarray(start, at);
+      if (byte === CR && buffer[at + 1] === LF) at++;
+      start = at + 1;
     }
+    buffer = buffer.subarray(start);
     if (buffer.length > policy.maxEventBytes) throw new McpError(EVENT_TOO_LARGE);
   }
-  while ((cut = lineEnd(buffer, true)) !== null) {
-    yield buffer.subarray(0, cut[0]);
-    buffer = buffer.subarray(cut[1]);
-  }
-  if (buffer.length) yield buffer;
+  if (buffer.length) yield buffer.at(-1) === CR ? buffer.subarray(0, -1) : buffer;
 }
 
 function parseJson(text: string): unknown {
@@ -686,7 +703,11 @@ export class McpSession {
   }
 
   /** Send to the server, following redirects, each one checked; the reply and the URL that gave it. */
-  private async exchange(method: string, body: string | null): Promise<[McpReply, string]> {
+  private async exchange(
+    method: string,
+    body: string | null,
+    signal: AbortSignal | undefined = this.signal,
+  ): Promise<[McpReply, string]> {
     let url = this.server.url;
     let previous: boolean | null = null;
     for (let hops = 0; hops <= MAX_REDIRECTS; hops++) {
@@ -695,7 +716,7 @@ export class McpSession {
         resolve: this.network.resolve,
         proxyFor: this.network.proxyFor,
       });
-      const reply = await this.network.send(hop, method, this.headers(url), body, this.policy, this.signal);
+      const reply = await this.network.send(hop, method, this.headers(url), body, this.policy, signal);
       const location = reply.headers.location;
       if (!REDIRECTS.has(reply.status) || !location) return [reply, url];
       reply.close();
@@ -722,11 +743,16 @@ export class McpSession {
 
   async close(): Promise<void> {
     if (!this.session) return;
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), CLOSE_SECONDS * 1000);
+    const ended = this.exchange("DELETE", null, controller.signal).then(([reply]) => reply.close());
+    ended.catch(() => undefined);
     try {
-      const [reply] = await this.exchange("DELETE", null);
-      reply.close();
+      await Promise.race([ended, aborted(controller.signal)]);
     } catch {
       // The session ends on the server anyway.
+    } finally {
+      clearTimeout(timer);
     }
   }
 
@@ -779,7 +805,8 @@ export class McpSession {
   }
 }
 
-/** Runs `use` in a session that `seconds` aborts: the request is cancelled, not only raced. */
+/** What `use` returns in a session, ready within `seconds` or before `runStopped`: the request is
+ * cancelled then, not only raced. Closing has its own time. */
 async function withSession<T>(
   server: McpServer,
   policy: McpPolicy,
@@ -787,25 +814,25 @@ async function withSession<T>(
   seconds: number,
   timeout: string,
   use: (s: McpSession) => Promise<T>,
+  runStopped?: AbortSignal | null,
 ): Promise<T> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(new McpError(timeout)), seconds * 1000);
-  const work = (async () => {
-    const session = new McpSession(server, policy, network, controller.signal);
-    await session.open();
-    try {
-      return await use(session);
-    } finally {
-      await session.close();
-    }
-  })();
-  const stop = aborted(controller.signal);
+  const signal = runStopped ? AbortSignal.any([controller.signal, runStopped]) : controller.signal;
+  const session = new McpSession(server, policy, network, signal);
+  let opened = false;
+  const work = session.open().then(() => {
+    opened = true;
+    return use(session);
+  });
+  const stop = aborted(signal);
   stop.catch(() => undefined);
   work.catch(() => undefined);
   try {
     return await Promise.race([work, stop]);
   } finally {
     clearTimeout(timer);
+    if (opened) await session.close();
   }
 }
 
@@ -941,8 +968,14 @@ function makeTool(slug: string, server: McpServer, meta: McpToolMeta, policy: Mc
         ),
       );
       try {
-        const found = await withSession(server, policy, network, policy.callSeconds, "TimeoutError", (s) =>
-          s.request("tools/call", { name: original, arguments: args }),
+        const found = await withSession(
+          server,
+          policy,
+          network,
+          policy.callSeconds,
+          "TimeoutError",
+          (s) => s.request("tools/call", { name: original, arguments: args }),
+          scope().signal,
         );
         return normalize(found);
       } catch (error) {

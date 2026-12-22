@@ -1002,6 +1002,7 @@ class PostgresDraftStore:
         if key is None:
             return False
         async with self._pool.connection() as conn, conn.transaction():
+            await conn.execute(f"SELECT 1 FROM {DRAFTS_TABLE} WHERE id = %s FOR UPDATE", (key,))
             await conn.execute(f"DELETE FROM {VERSIONS_TABLE} WHERE draft = %s", (key,))
             await conn.execute(f"DELETE FROM {PROPOSALS_TABLE} WHERE draft = %s", (key,))
             return await run(conn, f"DELETE FROM {DRAFTS_TABLE} WHERE id = %s", (key,)) > 0

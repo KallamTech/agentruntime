@@ -85,6 +85,7 @@ export const CANCELED = "TASK_STATE_CANCELED";
 export const REJECTED = "TASK_STATE_REJECTED";
 export const FINAL: ReadonlySet<string> = new Set([COMPLETED, FAILED, CANCELED, REJECTED]);
 export const UNREACHABLE = "unreachable";
+const TASK_NOT_FOUND = -32001;
 
 export const DEFAULT_INSTRUCTIONS =
   "You answer a request from the agent of {peer}, a colleague of {owner}: their AI assistant. " +
@@ -229,6 +230,7 @@ export type Reviewer = (request: PeerRequest, answer: string) => Promise<string 
 export type Unattended = (request: PeerRequest, pause: unknown) => unknown;
 /** The most pauses of one task `unattended` answers; at the next the task ends there. */
 export const MAX_UNATTENDED = 16;
+export const MAX_INVITED = 64;
 /** What a pairing prompt shows besides the check number. */
 export interface Pairing {
   id: string;
@@ -284,6 +286,8 @@ interface ContactPost {
   envelope: Json;
   /** The outgoing request it carries, for a request. */
   request?: string;
+  /** For an accept: what its peer is stored from, until it is. */
+  pair?: { key: string; info: Json; session: RatchetState; token: string };
   created_at: number;
   attempts: number;
   next_at: number;
@@ -487,6 +491,9 @@ export class PeerNode {
   /** This device's address, requests to and from it, the blocked list (PEERS.md §5.2). */
   contacts: Contacts;
   boards: Record<string, Board>;
+  /** Room documents `onRoom` has not decided on yet, by room id. */
+  invited: Record<string, RoomDoc>;
+  private deciding = new Set<string>();
   addresses: string[] = [];
   tlsOptions: tls.TlsOptions = {};
   relayFrames: wire.Frames | null = null;
@@ -580,6 +587,8 @@ export class PeerNode {
         Object.entries(this.store.load<Record<string, Json>>("rooms", {})).map(([k, v]) => [k, Board.fromJson(v)]),
       ),
     );
+    this.invited = bare(this.store.load("invited", {}));
+    this.finishPairings();
   }
 
   // ------------------------------------------------------------------ life
@@ -618,6 +627,7 @@ export class PeerNode {
     for (const [key, task] of Object.entries(this.answering)) {
       if (!FINAL.has(String(task.state))) this.runAnswer(key);
     }
+    for (const room of Object.keys(this.invited)) this.decideRoom(room);
   }
 
   async stop(): Promise<void> {
@@ -969,7 +979,7 @@ export class PeerNode {
     };
     this.peers[theirId] = peer;
     this.ratchets[theirId] = session.toJson();
-    this.save("peers", "outbox");
+    this.save("outbox", "peers");
     this.pushTokens();
     log.info(`peers: paired with ${peer.name} (${theirId.slice(0, 12)})`);
     return peer;
@@ -978,11 +988,18 @@ export class PeerNode {
   /** Forget `peer`: its session, and the tokens it posted to this device with. */
   unpair(peer: string): void {
     const theirId = this.resolve(peer);
+    const { name } = this.peers[theirId]!;
     delete this.peers[theirId];
     delete this.ratchets[theirId];
     delete this.routes[theirId];
     delete this.presences[theirId];
-    this.save("peers", "outbox");
+    this.outbox = this.outbox.filter((m) => m.peer !== theirId);
+    for (const record of Object.values(this.asked)) {
+      if (record.peer !== theirId) continue;
+      record.name = name;
+      this.end(record, UNREACHABLE);
+    }
+    this.save("peers", "outbox", "asked");
     this.pushTokens();
   }
 
@@ -1291,6 +1308,7 @@ export class PeerNode {
         } catch (error) {
           if (!(error instanceof wire.RpcError)) throw error;
           log.warn(`peers: ${peerId.slice(0, 12)} refused ${message.method}: ${error.message}`);
+          this.refused(message, error);
         }
         this.drop([message]);
       }
@@ -1454,10 +1472,25 @@ export class PeerNode {
     if (message.method !== "SendMessage") return;
     const sent = message.params.message as Json;
     const record = this.asked[String(sent.taskId ?? sent.messageId)];
-    if (record && !FINAL.has(String(record.state))) {
-      Object.assign(record, { state: UNREACHABLE, delivered: false });
-      this.save("asked");
-    }
+    if (record && this.end(record, UNREACHABLE)) this.save("asked");
+  }
+
+  /** A request the peer's device answered with an error failed; an answer to its question did
+   * only when the device doesn't know the task. */
+  private refused(message: OutboxMessage, error: wire.RpcError): void {
+    if (message.method !== "SendMessage") return;
+    const sent = message.params.message as Json;
+    if (sent.taskId !== undefined && error.code !== TASK_NOT_FOUND) return;
+    const record = this.asked[String(sent.taskId ?? sent.messageId)];
+    if (record && this.end(record, FAILED)) this.save("asked");
+  }
+
+  /** End an open request, so that its thread is told; false when it had ended. */
+  private end(record: Json, state: string): boolean {
+    if (FINAL.has(String(record.state)) || record.state === UNREACHABLE) return false;
+    delete record.question;
+    Object.assign(record, { state, delivered: false });
+    return true;
   }
 
   // ------------------------------------------------------------------ asking
@@ -1474,6 +1507,8 @@ export class PeerNode {
     options: { threadId: string; context?: Json; via?: readonly string[] },
   ): Promise<string> {
     const theirId = this.resolve(peer);
+    if ([...text.trim()].length > this.limits.maxRequestChars)
+      throw new wire.PeerError(`the request is too long: at most ${this.limits.maxRequestChars} characters`);
     const via = [...(options.via ?? []), this.id];
     if (via.length > this.limits.maxHops)
       throw new wire.PeerError(
@@ -1577,7 +1612,7 @@ export class PeerNode {
   }
 
   replyText(record: Json): string {
-    const name = this.peers[String(record.peer)]?.name ?? String(record.peer).slice(0, 12);
+    const name = this.peers[String(record.peer)]?.name ?? String(record.name ?? String(record.peer).slice(0, 12));
     const [state, request] = [record.state, record.id];
     if (state === COMPLETED)
       return `[Reply from ${name}'s agent to request ${request}]\n${String(record.answer ?? "")}`;
@@ -1614,7 +1649,13 @@ export class PeerNode {
     let task: unknown;
     try {
       task = await this.call(String(record.peer), "GetTask", { id: record.id });
-    } catch {
+    } catch (error) {
+      const tooOld = now() - Number(record.sent_at) > this.limits.outboxTtlSeconds;
+      const unknown = error instanceof wire.RpcError && error.code === TASK_NOT_FOUND;
+      if (unknown && tooOld && this.end(record, UNREACHABLE)) {
+        this.save("asked");
+        this.wake();
+      }
       return;
     }
     if (typeof task === "object" && task !== null) await this.onTaskUpdate(String(record.peer), { task });
@@ -1723,7 +1764,7 @@ export class PeerNode {
   /** The asker's answer to the question a task waits on. */
   private onAnswer(peer: string, message: Json): Json {
     const key = `${peer}:${String(message.taskId)}`;
-    if (!(key in this.answering)) throw new wire.RpcError(-32001, "task not found");
+    if (!(key in this.answering)) throw new wire.RpcError(TASK_NOT_FOUND, "task not found");
     const part = ((message.parts as Json[] | undefined) ?? []).find(
       (p) => typeof p?.data === "object" && p.data !== null && "answer" in (p.data as Json),
     );
@@ -1766,14 +1807,14 @@ export class PeerNode {
 
   private async onGetTask(peer: string, params: Json): Promise<Json> {
     const key = `${peer}:${String(params.id)}`;
-    if (!(key in this.answering)) throw new wire.RpcError(-32001, "task not found");
+    if (!(key in this.answering)) throw new wire.RpcError(TASK_NOT_FOUND, "task not found");
     return this.taskJson(key);
   }
 
   private async onCancelTask(peer: string, params: Json): Promise<Json> {
     const key = `${peer}:${String(params.id)}`;
     const task = this.answering[key];
-    if (!task) throw new wire.RpcError(-32001, "task not found");
+    if (!task) throw new wire.RpcError(TASK_NOT_FOUND, "task not found");
     if (!FINAL.has(String(task.state))) {
       if (this.running.has(key)) this.cancelAnswer(key);
       task.state = CANCELED;
@@ -2003,17 +2044,65 @@ export class PeerNode {
     const doc = params.room;
     if (!this.roomOk(doc)) throw new wire.RpcError(-32003, "room not signed by a paired creator");
     const current = this.boards[doc.id];
-    if (current && doc.creator !== current.doc.creator)
-      throw new wire.RpcError(-32003, "room not signed by its creator");
+    const known = current?.doc ?? this.invited[doc.id];
+    if (known && doc.creator !== known.creator) throw new wire.RpcError(-32003, "room not signed by its creator");
     if (!current) {
-      if (!memberKeys(doc).has(this.id)) return {};
-      if (this.onRoom && !(await this.onRoom(doc))) return {};
+      if (!memberKeys(doc).has(this.id)) {
+        if (known && doc.version > known.version) {
+          delete this.invited[doc.id];
+          this.save("invited");
+        }
+        return {};
+      }
+      if (this.onRoom) {
+        this.keepInvited(doc);
+        return {};
+      }
       this.boards[doc.id] = new Board(doc);
     } else if (current.replaceDoc(doc) && !current.members().has(this.id)) {
       delete this.boards[doc.id];
     }
     this.save("rooms");
     return {};
+  }
+
+  /** Keep `doc` until `onRoom` has said whether to take part, without holding up the peer's
+   * other messages. */
+  private keepInvited(doc: RoomDoc): void {
+    const waiting = this.invited[doc.id];
+    if (waiting && doc.version <= waiting.version) return;
+    if (!waiting && Object.keys(this.invited).length >= MAX_INVITED) {
+      throw new wire.RpcError(-32003, "too many rooms wait for an answer");
+    }
+    this.invited[doc.id] = doc;
+    this.save("invited");
+    if (!this.deciding.has(doc.id)) this.decideRoom(doc.id);
+  }
+
+  private decideRoom(room: string): void {
+    this.deciding.add(room);
+    this.spawn(this.joinRoom(room).finally(() => this.deciding.delete(room)));
+  }
+
+  private async joinRoom(room: string): Promise<void> {
+    const asked = async () => !this.onRoom || (await this.onRoom(this.invited[room]!));
+    const joins = await Promise.race([
+      asked().catch((error) => {
+        log.error(`peers: deciding on room ${room} failed: ${String(error)}`);
+        return false;
+      }),
+      this.halted,
+    ]);
+    const doc = this.invited[room];
+    if (this.stopped || !doc) return;
+    const joined = Boolean(joins) && !(room in this.boards) && this.roomOk(doc);
+    if (joined) {
+      this.boards[room] = new Board(doc);
+      this.save("rooms");
+    }
+    delete this.invited[room];
+    this.save("invited");
+    if (joined) await this.sync(room);
   }
 
   async post(room: string, key: string, text: string): Promise<string> {
@@ -2042,6 +2131,7 @@ export class PeerNode {
 
   private async onBoardPull(peer: string, params: Json): Promise<Json> {
     const board = this.memberBoard(peer, String(params.room));
+    const complete = board.complete(this.id);
     return {
       room: board.doc,
       entries: board.since(
@@ -2049,7 +2139,9 @@ export class PeerNode {
           ? (params.have as Json)
           : {},
         MAX_PULL_ENTRIES,
+        complete,
       ),
+      complete,
     };
   }
 
@@ -2060,7 +2152,7 @@ export class PeerNode {
       if (member === this.id || !(member in this.peers)) continue;
       let result: Json;
       try {
-        result = (await this.call(member, "kare/BoardPull", { room, have: board.have() })) as Json;
+        result = (await this.call(member, "kare/BoardPull", { room, have: board.complete(this.id) })) as Json;
       } catch {
         continue;
       }
@@ -2070,7 +2162,7 @@ export class PeerNode {
         this.save("rooms");
         return;
       }
-      if (board.merge((result.entries as Json[] | undefined) ?? [])) this.save("rooms");
+      if (board.mergePulled((result.entries as Json[] | undefined) ?? [], result.complete)) this.save("rooms");
     }
   }
 
@@ -2380,7 +2472,7 @@ export class PeerNode {
     };
     const kept = Object.values(this.contacts.outgoing).sort((a, b) => Number(a.sent_at) - Number(b.sent_at));
     for (const old of kept.slice(0, Math.max(0, kept.length - MAX_OUTGOING))) this.dropOutgoing(String(old.id));
-    const post = this.queuePost(to.id, to.token, sealTo("req", unb64(to.contact), plain), id);
+    const post = this.queuePost(to.id, to.token, sealTo("req", unb64(to.contact), plain), { request: id });
     this.pushTokens();
     await this.sendPost(post);
     return this.outgoingView(this.contacts.outgoing[id]!);
@@ -2461,10 +2553,31 @@ export class PeerNode {
     // A request this device sent it crossed this one: its accept would seed a second session.
     for (const outgoing of Object.values(this.contacts.outgoing))
       if (outgoing.peer === theirId) this.dropOutgoing(String(outgoing.id));
-    const post = this.queuePost(theirId, String(plain.token), sealTo("acc", theirRatchet, accept));
-    const peer = this.addPeer(theirId, String(plain.key), plain, session, b64(token));
+    const info: Json = {
+      name: plain.name,
+      discovery: plain.discovery,
+      addresses: plain.addresses,
+      token: plain.token,
+    };
+    const pair = { key: String(plain.key), info, session: session.toJson(), token: b64(token) };
+    const post = this.queuePost(theirId, String(plain.token), sealTo("acc", theirRatchet, accept), { pair });
+    const peer = this.addPeer(theirId, pair.key, info, session, pair.token);
+    delete post.pair;
+    this.save("contacts");
     this.spawn(this.sendPost(post));
     return peer;
+  }
+
+  /** Store the peers whose accept was kept by a process that ended before it stored them. */
+  private finishPairings(): void {
+    const kept = this.contacts.posts.filter((p) => p.pair);
+    for (const post of kept) {
+      const pair = post.pair!;
+      delete post.pair;
+      if (post.to in this.peers) continue;
+      this.addPeer(post.to, pair.key, pair.info, Ratchet.fromJson(pair.session, this.ratchetOptions()), pair.token);
+    }
+    if (kept.length) this.save("contacts");
   }
 
   /** Drop `request`; the device that sent it is told nothing. */
@@ -2503,13 +2616,18 @@ export class PeerNode {
     return found;
   }
 
-  private queuePost(to: string, token: string, envelope: Json, request?: string): ContactPost {
+  private queuePost(
+    to: string,
+    token: string,
+    envelope: Json,
+    more: Pick<ContactPost, "request" | "pair"> = {},
+  ): ContactPost {
     const post: ContactPost = {
       id: randomUUID(),
       to,
       token,
       envelope,
-      ...(request ? { request } : {}),
+      ...more,
       created_at: now(),
       attempts: 0,
       next_at: 0,
@@ -2694,7 +2812,6 @@ export class PeerNode {
     );
     const held = this.held.get(id) ?? [];
     this.dropOutgoing(id);
-    this.save("contacts");
     const peer = this.addPeer(
       theirId,
       String(outgoing.key),
@@ -2702,6 +2819,7 @@ export class PeerNode {
       session,
       String(outgoing.token),
     );
+    this.save("contacts");
     this.onAccepted?.(peer);
     const acked: unknown[] = [];
     for (const mail of held) {

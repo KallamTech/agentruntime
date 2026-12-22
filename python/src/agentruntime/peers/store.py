@@ -163,10 +163,14 @@ class PeerStore:
         os.replace(tmp, path)
         _sync_folder(self.folder)
 
-    def identity(self, name: str) -> tuple[Identity, bytes]:
-        """This device's identity (made on first use) and its discovery secret."""
+    def identity(self, name: str, rename: bool = False) -> tuple[Identity, bytes]:
+        """This device's identity (made on first use; ``rename``: kept under ``name``) and its
+        discovery secret."""
         data = self.load("identity", None)
         if data is None:
             data = {**Identity.generate(name).to_json(), "discovery": b64(os.urandom(32))}
+            self.save("identity", data)
+        elif rename and data["name"] != name:
+            data = {**data, "name": name}
             self.save("identity", data)
         return Identity.from_json(data), unb64(data["discovery"])

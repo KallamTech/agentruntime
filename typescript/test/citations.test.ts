@@ -698,3 +698,25 @@ describe("rendering", () => {
     expect(renderWith([])).toBe("");
   });
 });
+
+describe("long numbers", () => {
+  const LONG = "1".repeat(5000);
+
+  it("a number too long for an id names no document", () => {
+    const collector = exhibits();
+    collector.extractDocumentSources(`[Exhibit ${LONG}] [Exhibit ${LONG}, Page 1] [Exhibit 7, Pages 2, ${LONG}]`);
+    expect(collector.getAll().map((row) => [row.document_id, row.pages])).toEqual([[7, [2]]]);
+  });
+
+  it("an explicit source with such a number is dropped", () => {
+    const collector = exhibits();
+    collector.addExplicitSources([{ exhibit_id: LONG }, { exhibit_id: "²" }]);
+    expect(collector.getAll()).toEqual([]);
+  });
+
+  it("an answer keeps such a marker as written", () => {
+    for (const marker of [`[Exhibit ${LONG}]`, `(Exhibit ${LONG}, Page 2)`, `[${LONG}]`]) {
+      expect(finalize(marker, [])).toEqual([marker, [], []]);
+    }
+  });
+});

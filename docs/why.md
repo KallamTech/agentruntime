@@ -19,7 +19,9 @@ needed, specified it, and rebuilt Kallam's chat agent on it. That engine is Agen
 ## How it compares to LangGraph
 
 LangGraph is a general graph framework; this is one loop, built all the way down. Compared with
-the open-source LangGraph library and its prebuilt `ToolNode`:
+the open-source LangGraph library and a graph built by hand, with one `ToolNode` that runs the batch.
+LangChain's own `create_agent` sends each call of a batch to a task of its own, so there the first two
+rows don't apply: finished calls are not run again.
 
 |                            | LangGraph                                                                             | AgentRuntime                                                                                                          |
 | -------------------------- | ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |

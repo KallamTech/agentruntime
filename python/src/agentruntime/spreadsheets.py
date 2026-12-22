@@ -10,9 +10,12 @@ import asyncio
 import inspect
 import re
 import sqlite3
+import threading
+import time
+from contextlib import contextmanager
 from dataclasses import dataclass, field
 from datetime import date
-from typing import TYPE_CHECKING, Any, Awaitable, Callable, Iterable, Literal, Sequence
+from typing import TYPE_CHECKING, Any, Awaitable, Callable, Iterable, Iterator, Literal, Sequence
 
 from langchain_core.tools import StructuredTool
 from pydantic import BaseModel, Field
@@ -30,6 +33,10 @@ QUERY_TOOL = "query_spreadsheets"
 READ_TOOL = "read_spreadsheet"
 QUERY_LIMIT = 200
 MAX_QUERY_LIMIT = 2000
+MAX_COMBINATIONS = 100_000_000
+MAX_VALUE_BYTES = 10_000_000
+MAX_RESULT_CHARS = 50_000_000
+QUERY_SECONDS = 10
 CELL_CHARS = 1000
 SAMPLE_CHARS = 40
 SAMPLES = 3
@@ -342,6 +349,44 @@ def _sql_message(err: Exception, allowed: Sequence[TableInfo]) -> str:
     return f"{message}. {_tables_note(allowed)}" if message.startswith("no such table") else message
 
 
+_JOIN_HINT = "Join tables on matching columns (ON a.x = b.x), or narrow each one first."
+_TOO_MANY = f"The query goes through too many combinations of rows. {_JOIN_HINT}"
+_TOO_LARGE = "The result is too large. Select fewer or shorter values."
+
+
+def _combinations(program: Sequence[Sequence[Any]], rows: dict[int, int]) -> int:
+    """How many combinations of rows the busiest nested full scans of a compiled query go
+    through; ``rows`` by each table's root page. What runs once in a loop counts once."""
+    sizes: dict[int, int] = {}
+    scans: list[tuple[int, int, int]] = []
+    once: list[tuple[int, int]] = []
+    for addr, opcode, p1, p2, *_ in program:
+        if opcode == "OpenRead":
+            sizes[p1] = rows.get(p2, 0)
+        elif opcode == "Once":
+            once.append((addr, p2))
+        elif opcode in ("Rewind", "Last") and p1 in sizes:
+            end = next(
+                (
+                    op[0]
+                    for op in program[addr + 1 :]
+                    if op[1] in ("Next", "Prev") and op[2] == p1 and op[3] > addr
+                ),
+                None,
+            )
+            if end is not None:
+                scans.append((addr, end, sizes[p1]))
+    most = 0
+    for start, _, size in scans:
+        total = size
+        for outer, end, times in scans:
+            repeated = not any(outer < o < start < stop for o, stop in once)
+            if outer < start < end and repeated:
+                total *= times
+        most = max(most, total)
+    return most
+
+
 class SheetTables:
     """A host's spreadsheets as tables of an in-memory SQLite database, one per sheet."""
 
@@ -354,6 +399,7 @@ class SheetTables:
             self._db.setconfig(sqlite3.SQLITE_DBCONFIG_DQS_DML, False)
             self._db.setconfig(sqlite3.SQLITE_DBCONFIG_DQS_DDL, False)
         self._db.execute("PRAGMA query_only = ON")
+        self._using = threading.RLock()
         self._loaded: dict[str, list[TableInfo]] = {}
         self._sources: dict[str, SheetSource] = {}
 
@@ -374,12 +420,10 @@ class SheetTables:
             read_sheets, bytes(data), source.kind, self.limits or DEFAULT_LIMITS
         )
         built = [b for b in (_build_table(source, s, self._max_rows()) for s in sheets) if b]
+        return await asyncio.to_thread(self._replace, source, built)
+
+    def _replace(self, source: SheetSource, built: Sequence[_Built]) -> list[TableInfo]:
         aliases = {b.info.alias for b in built}
-        for other, infos in self._loaded.items():
-            if other != source.id and any(t.alias in aliases for t in infos):
-                raise ValueError(
-                    f'source "{source.id}" would share table names with source "{other}"'
-                )
 
         def write() -> None:
             self._drop(source.id)
@@ -394,12 +438,18 @@ class SheetTables:
                     f"INSERT INTO {quote_name(b.info.alias)} VALUES ({marks})", b.rows
                 )
 
-        self._writing(lambda: _transaction(self._db, write))
-        self._loaded.pop(source.id, None)
-        self._sources.pop(source.id, None)
-        infos = [b.info for b in built]
-        self._loaded[source.id] = infos
-        self._sources[source.id] = source
+        with self._using:
+            for other, infos in self._loaded.items():
+                if other != source.id and any(t.alias in aliases for t in infos):
+                    raise ValueError(
+                        f'source "{source.id}" would share table names with source "{other}"'
+                    )
+            self._writing(lambda: _transaction(self._db, write))
+            loaded = {k: v for k, v in self._loaded.items() if k != source.id}
+            sources = {k: v for k, v in self._sources.items() if k != source.id}
+            infos = [b.info for b in built]
+            self._loaded = {**loaded, source.id: infos}
+            self._sources = {**sources, source.id: source}
         return infos
 
     def has(self, source_id: str) -> bool:
@@ -411,11 +461,12 @@ class SheetTables:
         return [s for i, s in self._sources.items() if allowed is None or i in allowed]
 
     def remove(self, source_id: str) -> None:
-        if source_id not in self._loaded:
-            return
-        self._writing(lambda: _transaction(self._db, lambda: self._drop(source_id)))
-        del self._loaded[source_id]
-        del self._sources[source_id]
+        with self._using:
+            if source_id not in self._loaded:
+                return
+            self._writing(lambda: _transaction(self._db, lambda: self._drop(source_id)))
+            self._loaded = {k: v for k, v in self._loaded.items() if k != source_id}
+            self._sources = {k: v for k, v in self._sources.items() if k != source_id}
 
     def tables(self, sources: Iterable[str] | None = None) -> list[TableInfo]:
         """The tables of the allowed sources (all for None), in the order the sources were loaded."""
@@ -434,7 +485,12 @@ class SheetTables:
         ``SpreadsheetQueryError``s."""
         limit = min(max(int(limit), 1), MAX_QUERY_LIMIT)
         text, quoted = _scan(sql)
-        allowed = self.tables(sources)
+        with self._using, self._bounded():
+            return self._run(text, quoted, self.tables(sources), limit)
+
+    def _run(
+        self, text: str, quoted: Sequence[str], allowed: Sequence[TableInfo], limit: int
+    ) -> QueryResult:
         try:
             plan = self._db.execute(f"EXPLAIN QUERY PLAN {text}").fetchall()
             if self._strings:
@@ -444,14 +500,39 @@ class SheetTables:
             self._check_reads(text, allowed)
             cursor = self._db.execute(text)
             columns = [d[0] for d in cursor.description or []]
-            rows = cursor.fetchmany(limit + 1)
+            rows: list[list] = []
+            size = 0
+            for row in cursor:
+                if len(rows) > limit:
+                    break
+                size += sum(len(v) for v in row if isinstance(v, (str, bytes)))
+                if size > MAX_RESULT_CHARS:
+                    raise SpreadsheetQueryError(_TOO_LARGE)
+                rows.append(list(row))
             cursor.close()
         except sqlite3.Error as err:
+            if getattr(err, "sqlite_errorcode", None) == sqlite3.SQLITE_INTERRUPT:
+                raise SpreadsheetQueryError(
+                    f"The query took longer than {QUERY_SECONDS} seconds. {_JOIN_HINT}"
+                ) from None
             raise SpreadsheetQueryError(_sql_message(err, allowed)) from None
-        return QueryResult(columns, [list(r) for r in rows[:limit]], len(rows) > limit)
+        return QueryResult(columns, rows[:limit], len(rows) > limit)
+
+    @contextmanager
+    def _bounded(self) -> Iterator[None]:
+        """What the database runs stops after ``QUERY_SECONDS`` and makes no larger value."""
+        deadline = time.monotonic() + QUERY_SECONDS
+        length = self._db.setlimit(sqlite3.SQLITE_LIMIT_LENGTH, MAX_VALUE_BYTES)
+        self._db.set_progress_handler(lambda: time.monotonic() > deadline, 10_000)
+        try:
+            yield
+        finally:
+            self._db.set_progress_handler(None, 0)
+            self._db.setlimit(sqlite3.SQLITE_LIMIT_LENGTH, length)
 
     def close(self) -> None:
-        self._db.close()
+        with self._using:
+            self._db.close()
 
     def _refuse_strings(self, text: str, quoted: Sequence[str]) -> None:
         strings = {op[5] for op in self._db.execute(f"EXPLAIN {text}") if op[1] == "String8"}
@@ -471,7 +552,8 @@ class SheetTables:
         }
         names[1] = "sqlite_schema"
         ok = {t.alias for t in allowed}
-        for op in self._db.execute(f"EXPLAIN {text}").fetchall():
+        program = self._db.execute(f"EXPLAIN {text}").fetchall()
+        for op in program:
             opcode, p2, p3 = op[1], op[3], op[4]
             if opcode == "OpenWrite":
                 raise SpreadsheetQueryError(_READ_ONLY)
@@ -483,6 +565,10 @@ class SheetTables:
                     raise SpreadsheetQueryError(
                         f"The table {name or 'read'} isn't available. {_tables_note(allowed)}"
                     )
+        sizes = {t.alias: t.rows for t in allowed}
+        rows = {root: sizes[name] for root, name in names.items() if name in sizes}
+        if _combinations(program, rows) > MAX_COMBINATIONS:
+            raise SpreadsheetQueryError(_TOO_MANY)
 
     def _drop(self, source_id: str) -> None:
         for info in self._loaded.get(source_id, []):
@@ -833,7 +919,8 @@ def spreadsheet_module(
             allowed, _ = await prepare(configurable)
             rows = min(max(int(QUERY_LIMIT if limit is None else limit), 1), MAX_QUERY_LIMIT)
             try:
-                return format_result(tables.query(sql, sources=allowed, limit=rows), rows)
+                found = await asyncio.to_thread(tables.query, sql, sources=allowed, limit=rows)
+                return format_result(found, rows)
             except SpreadsheetQueryError as err:
                 return f"The query failed: {err}"
 

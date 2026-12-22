@@ -11,6 +11,7 @@ import os
 import socket
 import time
 import uuid
+from collections import Counter
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Any, AsyncIterator, Awaitable, Callable, Mapping
@@ -46,6 +47,7 @@ CANCELED = "TASK_STATE_CANCELED"
 REJECTED = "TASK_STATE_REJECTED"
 FINAL = frozenset({COMPLETED, FAILED, CANCELED, REJECTED})
 UNREACHABLE = "unreachable"
+TASK_NOT_FOUND = -32001
 # Tokens a peer no longer posts with are kept MAIL_SECONDS to recognise mail already waiting
 # under them; this many at most, as a safety bound.
 MAX_RETIRED_TOKENS = 64
@@ -177,6 +179,7 @@ Reviewer = Callable[[PeerRequest, str], Awaitable[str | None]]
 Unattended = Callable[[PeerRequest, Any], Awaitable[Any]]
 # The most pauses of one task ``unattended`` answers; at the next the task ends there.
 MAX_UNATTENDED = 16
+MAX_INVITED = 64
 
 
 @dataclass(frozen=True)
@@ -291,9 +294,13 @@ class PeerNode:
         limits: PeerLimits | None = None,
         store_key: bytes | None = None,
         generation: tuple[Callable[[], int | None], Callable[[int], None]] | None = None,
+        rename: bool = False,
     ):
+        """``rename``: ``name`` is its name even when it was made under another. Its keys, id and
+        address stay. Those it is paired with keep the name they knew until told
+        (``rename_peer``)."""
         self.store = PeerStore(folder, store_key, generation)
-        self.identity, self.discovery_key = self.store.identity(name)
+        self.identity, self.discovery_key = self.store.identity(name, rename)
         self.host = host
         self.modules = dict(modules or {})
         self.instructions = instructions
@@ -364,6 +371,9 @@ class PeerNode:
         self.boards = {
             k: boards.Board.from_json(v) for k, v in self.store.load("rooms", {}).items()
         }
+        # Room documents ``on_room`` has not decided on yet, by room id.
+        self.invited: dict[str, dict] = self.store.load("invited", {})
+        self._deciding: set[str] = set()
         self._invites: dict[str, dict] = {}
         self._visible_until = 0.0
         self._pairing = False
@@ -371,6 +381,8 @@ class PeerNode:
         # Devices announcing they can be paired with, by id; filled by discovery.
         self.found: dict[str, dict] = {}
         self._handshakes = 0
+        # Handshakes under way by the address they come from (direct connections only).
+        self._handshakes_from: Counter[str] = Counter()
         self._flushing: set[str] = set()
         self._delivering: set[str] = set()
         # Tasks waiting for their asker's answer to a question, by task key.
@@ -391,6 +403,7 @@ class PeerNode:
         # How each peer was last reached ("direct", "relay", "mailbox" or "unreachable") and
         # when; kept in memory only.
         self.routes: dict[str, dict] = {}
+        self._finish_pairings()
 
     # ------------------------------------------------------------------ life
 
@@ -423,6 +436,8 @@ class PeerNode:
         for key, task in self.answering.items():
             if task["state"] not in FINAL:
                 self._run_answer(key)
+        for room in self.invited:
+            self._decide_room(room)
 
     async def stop(self) -> None:
         if self._discovery is not None:
@@ -754,7 +769,7 @@ class PeerNode:
         }
         self.peers[their_id] = peer
         self.ratchets[their_id] = session.to_json()
-        self._save("peers", "outbox")
+        self._save("outbox", "peers")
         self._push_tokens()
         log.info("peers: paired with %s (%s)", peer["name"], their_id[:12])
         return peer
@@ -762,11 +777,16 @@ class PeerNode:
     def unpair(self, peer: str) -> None:
         """Forget ``peer``: its session, and the tokens it posted to this device with."""
         their_id = self.resolve(peer)
-        self.peers.pop(their_id, None)
+        name = self.peers.pop(their_id)["name"]
         self.ratchets.pop(their_id, None)
         self.routes.pop(their_id, None)
         self._presences.pop(their_id, None)
-        self._save("peers", "outbox")
+        self._drop([m for m in self.outbox if m["peer"] == their_id])
+        for record in self.asked.values():
+            if record["peer"] == their_id:
+                record["name"] = name
+                self._end(record, UNREACHABLE)
+        self._save("peers", "outbox", "asked")
         self._push_tokens()
 
     def safety_number(self, peer: str) -> str:
@@ -776,6 +796,19 @@ class PeerNode:
 
     def set_verified(self, peer: str, verified: bool) -> None:
         self.peers[self.resolve(peer)]["verified"] = bool(verified)
+        self._save("peers")
+
+    def rename_peer(self, peer: str, name: str) -> None:
+        """Call a paired peer ``name`` from now on: its owner renamed it. Refused when another
+        peer has the name."""
+        their_id = self.resolve(peer)
+        new = one_line(name, 64)
+        if not new:
+            raise wire.PeerError("a peer needs a name")
+        others = [p["name"].lower() for p in self.peers.values() if p["id"] != their_id]
+        if new.lower() in others:
+            raise wire.PeerError(f"another paired peer is called {new}")
+        self.peers[their_id]["name"] = new
         self._save("peers")
 
     def resolve(self, peer: str) -> str:
@@ -873,15 +906,25 @@ class PeerNode:
     # ------------------------------------------------------------ connections
 
     async def _handle(self, reader, writer, via: str = "direct") -> None:
-        if self._handshakes >= wire.MAX_HANDSHAKES:
+        peername = writer.get_extra_info("peername") if via == "direct" else None
+        address = peername[0] if peername else None
+        if (
+            self._handshakes >= wire.MAX_HANDSHAKES
+            or self._handshakes_from[address] >= wire.MAX_HANDSHAKES_PER_ADDRESS
+        ):
             writer.close()
             return
         try:
             self._handshakes += 1
+            if address:
+                self._handshakes_from[address] += 1
             try:
                 frame, nonce = await wire.accept(reader, writer, self.identity, self._is_paired)
             finally:
                 self._handshakes -= 1
+                if address:
+                    self._handshakes_from[address] -= 1
+                    self._handshakes_from += Counter()
             if frame["type"] == "pair":
                 await self._pair_inviter(reader, writer, frame, nonce)
                 return
@@ -1031,6 +1074,7 @@ class PeerNode:
                         self._confirm_token(peer_id, message["params"]["token"])
                 except wire.RpcError as exc:
                     log.warning("peers: %s refused %s: %s", peer_id[:12], message["method"], exc)
+                    self._refused(message, exc)
                 self._drop([message])
         except Exception:
             for message in batch:
@@ -1181,9 +1225,28 @@ class PeerNode:
         if message["method"] == "SendMessage":
             sent = message["params"]["message"]
             record = self.asked.get(sent.get("taskId", sent["messageId"]))
-            if record is not None and record["state"] not in FINAL:
-                record.update(state=UNREACHABLE, delivered=False)
+            if record is not None and self._end(record, UNREACHABLE):
                 self._save("asked")
+
+    def _refused(self, message: dict, error: wire.RpcError) -> None:
+        """A request the peer's device answered with an error failed; an answer to its question
+        did only when the device doesn't know the task."""
+        if message["method"] != "SendMessage":
+            return
+        sent = message["params"]["message"]
+        if "taskId" in sent and error.code != TASK_NOT_FOUND:
+            return
+        record = self.asked.get(sent.get("taskId", sent["messageId"]))
+        if record is not None and self._end(record, FAILED):
+            self._save("asked")
+
+    def _end(self, record: dict, state: str) -> bool:
+        """End an open request, so that its thread is told; False when it had ended."""
+        if record["state"] in (*FINAL, UNREACHABLE):
+            return False
+        record.pop("question", None)
+        record.update(state=state, delivered=False)
+        return True
 
     # ------------------------------------------------------------------ asking
 
@@ -1203,6 +1266,10 @@ class PeerNode:
         ``max_hops`` agents or back to one it passed through.
         """
         their_id = self.resolve(peer)
+        if len(text.strip()) > self.limits.max_request_chars:
+            raise wire.PeerError(
+                f"the request is too long: at most {self.limits.max_request_chars} characters"
+            )
         chain = [*(via or []), self.id]
         if len(chain) > self.limits.max_hops:
             raise wire.PeerError(
@@ -1332,7 +1399,8 @@ class PeerNode:
         return True
 
     def reply_text(self, record: dict) -> str:
-        name = self.peers.get(record["peer"], {}).get("name", record["peer"][:12])
+        peer = self.peers.get(record["peer"], record)
+        name = peer.get("name", record["peer"][:12])
         state, request = record["state"], record["id"]
         if state == COMPLETED:
             return f"[Reply from {name}'s agent to request {request}]\n{record['answer'] or ''}"
@@ -1365,6 +1433,12 @@ class PeerNode:
     async def _poll(self, record: dict) -> None:
         try:
             task = await self.call(record["peer"], "GetTask", {"id": record["id"]})
+        except wire.RpcError as exc:
+            too_old = time.time() - record["sent_at"] > self.limits.outbox_ttl_seconds
+            if exc.code == TASK_NOT_FOUND and too_old and self._end(record, UNREACHABLE):
+                self._save("asked")
+                self._wake.set()
+            return
         except Exception:
             return
         if isinstance(task, dict):
@@ -1481,7 +1555,7 @@ class PeerNode:
         """The asker's answer to the question a task waits on."""
         key = f"{peer}:{message['taskId']}"
         if key not in self.answering:
-            raise wire.RpcError(-32001, "task not found")
+            raise wire.RpcError(TASK_NOT_FOUND, "task not found")
         part = next(
             (
                 p
@@ -1522,14 +1596,14 @@ class PeerNode:
     async def _on_get_task(self, peer: str, params: dict) -> dict:
         key = f"{peer}:{params.get('id')}"
         if key not in self.answering:
-            raise wire.RpcError(-32001, "task not found")
+            raise wire.RpcError(TASK_NOT_FOUND, "task not found")
         return self._task_json(key)
 
     async def _on_cancel_task(self, peer: str, params: dict) -> dict:
         key = f"{peer}:{params.get('id')}"
         task = self.answering.get(key)
         if task is None:
-            raise wire.RpcError(-32001, "task not found")
+            raise wire.RpcError(TASK_NOT_FOUND, "task not found")
         if task["state"] not in FINAL:
             running = self._tasks.pop(key, None)
             if running is not None:
@@ -1737,18 +1811,59 @@ class PeerNode:
         if not self._room_ok(doc):
             raise wire.RpcError(-32003, "room not signed by a paired creator")
         current = self.boards.get(doc["id"])
-        if current is not None and doc["creator"] != current.doc["creator"]:
+        known = current.doc if current is not None else self.invited.get(doc["id"])
+        if known is not None and doc["creator"] != known["creator"]:
             raise wire.RpcError(-32003, "room not signed by its creator")
         if current is None:
             if self.id not in boards.member_keys(doc):
+                if known is not None and doc["version"] > known["version"]:
+                    del self.invited[doc["id"]]
+                    self._save("invited")
                 return {}
-            if self.on_room is not None and not await self.on_room(doc):
+            if self.on_room is not None:
+                self._invited(doc)
                 return {}
             self.boards[doc["id"]] = boards.Board(doc)
         elif current.replace_doc(doc) and self.id not in current.members():
             del self.boards[doc["id"]]
         self._save("rooms")
         return {}
+
+    def _invited(self, doc: dict) -> None:
+        """Keep ``doc`` until ``on_room`` has said whether to take part, without holding up the
+        peer's other messages."""
+        waiting = self.invited.get(doc["id"])
+        if waiting is not None and doc["version"] <= waiting["version"]:
+            return
+        if waiting is None and len(self.invited) >= MAX_INVITED:
+            raise wire.RpcError(-32003, "too many rooms wait for an answer")
+        self.invited[doc["id"]] = doc
+        self._save("invited")
+        if doc["id"] not in self._deciding:
+            self._decide_room(doc["id"])
+
+    def _decide_room(self, room: str) -> None:
+        self._deciding.add(room)
+        task = self._spawn(self._join_room(room))
+        task.add_done_callback(lambda _: self._deciding.discard(room))
+
+    async def _join_room(self, room: str) -> None:
+        try:
+            joins = self.on_room is None or await self.on_room(self.invited[room])
+        except Exception:
+            log.exception("peers: deciding on room %s failed", room)
+            joins = False
+        doc = self.invited.get(room)
+        if doc is None:
+            return
+        joined = bool(joins) and room not in self.boards and self._room_ok(doc)
+        if joined:
+            self.boards[room] = boards.Board(doc)
+            self._save("rooms")
+        del self.invited[room]
+        self._save("invited")
+        if joined:
+            await self.sync(room)
 
     async def post(self, room: str, key: str, text: str) -> str:
         board = self.boards[room]
@@ -1774,7 +1889,12 @@ class PeerNode:
     async def _on_board_pull(self, peer: str, params: dict) -> dict:
         board = self._member_board(peer, str(params.get("room")))
         have = params.get("have") if isinstance(params.get("have"), dict) else {}
-        return {"room": board.doc, "entries": board.since(have, boards.MAX_PULL_ENTRIES)}
+        complete = board.complete(self.id)
+        return {
+            "room": board.doc,
+            "entries": board.since(have, boards.MAX_PULL_ENTRIES, complete),
+            "complete": complete,
+        }
 
     async def sync(self, room: str) -> None:
         """Pull what paired members of ``room`` have that this device lacks."""
@@ -1784,7 +1904,7 @@ class PeerNode:
                 continue
             try:
                 result = await self.call(
-                    member, "kare/BoardPull", {"room": room, "have": board.have()}
+                    member, "kare/BoardPull", {"room": room, "have": board.complete(self.id)}
                 )
             except Exception:
                 continue
@@ -1793,7 +1913,7 @@ class PeerNode:
                 del self.boards[room]
                 self._save("rooms")
                 return
-            if board.merge(list(result.get("entries") or [])):
+            if board.merge_pulled(list(result.get("entries") or []), result.get("complete")):
                 self._save("rooms")
 
     async def _sync_loop(self) -> None:
@@ -2191,10 +2311,30 @@ class PeerNode:
             if outgoing["peer"] == their_id:
                 self._drop_outgoing(outgoing["id"])
         envelope = addressing.seal_to("acc", their_ratchet, accept)
-        post = self._queue_post(their_id, plain["token"], envelope)
-        peer = self._add_peer(their_id, plain["key"], plain, session, b64(token))
+        info = {k: plain.get(k) for k in ("name", "discovery", "addresses", "token")}
+        pair = {
+            "key": plain["key"],
+            "info": info,
+            "session": session.to_json(),
+            "token": b64(token),
+        }
+        post = self._queue_post(their_id, plain["token"], envelope, pair=pair)
+        peer = self._add_peer(their_id, plain["key"], info, session, b64(token))
+        del post["pair"]
+        self._save("contacts")
         self._spawn(self._send_post(post))
         return peer
+
+    def _finish_pairings(self) -> None:
+        """Store the peers whose accept was kept by a process that ended before it stored them."""
+        kept = [p for p in self.contacts["posts"] if "pair" in p]
+        for post in kept:
+            pair = post.pop("pair")
+            if post["to"] not in self.peers:
+                session = ratchets.Ratchet.from_json(pair["session"], **self._clocks())
+                self._add_peer(post["to"], pair["key"], pair["info"], session, pair["token"])
+        if kept:
+            self._save("contacts")
 
     def decline(self, request: ContactRequest | str) -> None:
         """Drop ``request``; the device that sent it is told nothing."""
@@ -2233,13 +2373,21 @@ class PeerNode:
                 return key, record
         raise wire.PeerError(f"no pending request {wanted}")
 
-    def _queue_post(self, to: str, token: str, envelope: dict, request: str | None = None) -> dict:
+    def _queue_post(
+        self,
+        to: str,
+        token: str,
+        envelope: dict,
+        request: str | None = None,
+        pair: dict | None = None,
+    ) -> dict:
         post = {
             "id": str(uuid.uuid4()),
             "to": to,
             "token": token,
             "envelope": envelope,
             **({"request": request} if request else {}),
+            **({"pair": pair} if pair else {}),
             "created_at": time.time(),
             "attempts": 0,
             "next_at": 0.0,
@@ -2422,9 +2570,9 @@ class PeerNode:
         session = ratchets.Ratchet.first_receiver(secrets, own, their_ratchet, **self._clocks())
         held = self._held.pop(request_id, [])
         self._drop_outgoing(request_id)
-        self._save("contacts")
         info = {**plain, "name": outgoing["name"]}
         peer = self._add_peer(their_id, outgoing["key"], info, session, outgoing["token"])
+        self._save("contacts")
         if self.on_accepted is not None:
             self.on_accepted(peer)
         acked = []
