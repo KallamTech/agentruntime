@@ -26,7 +26,7 @@ from agentruntime.host import ToolPolicy
 
 def messages():
     return [
-        SystemMessage(content="Rules."),
+        SystemMessage(id=None, content="Rules."),
         HumanMessage(
             id="u1",
             content=[

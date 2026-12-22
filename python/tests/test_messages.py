@@ -35,6 +35,17 @@ def test_a_user_message_keeps_its_id_parts_and_host_keys():
     assert back == message
 
 
+def test_a_message_stored_without_an_id_is_read_without_one():
+    for data in (
+        {"role": "system", "content": "Rules."},
+        {"role": "user", "content": "Hi"},
+        {"role": "assistant", "content": "Hello"},
+        {"role": "tool", "content": "Found.", "tool_call_id": "c1"},
+    ):
+        assert from_json(data).id is None
+        assert to_json(from_json(data)) == data
+
+
 def test_an_assistant_message_keeps_calls_usage_and_model():
     message = AIMessage(
         id="a1",
