@@ -31,7 +31,7 @@ postgres = ["psycopg[binary]>=3.2,<4", "psycopg-pool>=3.2,<4"]
 openai = ["openai>=1.60", "httpx>=0.27", "langchain-openai>=0.3,<2"]
 otel = ["opentelemetry-api>=1.30"]
 peers = ["cryptography>=42", "websockets>=15", "zeroconf>=0.130"]
-code = ["wasmtime>=50,<51"]
+code = ["wasmtime>=50,<52"]
 mcp = ["httpx>=0.27", "httpcore>=1.0"]
 speech = ["httpx>=0.27"]
 search = ["httpx>=0.27"]
@@ -60,7 +60,7 @@ dev = [
   "langchain-openai>=0.3,<2",
   "cryptography>=44",
   "zeroconf>=0.130",
-  "wasmtime>=50,<51",
+  "wasmtime>=50,<52",
   "truststore>=0.10",
   "pypdf>=6.21.4,<8",
   "pypdfium2>=5.15.2,<6",
